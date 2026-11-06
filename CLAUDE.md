@@ -387,12 +387,16 @@ l'iPhone : Réglages › Appli › Vérifier. Le téléphone peut lui aussi écr
   ligne ; mots de `l2` par `hskWordsHTML`/`hskWord`), `hskAnswer` (`l1`/`l2` : une lettre ne va qu'à une phrase), `hskAct`
   (`data-hsk`), `hskKey` (A, B, C ou 1, 2, 3 ; Entrée), `bindHsk`. `hskLog` (`cleanHskLog`, `HSK_LOG_MAX` = 200) :
   `{start, at, k (partie ou "exam"), g, ok, ko, pts}`. Les exercices ne touchent pas aux seaux. Ordre des mots : section
-  « Ordre des mots » de l'accueil (`.hsk-part[data-fiche]`, `hskFicheStats` : phrases faites, dernier résultat ; « Toutes
-  les règles mélangées » = `w1`), `hskFiche(id)` (feuille : `tag`, schémas en cases `.slot` (`.on` : la règle), `txt` par
-  `hskFr` (`**gras**`, le chinois dans la police chinoise), exemples écoutés (`data-fsay`), fautes `.fiche-trap`,
-  « S'entraîner » `data-fgo` → `hskBegin("part", "w1", g)`, ou « Retour à l'exercice » pendant un exercice) ; `run.g` et
-  `hskLog[].g` (`w1` seulement, gardés par `cleanHskRun`/`cleanHskLog`), `hskWhere` (en-tête), bouton « La fiche »
-  (`data-fiche`) pendant l'exercice et à la fin, « La règle » dans la correction de toute phrase `w1` qui a un `g`.
+  « Ordre des mots » de l'accueil (`.hsk-part[data-fiche]` ; `hskStats(k, g)` : questions d'une partie ou phrases d'une
+  fiche, faites, dernier résultat, `hskScore` ; « Toutes les règles mélangées » = `w1`), `hskFiche(id)` (feuille : `tag`,
+  schémas en cases `.slot` (`.on` : la règle), `txt` par `hskFr` (`zhWrap` et `**gras**`), exemples écoutés (`data-fsay`),
+  fautes `.fiche-trap`, « S'entraîner » `data-fgo` → `hskBegin("part", "w1", g)`, ou « Retour à l'exercice » pendant un
+  exercice ; après un examen blanc fini, une confirmation `#fiche-confirm` d'abord : ses corrections partiraient ; titre
+  de la feuille par `hskFr`) ; `run.g` et `hskLog[].g` (`w1` seulement : `hskG`, pour `cleanHskRun`/`cleanHskLog` ;
+  `fichesBack` : un `g` qu'une version d'avant les fiches a retiré revient d'une autre copie du même résultat, dans
+  `mergeDocs`, `stateFromDoc` et `reloadState`), `hskWhere(run)` (en-tête de tout exercice : la fiche, sinon la partie),
+  bouton « La fiche » (`data-fiche`) pendant l'exercice et à la fin (« Encore 10 questions » si la fiche a disparu : la
+  partie entière), « La règle » dans la correction de toute phrase `w1` qui a un `g`.
 - **Synchronisation des appareils** (Réglages › `#sync-box`, `renderSync`, `renderSyncStatus`, `syncJoin`, `copiesSheet`) :
   `docOf(state)` donne le document partagé (pris comme après un rechargement, `normalizeState` : ce qu'il complète n'est pas
   un changement ; tout sauf `DEVICE_SETTINGS` = `autoAudio`, `rate`, `theme`, `textSize`, `motion`, `compact`, `zhFont`, et sauf la `pause` de l'apprentissage (`sansPause`), le jeton GitHub ; `custom`, `lists`,
@@ -407,7 +411,7 @@ l'iPhone : Réglages › Appli › Vérifier. Le téléphone peut lui aussi écr
   celles d'ici d'abord, et les mots que personne n'a passés ; le côté qui a déjà toutes les réponses de l'autre est pris
   tel quel, sinon deux fenêtres s'échangeraient l'ordre sans fin ; deux `start` différents : `laterRun`, le plus récent ;
   abandonné d'un côté et avancé de l'autre : il reste, sauf si son `start` est dans `ended`, union des deux côtés),
-  `learnLog` et `hskLog` (union, `capLog`), un champ absent d'un document (version d'avant) compté comme inchangé (`field`),
+  `learnLog` et `hskLog` (union, `capLog` ; `fichesBack` pour `g`), un champ absent d'un document (version d'avant) compté comme inchangé (`field`),
   réglages : ceux de l'appareil qui fusionne ; sans base (premier code sur un appareil) : maximum,
   union, réglages du côté le plus avancé. `syncNow` : sans changement ici, `GET ?have=v` ; sinon `PUT {v de la base}` ; un 409
   apporte le document du serveur, fusion, nouvel envoi ; les changements faits pendant l'échange restent (`mergeDocs(local, now,

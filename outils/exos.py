@@ -11,8 +11,9 @@ Parties : e2, e3, e4 (听力 2, 3 et 4 : vrai ou faux, dialogue court, dialogue 
 phrases qui vont ensemble, mot à placer, petit texte), w1 (书写 1 : ordre des mots). 书写 2 (caractère d'après le pinyin)
 est tiré par l'appli des phrases d'exemple des listes HSK 1 à 3.
 
-Format d'un lot : une ligne « ## e3 » (la partie) avant ses questions, une question par bloc, les blocs séparés par une
-ligne vide, chaque texte suivi de « | » et de sa traduction ; les lignes qui commencent par « # » sont ignorées.
+Format d'un lot : une ligne « ## e3 » (la partie ; une note entre parenthèses après elle est ignorée) avant ses questions,
+une question par bloc, les blocs séparés par une ligne vide, chaque texte suivi de « | » et de sa traduction ; les lignes
+qui commencent par un seul « # » sont ignorées.
 
     ## e2                                   (une phrase entendue, une phrase écrite : vrai ou faux)
     男：我每天早上七点起床，然后去公园跑步。 | Je me lève à 7 h tous les matins, puis je vais courir au parc.
@@ -73,6 +74,7 @@ import json
 import os
 import re
 import sys
+from collections import Counter
 
 sys.stdout.reconfigure(encoding="utf-8")
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -82,10 +84,12 @@ sys.path.insert(0, HERE)
 import pinyin_auto  # noqa: E402
 
 PARTS = ["e2", "e3", "e4", "l1", "l2", "l3", "w1"]
+KEYS = PARTS + ["fiches"]                         # the lists of exos/hsk3.json, in its order
 HAN = re.compile(r"[㐀-鿿]")
 END = "。？！"
 EXTRA = set("王")                                   # 小王, 王老师 : le nom de famille des sujets du HSK
 LABEL = re.compile(r"^(男|女|A|B)：")
+FID = re.compile(r"^[a-z0-9-]+$")                  # the id of a fiche
 
 
 def hsk_chars():
@@ -98,20 +102,20 @@ def lexicon():
 
 def load():
     if not os.path.exists(FILE):
-        return {"v": 1, **{k: [] for k in PARTS + ["fiches"]}}
+        return {"v": 1, **{k: [] for k in KEYS}}
     data = json.load(io.open(FILE, encoding="utf-8"))
-    for k in PARTS + ["fiches"]:
+    for k in KEYS:
         data.setdefault(k, [])
     return data
 
 
 def dump(data):
     # one question (or fiche) per line: a change shows as one line in git
-    out, keys = ['{"v": %d,' % data.get("v", 1)], PARTS + ["fiches"]
-    for n, k in enumerate(keys):
+    lists = []
+    for k in KEYS:
         rows = ["  " + json.dumps(it, ensure_ascii=False, separators=(",", ":")) for it in data.get(k, [])]
-        out.append(' "%s": [' % k + ("\n" + ",\n".join(rows) + "\n " if rows else "") + "]" + ("," if n < len(keys) - 1 else ""))
-    out.append("}")
+        lists.append(' "%s": [' % k + ("\n" + ",\n".join(rows) + "\n " if rows else "") + "]")
+    out = ['{"v": %d,' % data.get("v", 1), ",\n".join(lists), "}"]
     os.makedirs(os.path.dirname(FILE), exist_ok=True)
     io.open(FILE, "w", encoding="utf-8", newline="\n").write("\n".join(out) + "\n")
 
@@ -243,84 +247,87 @@ def parse_block(part, lines, where):
 SLOT = re.compile(r"^(\*)?(.+?)(?:\s*\(([^()]+)\))?$")
 
 
-def parse_fiche(fid, lines, where):
+def parse_fiche(fid, lines, at):
     # a grammar fiche: {id, tag, nom, schemas: [{slots: [[zh, role, 1 = the rule's]], zh, fr}], txt: [paragraphs],
-    # ex: [{zh, fr}], pieges: [{ko, zh (right), fr (why)}]}
+    # ex: [{zh, fr}], pieges: [{ko, zh (right), fr (why)}]}; lines: [(number, line)], at(number): where it is, for an error
     f, para = {"id": fid, "tag": "", "nom": "", "schemas": [], "txt": [], "ex": [], "pieges": []}, []
 
     def close():
         if para:
             f["txt"].append(" ".join(para))
             para.clear()
-    for line in lines + [""]:
+    for n, line in lines:
+        where = at(n)
         key = re.match(r"^(tag|nom|schéma)\s*:\s*(.+)$", line)
-        if not line:
-            close()
-        elif key:
-            close()
+        if line and not key and not line.startswith(("例 ", "× ")):
+            para.append(line)
+            continue
+        close()
+        if key:
             if key.group(1) == "schéma":
                 t = split_text(key.group(2), where)
                 slots = []
                 for s in t["zh"].split(" / "):
                     m = SLOT.match(s.strip())
+                    if not m:
+                        raise ValueError("%s : case vide dans le schéma : %s" % (where, key.group(2)))
                     slots.append([m.group(2).strip(), (m.group(3) or "").strip(), 1 if m.group(1) else 0])
                 f["schemas"].append({"slots": slots, "zh": "".join(s[0] for s in slots), "fr": t["fr"]})
             else:
                 f[key.group(1)] = key.group(2).strip()
         elif line.startswith("例 "):
-            close()
             f["ex"].append(split_text(line[2:], where))
         elif line.startswith("× "):
-            close()
             t = split_text(line[2:], where)
             if " → " not in t["zh"]:
                 raise ValueError("%s : « × faute → correction | pourquoi »" % where)
             ko, ok = t["zh"].split(" → ", 1)
             f["pieges"].append({"ko": ko.strip(), "zh": ok.strip(), "fr": t["fr"]})
-        else:
-            para.append(line)
+    close()
     return f
 
 
 def read_batch(path):
-    # [(part, item)]: a fiche is ("fiche", fiche); a sentence of writing 1 under « ## w1 <fiche> » gets g = the fiche
-    part, g, blocks, cur, start = None, None, [], [], 0
+    # [(part, item)]: a fiche is ("fiche", fiche); a sentence of writing 1 under « ## w1 <fiche> » gets g = the fiche.
+    # Each line keeps its number, for the error messages.
+    name, part, g, blocks, cur = os.path.basename(path), None, None, [], []
 
     def close():
         if cur:
-            blocks.append((part, g, list(cur), start))
+            blocks.append((part, g, list(cur)))
             cur.clear()
     for n, raw in enumerate(io.open(path, encoding="utf-8-sig"), 1):
         line = raw.strip()
         if line.startswith("##"):
             close()
-            words = line[2:].split()
-            part, g = words[0], words[1] if len(words) > 1 else None
-            if part not in PARTS + ["fiche"] or (part == "fiche" and not g) or (g and part not in ("w1", "fiche")):
-                raise ValueError("ligne %d : « %s » : ## %s, ## w1 <fiche> ou ## fiche <id>" % (n, line, ", ## ".join(PARTS)))
-            start = n + 1
+            words = re.sub(r"\([^()]*\)", " ", line[2:]).split()   # « ## e3 (deux répliques) » : the note left out
+            part, g = (words or [None])[0], words[1] if len(words) > 1 else None
+            if (part not in PARTS + ["fiche"] or len(words) > 2 or (part == "fiche" and not g)
+                    or (g and (part not in ("w1", "fiche") or not FID.match(g)))):
+                raise ValueError("ligne %d : « %s » : ## %s, ## w1 <fiche> ou ## fiche <id> (minuscules, chiffres, -)"
+                                 % (n, line, ", ## ".join(PARTS)))
             continue
         if line.startswith("#"):
             continue
         if part == "fiche":                         # a fiche: every line up to the next « ## », blank ones included
-            cur.append(line)
+            cur.append((n, line))
             continue
         if not line:
             close()
             continue
         if part is None:
             raise ValueError("ligne %d : « ## partie » manque avant la première question" % n)
-        if not cur:
-            start = n
-        cur.append(line)
+        cur.append((n, line))
     close()
     out = []
-    for part, g, lines, start in blocks:
-        where = "%s, ligne %d" % (os.path.basename(path), start)
+
+    def at(n):
+        return "%s, ligne %d" % (name, n)
+    for part, g, lines in blocks:
         if part == "fiche":
-            out.append(("fiche", parse_fiche(g, [x for x in lines], where)))
+            out.append(("fiche", parse_fiche(g, lines, at)))
             continue
-        it = parse_block(part, lines, where)
+        it = parse_block(part, [line for _, line in lines], at(lines[0][0]))
         if g:
             it["g"] = g
         out.append((part, it))
@@ -335,10 +342,25 @@ def next_id(data, part):
 # ---------- checks ----------
 def problems(data):
     chars, out = hsk_chars(), []
-    seen_ids = set()
+    seen_ids, met, fiche_ids = set(), {}, {f.get("id") for f in data.get("fiches", [])}
 
     def bad(it, msg):
         out.append("%s : %s" % (it.get("id", "?"), msg))
+
+    def odd(s):                                     # its characters outside HSK 1-3
+        return "".join(sorted({c for c in s if HAN.match(c) and c not in chars}))
+
+    def check_texts(it):                            # every text of a question or a fiche
+        for where, t in texts(it):
+            zh = t.get("zh", "")
+            if odd(zh):
+                bad(it, "%s : caractères hors du HSK 1-3 : %s" % (where, odd(zh)))
+            if not t.get("fr"):
+                bad(it, "%s : traduction manquante" % where)
+            if not t.get("py"):
+                bad(it, "%s : pinyin manquant (py outils\\exos.py completer)" % where)
+            elif t["py"].count("\n") != zh.count("\n"):
+                bad(it, "%s : pinyin et caractères n'ont pas le même nombre de lignes" % where)
 
     for part in PARTS:
         for it in data.get(part, []):
@@ -346,17 +368,7 @@ def problems(data):
             if not iid or iid in seen_ids or not iid.startswith(part + "-"):
                 bad(it, "identifiant manquant, en double ou d'une autre partie")
             seen_ids.add(iid)
-            for where, t in texts(it):
-                zh = t.get("zh", "")
-                odd = sorted({c for c in zh if HAN.match(c) and c not in chars})
-                if odd:
-                    bad(it, "%s : caractères hors du HSK 1-3 : %s" % (where, "".join(odd)))
-                if not t.get("fr"):
-                    bad(it, "%s : traduction manquante" % where)
-                if not t.get("py"):
-                    bad(it, "%s : pinyin manquant (py outils\\exos.py completer)" % where)
-                elif t["py"].count("\n") != zh.count("\n"):
-                    bad(it, "%s : pinyin et caractères n'ont pas le même nombre de lignes" % where)
+            check_texts(it)
             if part == "e2":
                 if not isinstance(it.get("ok"), bool) or it.get("s") not in (None, "男", "女"):
                     bad(it, "« ok » (vrai ou faux) ou « s » (男, 女) invalide")
@@ -401,17 +413,16 @@ def problems(data):
                         bad(it, "« %s » n'est pas fait des mêmes blocs" % a)
                 if len(set(blocs)) != len(blocs):
                     bad(it, "deux blocs identiques")
-                if it.get("g") is not None and it["g"] not in {f.get("id") for f in data.get("fiches", [])}:
+                if it.get("g") is not None and it["g"] not in fiche_ids:
                     bad(it, "fiche « %s » inconnue" % it["g"])
-    met = {}
-    for it in data.get("w1", []):
-        if it.get("zh") in met:
-            bad(it, "même phrase que %s" % met[it["zh"]])
-        met.setdefault(it.get("zh"), it.get("id"))
+                if zh in met:
+                    bad(it, "même phrase que %s" % met[zh])
+                met.setdefault(zh, iid)
+    per = Counter(it.get("g") for it in data.get("w1", []))   # the sentences of each fiche
     fids = set()
     for f in data.get("fiches", []):
         fid = f.get("id", "")
-        if not re.match(r"^[a-z0-9-]+$", fid) or fid in fids:
+        if not FID.match(fid) or fid in fids:
             bad(f, "identifiant de fiche manquant, invalide ou en double")
         fids.add(fid)
         for k in ("tag", "nom"):
@@ -422,20 +433,13 @@ def problems(data):
         for s in f.get("schemas", []):
             if len(s.get("slots", [])) < 2 or s.get("zh") != "".join(x[0] for x in s.get("slots", [])):
                 bad(f, "schéma « %s » : deux cases au moins, qui redonnent la phrase" % s.get("zh"))
-        loose = [f.get("tag", ""), f.get("nom", "")] + f.get("txt", []) + [p.get("ko", "") for p in f.get("pieges", [])] + \
-            [x[0] for s in f.get("schemas", []) for x in s.get("slots", [])]
-        odd = sorted({c for t in loose for c in t if HAN.match(c) and c not in chars})
-        if odd:
-            bad(f, "caractères hors du HSK 1-3 : %s" % "".join(odd))
-        for where, t in texts(f):
-            odd = sorted({c for c in t.get("zh", "") if HAN.match(c) and c not in chars})
-            if odd:
-                bad(f, "%s : caractères hors du HSK 1-3 : %s" % (where, "".join(odd)))
-            if not t.get("fr") or not t.get("py"):
-                bad(f, "%s : traduction ou pinyin manquant" % where)
-        n = sum(1 for it in data.get("w1", []) if it.get("g") == fid)
-        if n < 5:
-            bad(f, "%d phrase(s) seulement (## w1 %s) : cinq au moins" % (n, fid))
+        # its texts without pinyin (the schemas' slots make their zh, checked with the other texts)
+        loose = odd("".join([f.get("tag", ""), f.get("nom", "")] + f.get("txt", []) + [p.get("ko", "") for p in f.get("pieges", [])]))
+        if loose:
+            bad(f, "caractères hors du HSK 1-3 : %s" % loose)
+        check_texts(f)
+        if per[fid] < 5:
+            bad(f, "%d phrase(s) seulement (## w1 %s) : cinq au moins" % (per[fid], fid))
     return out
 
 
@@ -450,23 +454,26 @@ def cmd_verifier():
     out = problems(data)
     for line in out:
         print(line)
-    counts = ", ".join("%s %d" % (k, len(data[k])) for k in PARTS + ["fiches"])
+    counts = ", ".join("%s %d" % (k, len(data[k])) for k in KEYS)
     print("%s : %s ; %s" % (os.path.relpath(FILE, REPO), counts, "aucun problème" if not out else "%d problème(s)" % len(out)))
     return 1 if out else 0
 
 
 def cmd_ajouter(path):
     data, lex = load(), lexicon()
-    batch = read_batch(path)
+    batch, n = read_batch(path), Counter()
     for part, it in batch:
         if part == "fiche":                         # a fiche of the same id: replaced, at its place
             fill_pinyin(it, lex)
             at = next((i for i, f in enumerate(data["fiches"]) if f.get("id") == it["id"]), None)
             if at is None:
                 data["fiches"].append(it)
+                n["fiche(s) ajoutée(s)"] += 1
             else:
                 data["fiches"][at] = it
+                n["fiche(s) remplacée(s)"] += 1
             continue
+        n["question(s) ajoutée(s)"] += 1
         it = {"id": next_id(data, part), **it}
         fill_pinyin(it, lex)
         data[part].append(it)
@@ -477,13 +484,14 @@ def cmd_ajouter(path):
         print("rien n'est écrit : corrige le lot, puis relance")
         return 1
     dump(data)
-    print("%d question(s) ajoutée(s) à %s" % (len(batch), os.path.relpath(FILE, REPO)))
+    done = ", ".join("%d %s" % (v, k) for k, v in n.items())
+    print("%s : %s" % (os.path.relpath(FILE, REPO), done or "rien de nouveau"))
     return 0
 
 
 def cmd_completer():
     data, lex = load(), lexicon()
-    n = sum(fill_pinyin(it, lex) for k in PARTS + ["fiches"] for it in data[k])
+    n = sum(fill_pinyin(it, lex) for k in KEYS for it in data[k])
     dump(data)
     print("pinyin rempli : %d texte(s)" % n)
     return cmd_verifier()

@@ -530,7 +530,9 @@ séparables. Touche une règle : sa fiche montre une phrase type découpée en
 de la règle), l’explication, des exemples à écouter avec leur pinyin et leur traduction, et les
 fautes à éviter. **S’entraîner** lance dix phrases de cette règle à remettre dans l’ordre, celles
 que tu n’as pas encore faites d’abord ; **La fiche** la rouvre pendant l’exercice, et à la
-correction de toute phrase d’ordre des mots (examen blanc compris), **La règle** ouvre la sienne.
+correction de toute phrase d’ordre des mots (examen blanc compris), **La règle** ouvre la sienne
+(après un examen blanc, **S’entraîner** demande d’abord : les corrections de l’examen ne seraient plus
+à l’écran, son score reste dans les résultats).
 **Toutes les règles mélangées** reprend la partie 1 de l’écriture. Chaque règle garde son dernier
 résultat et le nombre de ses phrases déjà faites.
 

@@ -54,6 +54,21 @@ def right_single(page, c):
     return sel
 
 
+def bloc_order(blocs, zh):
+    """The indices of the blocks that make the sentence zh (its final punctuation left out)."""
+    order, rest = [], zh.rstrip("。？！")
+    while rest:
+        b = next(i for i, x in enumerate(blocs) if rest.startswith(x) and i not in order)
+        order.append(b)
+        rest = rest[len(blocs[b]):]
+    return order
+
+
+def put_blocs(page, order):
+    for b in order:
+        page.click('#hsk-page .bloc[data-in="%d"]' % b)
+
+
 def wrong_single(page, c):
     it = c["it"]
     if c["k"] == "e2":
@@ -217,17 +232,11 @@ def main():
             state.hskRun = { kind: 'part', k: 'w1', start: Date.now(), at: 0, pages: [{ k: 'w1', id, perm }], ans: {}, i: 0, chk: [], sec: 2, ends: 0, left: 0, pause: false, done: false };
             renderHsk(true); }""", alt["id"])
         target = alt["alt"][0].rstrip("。？！")
-        order, rest = [], target
-        while rest:                                   # the blocks of the other right order
-            b = next(i for i, x in enumerate(alt["blocs"]) if rest.startswith(x) and i not in order)
-            order.append(b)
-            rest = rest[len(alt["blocs"][b]):]
-        page.click('#hsk-page .bloc[data-in="%d"]' % order[0])
-        page.click('#hsk-page .bloc[data-in="%d"]' % order[1])
+        order = bloc_order(alt["blocs"], target)       # the blocks of the other right order
+        put_blocs(page, order[:2])
         page.click('#hsk-page .hsk-line .bloc[data-out="1"]')   # taken back out
         check(page.evaluate("() => state.hskRun.ans[state.hskRun.pages[0].id]") == order[:1], "a block taken back out of the sentence")
-        for b in order[1:]:
-            page.click('#hsk-page .bloc[data-in="%d"]' % b)
+        put_blocs(page, order[1:])
         check(page.inner_text("#hsk-page .hsk-line").replace("\n", "") == target, "the blocks make the sentence", page.inner_text("#hsk-page .hsk-line"))
         page.click('#hsk-page [data-hsk="check"]')
         page.wait_for_selector("#hsk-page .hsk-corr")
@@ -245,13 +254,14 @@ def main():
         page.wait_for_selector("#sheet:not([hidden]) .fiche")
         body = nb(page.inner_text("#sheet-body"))
         check(nb(page.inner_text("#sheet-title")) == f["nom"], "the fiche's name on top", page.inner_text("#sheet-title"))
+        check(page.locator("#sheet-title .zhi").first.inner_text() in f["nom"], "the Chinese of its name in the Chinese font", page.inner_html("#sheet-title"))
         check(page.locator("#sheet-body .slot").count() == sum(len(s["slots"]) for s in f["schemas"]) and page.locator("#sheet-body .slot.on").count() >= 1,
               "its pattern in boxes, the rule's marked", page.locator("#sheet-body .slot").count())
         check(page.locator("#sheet-body .fiche-ex").count() == len(f["ex"]) and f["ex"][0]["py"].split(" ")[0] in body and f["ex"][0]["fr"].split(" ")[0] in body,
               "its examples with their pinyin and translation", body[:200])
         check(page.locator("#sheet-body .fiche-trap").count() == len(f["pieges"]) and page.locator("#sheet-body .fiche-trap s").first.inner_text() == f["pieges"][0]["ko"],
               "its mistakes, struck out, then right")
-        check(page.locator("#sheet-body .fiche-p .zh").count() > 0, "the Chinese of its text in the Chinese font")
+        check(page.locator("#sheet-body .fiche-p .zhi").count() > 0, "the Chinese of its text in the Chinese font")
         page.evaluate("() => { __said.length = 0; }")
         page.click("#sheet-body .fiche-ex [data-fsay]")
         check(page.evaluate("() => __said.map(s => s.text)") == [f["ex"][0]["zh"]], "an example heard", page.evaluate("() => __said"))
@@ -269,13 +279,7 @@ def main():
         page.click('#sheet-body [data-fgo=""]')
         check(page.is_hidden("#sheet") and page.evaluate("() => state.hskRun.i") == 0, "the exercise where it was")
         c = page.evaluate(CUR)
-        order, rest = [], c["it"]["zh"].rstrip("。？！")
-        while rest:
-            b = next(i for i, x in enumerate(c["it"]["blocs"]) if rest.startswith(x) and i not in order)
-            order.append(b)
-            rest = rest[len(c["it"]["blocs"][b]):]
-        for b in order:
-            page.click('#hsk-page .bloc[data-in="%d"]' % b)
+        put_blocs(page, bloc_order(c["it"]["blocs"], c["it"]["zh"]))
         page.click('#hsk-page [data-hsk="check"]')
         page.wait_for_selector("#hsk-page .hsk-corr")
         check(page.inner_text("#hsk-page .hsk-verdict") == "Juste" and page.locator('#hsk-page .hsk-rule [data-fiche="ba"]').count() == 1,
@@ -410,14 +414,7 @@ def main():
         page.wait_for_function("() => state.hskRun.sec === 2")
         check(nb(page.inner_text("#hsk-page .hsk-n")) == "Question 71", "the writing from 71", page.inner_text("#hsk-page .hsk-n"))
         c = page.evaluate(CUR)
-        order = []
-        rest = c["it"]["zh"].rstrip("。？！")
-        while rest:
-            b = next(i for i, x in enumerate(c["it"]["blocs"]) if rest.startswith(x) and i not in order)
-            order.append(b)
-            rest = rest[len(c["it"]["blocs"][b]):]
-        for b in order:
-            page.click('#hsk-page .bloc[data-in="%d"]' % b)
+        put_blocs(page, bloc_order(c["it"]["blocs"], c["it"]["zh"]))
         page.evaluate("() => { state.hskRun.ends = Date.now() + 1500; }")
         page.wait_for_function("() => state.hskRun.done", timeout=10000)
         page.wait_for_selector("#hsk-page .hsk-score")
@@ -429,9 +426,46 @@ def main():
               "a line per section, the questions missed")
         no_overflow(page, "exam, end")
         shot(page, "hsk-examen-fin")
-        page.click('#hsk-page [data-hsk="home"]')
+        # a fiche from the end of a mock exam (La règle): S’entraîner asks first, the corrections would go
+        page.evaluate("() => hskFiche('ba')")
+        page.wait_for_selector("#sheet:not([hidden]) .fiche")
+        page.click('#sheet-body [data-fgo="ba"]')
+        page.wait_for_selector("#fiche-confirm .confirm")
+        check(page.evaluate("() => state.hskRun.kind === 'exam' && state.hskRun.done"), "S’entraîner after a mock exam: asked first")
+        page.click('#fiche-confirm [data-fgo=""]')       # Revoir les corrections
+        check(page.is_hidden("#sheet") and page.locator("#hsk-page details.hsk-miss").count() > 10, "Revoir les corrections: the end of the exam as it was")
+        page.evaluate("() => hskFiche('ba')")
+        page.wait_for_selector("#sheet:not([hidden]) .fiche")
+        page.click('#sheet-body [data-fgo="ba"]')
+        page.click('#fiche-confirm [data-fgo="ba"]')
+        page.wait_for_selector("#hsk-page .hsk-pool")
+        check(page.evaluate("() => state.hskRun.kind === 'part' && state.hskRun.g === 'ba'"), "then the fiche’s sentences")
+        page.click("#hsk-stop")
         page.wait_for_selector("#hsk-home .hsk-log")
         check("Examen blanc" in page.inner_text("#hsk-home .hsk-log") and "/300" in page.inner_text("#hsk-home .hsk-log"), "the last results")
+        # a mock exam paused, S’entraîner on a fiche: asked first, then the fiche’s sentences (data-g)
+        page.click('#hsk-home [data-hsk="exam"]')
+        page.wait_for_selector("#hsk-page .hsk-n")
+        page.click('.tab[data-view="words"]')
+        open_hsk(page)
+        page.click('.hsk-part[data-fiche="ba"]')
+        page.wait_for_selector("#sheet:not([hidden]) .fiche")
+        page.click('#sheet-body [data-fgo="ba"]')
+        page.wait_for_selector('#hsk-confirm [data-hsk="begin-yes"]')
+        check(page.evaluate("() => state.hskRun.kind === 'exam' && state.hskRun.pause"), "a mock exam paused: asked first")
+        page.click('#hsk-confirm [data-hsk="begin-yes"]')
+        page.wait_for_selector("#hsk-page .hsk-pool")
+        check(page.evaluate("() => state.hskRun.kind === 'part' && state.hskRun.k === 'w1' && state.hskRun.g === 'ba'"), "Commencer: the fiche’s sentences",
+              page.evaluate("() => [state.hskRun.kind, state.hskRun.k, state.hskRun.g]"))
+        page.click("#hsk-stop")
+        page.wait_for_selector("#hsk-home .hsk-part")
+        # the end of a fiche gone since (exos/hsk3.json changed): « Encore 10 questions », the whole part
+        gone = page.evaluate("""() => { hskStart('part', 'w1', 'ba'); const run = state.hskRun; run.g = 'disparue'; run.ans[run.pages[0].id] = []; run.chk = [0]; hskFinish();
+            const b = document.querySelector('#hsk-page [data-hsk="again"]'), label = b.textContent; b.click();
+            const out = [label, state.hskRun.g === undefined, state.hskRun.k]; state.hskLog = state.hskLog.filter(e => e.g !== 'disparue'); save(); return out; }""")
+        check(gone == ["Encore 10 questions", True, "w1"], "a fiche gone: Encore 10 questions, the whole part", gone)
+        page.click("#hsk-stop")
+        page.wait_for_selector("#hsk-home .hsk-part")
 
         print("storage and sync")
         merged = page.evaluate("""() => {
@@ -452,6 +486,19 @@ def main():
             hskRun: { kind: 'part', k: 'w1', g: 'ba', pages: [{ k: 'w1', id: 'w1-002', perm: [1, 0, 2, 3] }] } });
             return [s.hskLog.find(e => e.k === 'w1').g, 'g' in s.hskLog.find(e => e.k === 'e2'), s.hskRun.g]; }""")
         check(kept == ["ba", False, "ba"], "the fiche kept in the results and the exercise (writing 1 only)", kept)
+        # a version from before the fiches drops g (its cleanHskLog): it comes back from another copy of the same result
+        back = page.evaluate("""() => {
+            const e = { start: 21, at: 22, k: 'w1', g: 'ba', ok: ['w1-002'], ko: [] }, mixed = { start: 23, at: 24, k: 'w1', ok: [], ko: ['w1-003'] };
+            const strip = m => Object.fromEntries(Object.entries(m).map(([k, { g, ...x }]) => [k, x]));
+            state.hskLog = cleanHskLog([e, mixed, ...state.hskLog]); save();
+            const base = docOf(state), old = { ...clone(base), hskLog: strip(base.hskLog) };
+            const m = mergeDocs(base, clone(base), old), m2 = mergeDocs(old, old, clone(base));
+            const s = stateFromDoc(old, state).hskLog;
+            const raw = JSON.parse(localStorage.getItem(KEY)); raw.hskLog = raw.hskLog.map(({ g, ...x }) => x); reloadState(JSON.stringify(raw));
+            const out = [m.hskLog[21].g, m2.hskLog[21].g, s.find(x => x.start === 21).g, state.hskLog.find(x => x.start === 21).g,
+                         'g' in m.hskLog[23] || 'g' in state.hskLog.find(x => x.start === 23)];
+            state.hskLog = state.hskLog.filter(x => x.start !== 21 && x.start !== 23); save(); return out; }""")
+        check(back == ["ba", "ba", "ba", "ba", False], "the fiche of a result dropped by an older version comes back (merge, document, other window)", back)
 
         print("dark theme, computer")
         page.evaluate("() => { state.settings.theme = 'dark'; applyLook(state.settings); }")
