@@ -499,7 +499,7 @@ partie 1). Ses huit parties :
 | 阅读 2, mot à placer | six mots, cinq phrases ou petits dialogues à trou : un mot par trou, un mot reste |
 | 阅读 3, petit texte | un texte court, une question après ★, trois réponses |
 | 书写 1, ordre des mots | tu touches les blocs dans l’ordre de la phrase (touche un bloc placé pour le retirer) |
-| 书写 2, caractère d’après son pinyin | une phrase d’exemple des listes HSK 1 à 3, un caractère caché sous son pinyin |
+| 书写 2, caractère d’après son pinyin | un caractère des mots HSK 1 à 3, caché sous son pinyin dans la phrase d’exemple d’un mot qui le contient |
 
 **Par partie** : dix questions, celles que tu n’as jamais faites d’abord, puis celles ratées la
 dernière fois. Chacune est corrigée tout de suite : la bonne réponse, et tout le texte entendu ou
@@ -520,7 +520,10 @@ continue, même après avoir fermé l’appli.
 **Écriture, partie 2** : **À la main**, tu dessines le caractère dans la case, comme sur le papier
 de l’examen, puis tu le touches parmi ceux que l’appli reconnaît (comme pour chercher en dessinant,
 section 2) ; **Au clavier**, tu le choisis parmi des caractères qui se prononcent pareil, comme à
-l’examen sur ordinateur, où l’on tape le pinyin.
+l’examen sur ordinateur, où l’on tape le pinyin. Les questions vont par caractère : les 617 caractères
+des mots HSK 1 à 3 passent chacun une fois avant qu’un caractère déjà fait revienne (les ratés
+d’abord), chaque fois dans la phrase d’un des mots qui le contiennent, et la ligne de la partie
+compte les caractères faits.
 
 **Ordre des mots** : une fiche par règle de grammaire, dans l’ordre où on les apprend : quand et où
 avant le verbe, les questions, les adverbes, la négation et les verbes modaux, les prépositions,

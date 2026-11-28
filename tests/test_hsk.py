@@ -309,6 +309,20 @@ def main():
         page.wait_for_selector("#hsk-home .hsk-part")
 
         print("practice: a character from its pinyin, on the keyboard")
+        # one question per character of the HSK 1-3 words, in the sentence of one of them
+        pool = page.evaluate("""() => {
+            const P = hskPool('w2'), ids = new Set(P.map(x => x.id)), chars = new Set(w2Words().flatMap(w => [...w.h]));
+            const er = P.find(x => x.ch === '儿'), sets = Array.from({ length: 40 }, () => hskPick('w2', 10));
+            const w = w2Words().find(w => [...w.h].length === 2 && w2Make(w, 1)), old = hskItem({ k: 'w2', id: 'w2:' + w.id, c: 1 });
+            return { n: P.length, ids: ids.size, chars: chars.size, missing: [...chars].filter(c => !ids.has('w2:' + c)).join(''),
+                     er: er ? er.at.map(([w]) => w.h).sort() : [], glued: P.some(x => x.at.some(([w, c]) => /儿$/.test(w.h) && w.h !== '女儿' && c === [...w.h].length - 1)),
+                     sets: sets.map(set => [set.length, new Set(set.map(p => p.id)).size, new Set(set.map(p => p.w)).size].join()).filter(x => x !== '10,10,10'),
+                     right: sets.flat().every(p => { const it = hskItem(p); return it && it.w.id === p.w && 'w2:' + it.ch === p.id && it.ch === [...it.w.h][p.c]; }),
+                     old: !!old && old.ch === [...w.h][1] }; }""")
+        check(pool["n"] == pool["ids"] and pool["n"] >= pool["chars"] - 2, "writing 2: one question per character of the words", pool)
+        check("儿子" in pool["er"] and not pool["glued"], "儿 asked where it is a syllable (儿子), never glued (一会儿)", pool["er"])
+        check(not pool["sets"] and pool["right"], "ten characters, each in the sentence of another word (40 sets)", pool["sets"][:5])
+        check(pool["old"], "a page from before (the word's id) still read")
         page.click('[data-hskw="clavier"]')
         check(page.evaluate("() => state.settings.hskWrite") == "clavier", "Au clavier chosen")
         page.click('.hsk-part[data-part="w2"]')
@@ -316,8 +330,15 @@ def main():
         c = page.evaluate(CUR)
         it = c["it"]
         hole = page.inner_text("#hsk-page .hsk-hole .py")
-        check(it["ch"] in c["cands"] and len(c["cands"]) >= 2 and it["zh"][it["at"]] == it["ch"] and it["ch"] in it["w"]["h"],
+        check(it["ch"] in c["cands"] and len(set(c["cands"])) == len(c["cands"]) <= 6 and it["zh"][it["at"]] == it["ch"] and it["ch"] in it["w"]["h"],
               "the character of the word hidden, among others", c["cands"])
+        # a character alone with its syllable in the sentences: others said the same from the dictionary (here a word made up)
+        far = page.evaluate("""() => {
+            const x = w2Chars().map(x => w2Make(...x.at[0])).find(m => w2Same(m.py, m.ch).length === 1);
+            if (!x) return 'none';
+            const keep = DECK; DECK = [...DECK, { id: 'x:龘', h: '龘', p: x.py }];
+            const r = w2Same(x.py, x.ch); DECK = keep; w2Sounds = null; return r; }""")
+        check(far == "none" or (len(far) == 2 and "龘" in far), "au clavier: homophones from the dictionary when the sentences have none", far)
         check(hole == it["py"] and page.inner_text("#hsk-page .hsk-hole .ch") == "", "its syllable above the empty hole", hole)
         right_single(page, c)
         page.wait_for_selector("#hsk-page .hsk-corr")
@@ -328,7 +349,14 @@ def main():
         check(page.inner_text("#hsk-page .hsk-verdict") == "Pas de réponse", "Je ne sais pas: no answer")
         page.click("#hsk-stop")
         page.wait_for_selector("#hsk-page .hsk-score")
+        e = page.evaluate("() => state.hskLog[0]")
+        check(e["ok"] == ["w2:" + it["ch"]] and len(e["ko"]) == 1 and e["ko"][0].startswith("w2:") and len(e["ko"][0]) == 4,
+              "the result kept by character", e)
         page.click('#hsk-page [data-hsk="home"]')
+        row = nb(page.inner_text('.hsk-part[data-part="w2"]'))
+        check(("2 sur %d caractères" % pool["n"]) in row, "writing 2 counts its characters", row)
+        nxt = page.evaluate("() => hskPick('w2', 10).map(p => p.id)")
+        check(not set(nxt) & set(e["ok"] + e["ko"]), "the characters done come after those not done yet", nxt)
 
         print("practice: a character from its pinyin, by hand")
         page.click('[data-hskw="main"]')

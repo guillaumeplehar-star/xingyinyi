@@ -1174,7 +1174,7 @@ const SYLL = new Set(("chuang shuang zhuang biang chang cheng chong chuai chuan 
 const LEGACY = ["阿姨","啊","矮","爱好","安静","把","班","搬","办法","办公室","半","帮忙","包","饱","北方","被","鼻子","比较","比赛","笔记本","必须","变化","别人","冰箱","不但","而且","菜单","参加","草","层","差","超市","衬衫","成绩","城市","迟到","除了","船","春","词典","聪明","打扫","打算","带","担心","蛋糕","当然","地","灯","地方","地铁","地图","电梯","电子邮件","东","冬","动物","短","段","锻炼","多么","饿","耳朵","发","发烧","发现","方便","放","放心","分","附近","复习","干净","感冒","感兴趣","刚才","个子","根据","跟","更","公斤","公园","故事","刮风","关","关系","关心","关于","国家","过","过去","还是","害怕","黑板","后来","护照","花","画","坏","欢迎","还","环境","换","黄河","回答","会议","或者","几乎","机会","极","记得","季节","检查","简单","见面","健康","讲","教","角","脚","接","街道","节目","节日","结婚","结束","解决","借","经常","经过","经理","久","旧","句子","决定","可爱","渴","刻","客人","空调","口","哭","裤子","筷子","蓝","老","离开","礼物","历史","脸","练习","辆","聊天","了解","邻居","留学","楼","绿","马","马上","满意","帽子","米","面包","明白","拿","奶奶","南","难","难过","年级","年轻","鸟","努力","爬山","盘子","胖","皮鞋","啤酒","瓶子","其实","其他","奇怪","骑","起飞","起来","清楚","请假","秋","裙子","然后","热情","认为","认真","容易","如果","伞","上网","生气","声音","世界","试","瘦","叔叔","舒服","树","数学","刷牙","双","水平","司机","太阳","特别","疼","提高","体育","甜","条","同事","同意","头发","突然","图书馆","腿","完成","碗","万","忘记","为","为了","位","文化","西","习惯","洗手间","洗澡","夏","先","相信","香蕉","向","像","小心","校长","新闻","新鲜","信用卡","行李箱","熊猫","需要","选择","要求","爷爷","一般","一边","一定","一共","一会儿","一样","一直","以前","音乐","银行","饮料","应该","影响","用","游戏","有名","又","遇到","元","愿意","月亮","越","站","张","长","着急","照顾","照片","照相机","只","只有","才","中间","中文","终于","种","重要","周末","主要","注意","自己","自行车","总是","嘴","最后","最近","作业"];
 const IS_PWA = true;
 const XH = 0.5078;
-const BUILD = "6 novembre 2026 à 23 h 47";
+const BUILD = "28 novembre 2026 à 20 h 11";
 
 /* ---------- utilities ---------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -1482,13 +1482,14 @@ function cleanHskLog(a) {
 function cleanHskRun(x) {
   // The HSK exercise in progress on this device, or null: {kind ("part": a practice of the part k; "exam": a mock exam),
   // k, g (writing 1: the sentences of a fiche of word order only), start, at (its last change), pages (the questions in order: {k, id, perm (the order of its answers or blocks on
-  // screen), c and cands (w2: the character hidden, the ones offered)}), ans (question -> answer), i (the page on screen),
+  // screen), w, c and cands (w2: the word of the sentence, the place of the character hidden in it, the ones offered)}),
+  // ans (question -> answer), i (the page on screen),
   // chk (a practice: the pages already corrected), sec (a mock exam: its section), ends (when the section's time is up,
   // ms), left (its time left while paused), pause, done (the results on screen)}.
   if (!x || typeof x !== "object" || !Array.isArray(x.pages)) return null;
   const nums = a => (Array.isArray(a) ? a : []).filter(Number.isInteger);
   const pages = x.pages.filter(p => p && typeof p === "object" && HSK_KEYS.includes(p.k) && typeof p.id === "string" && p.id)
-    .map(p => ({ k: p.k, id: p.id, ...(Array.isArray(p.perm) ? { perm: nums(p.perm) } : {}), ...(Number.isInteger(p.c) ? { c: p.c } : {}), ...(Array.isArray(p.cands) ? { cands: strs(p.cands) } : {}) }));
+    .map(p => ({ k: p.k, id: p.id, ...(Array.isArray(p.perm) ? { perm: nums(p.perm) } : {}), ...(typeof p.w === "string" ? { w: p.w } : {}), ...(Number.isInteger(p.c) ? { c: p.c } : {}), ...(Array.isArray(p.cands) ? { cands: strs(p.cands) } : {}) }));
   if (!pages.length) return null;
   const exam = x.kind === "exam";
   const k = HSK_KEYS.includes(x.k) ? x.k : pages[0].k;
@@ -5145,7 +5146,7 @@ function hskLoad() {
   return hskLoading;
 }
 
-/* writing part 2: a sentence of the HSK lists, a character of its word hidden, its syllable above */
+/* writing part 2: a character of the HSK 1-3 words, hidden in the sentence of one of them, its syllable above */
 function w2Words() {                               // the words of the lists HSK 1 to 3 (2.0) whose sentence holds them
   const met = new Set(), out = [];
   for (const L of LISTS) if (/^hsk[123]$/.test(L.id)) for (const w of L.words) if (!met.has(w.id) && w.e && w.ep && w.e.includes(w.h)) { met.add(w.id); out.push(w); }
@@ -5153,27 +5154,48 @@ function w2Words() {                               // the words of the lists HSK
 }
 function w2Make(w, c) {
   // the sentence of w with the c-th character of w hidden: {zh, at (its place in zh), ch, py (its syllable), w}; null when
-  // the pinyin of the sentence does not line up with its characters, and for a 儿 glued to the syllable before
+  // the pinyin of the sentence does not line up with its characters, and for a 儿 glued to the syllable before and that
+  // character (one syllable for both: 会 and 儿 of 一会儿 yíhuìr; 儿 of 儿子 érzi is asked)
   if (!w || !w.e || !w.ep) return null;
   const hz = [...w.h], pos = w.e.indexOf(w.h);
-  if (pos < 0 || !hz.every(isHan) || !(c >= 0 && c < hz.length) || hz[c] === "儿") return null;
+  if (pos < 0 || !hz.every(isHan) || !(c >= 0 && c < hz.length)) return null;
   const toks = parsePinyin(w.ep).filter(t => !t.sep), al = alignHan([...w.e].filter(isHan), toks.map(t => fold(t.s)));
   if (!al) return null;
   const t = toks[al[[...w.e.slice(0, pos + c)].filter(isHan).length]];
   if (!t || (/r$/i.test(t.s) && fold(t.s) !== "er")) return null;
   return { zh: w.e, at: pos + c, ch: hz[c], py: t.s.toLowerCase(), w };
 }
-let w2Sounds = null, w2Deck = null;                 // syllable without its tone -> the characters said so in those sentences
+let w2Pool = null, w2PoolDeck = null;
+function w2Chars() {
+  // one question per character of the HSK 1-3 words: [{id: "w2:" + ch, ch, at: [[word, c], …] (the words whose sentence can
+  // hide it, c its place in the word)}], in the order of the lists
+  if (w2Pool && w2PoolDeck === DECK) return w2Pool;
+  const by = new Map();
+  for (const w of w2Words()) [...w.h].forEach((ch, c) => {
+    if (!w2Make(w, c)) return;
+    if (!by.has(ch)) by.set(ch, { id: "w2:" + ch, ch, at: [] });
+    by.get(ch).at.push([w, c]);
+  });
+  w2Pool = [...by.values()]; w2PoolDeck = DECK;
+  return w2Pool;
+}
+// syllable without its tone -> [the characters said so in the HSK 1-3 sentences, those of the other words of the dictionary]
+let w2Sounds = null, w2Deck = null;
 function w2Same(py, ch) {
-  // the character and up to five others said the same (tone apart), mixed: what a keyboard in pinyin would offer
+  // the character and up to five others said the same (tone apart), mixed: what a keyboard in pinyin would offer; those of
+  // the sentences first, then those of the dictionary (else a character alone in its sentences would be given away)
   if (!w2Sounds || w2Deck !== DECK) {
     w2Sounds = new Map(); w2Deck = DECK;
-    for (const w of w2Words()) {
-      const toks = parsePinyin(w.ep).filter(t => !t.sep), han = [...w.e].filter(isHan), al = alignHan(han, toks.map(t => fold(t.s)));
-      if (al) han.forEach((h, i) => { const s = fold(toks[al[i]].s); if (!w2Sounds.has(s)) w2Sounds.set(s, new Set()); w2Sounds.get(s).add(h); });
-    }
+    const note = (zh, pinyin, far) => {
+      const toks = parsePinyin(pinyin).filter(t => !t.sep), han = [...zh].filter(isHan), al = alignHan(han, toks.map(t => fold(t.s)));
+      if (al) han.forEach((h, i) => { const s = fold(toks[al[i]].s); if (!w2Sounds.has(s)) w2Sounds.set(s, [new Set(), new Set()]); w2Sounds.get(s)[far].add(h); });
+    };
+    for (const w of w2Words()) note(w.e, w.ep, 0);
+    for (const w of DECK) if (w.h && w.p) note(w.h, w.p, 1);
   }
-  return shuffle([ch, ...shuffle([...(w2Sounds.get(fold(py)) || [])].filter(x => x !== ch)).slice(0, 5)]);
+  const [near, far] = w2Sounds.get(fold(py)) || [new Set(), new Set()];
+  const others = [...shuffle([...near].filter(x => x !== ch)), ...shuffle([...far].filter(x => x !== ch && !near.has(x)))];
+  return shuffle([ch, ...others.slice(0, 5)]);
 }
 let hskIdx = null, hskIdxDeck = null;
 function hskWord(h) {                              // the word h of the dictionary, one of the HSK 1-3 lists first
@@ -5183,39 +5205,45 @@ function hskWord(h) {                              // the word h of the dictiona
 }
 
 /* the questions */
-function hskPool(k, g) {                           // the questions of part k (g: writing 1, those of the fiche g)
-  return k === "w2" ? w2Words().map(w => ({ id: "w2:" + w.id, w })) : HSK && Array.isArray(HSK[k]) ? HSK[k].filter(it => it && it.id && (!g || it.g === g)) : [];
+function hskPool(k, g) {                           // the questions of part k (g: writing 1, those of the fiche g); a copy
+  return k === "w2" ? [...w2Chars()] : HSK && Array.isArray(HSK[k]) ? HSK[k].filter(it => it && it.id && (!g || it.g === g)) : [];
 }
 function hskQids(p) { return HSK_PARTS[p.k].group ? [0, 1, 2, 3, 4].map(j => p.id + "." + j) : [p.id]; }   // its questions (five for reading 1 and 2)
-function hskItem(p) { return p.k === "w2" ? w2Make(BYID.get(p.id.slice(3)), p.c) : HSK_BY.get(p.id) || null; }
+// (w2: the word of the sentence is p.w; a page from before the questions by character has "w2:" + the word's id)
+function hskItem(p) { return p.k === "w2" ? w2Make(BYID.get(p.w || p.id.slice(3)), p.c) : HSK_BY.get(p.id) || null; }
 function hskSeen() {                               // question -> its last answer: true passed, false missed
   const m = new Map();
   for (const e of state.hskLog) { for (const q of e.ok) if (!m.has(q)) m.set(q, true); for (const q of e.ko) if (!m.has(q)) m.set(q, false); }
   return m;
 }
-function hskPage(k, it) {
-  // a question as asked: the order of its answers or blocks on screen (perm); w2: the character hidden (c), those offered (cands)
+function hskPage(k, it, used) {
+  // a question as asked: the order of its answers or blocks on screen (perm); w2: the word of the sentence (w), the place of
+  // the character in it (c), those offered (cands); used: the words of the sentences already in this set
   const p = { k, id: it.id }, ord = n => shuffle([...Array(n).keys()]);
   if (k === "e3" || k === "e4" || k === "l3") p.perm = ord(3);
   if (k === "l1") p.perm = ord(5);
   if (k === "l2") p.perm = ord(6);
   if (k === "w1") do p.perm = ord(it.blocs.length); while (p.perm.every((x, i) => x === i));
   if (k === "w2") {
-    const c = shuffle([...Array([...it.w.h].length).keys()]).find(x => w2Make(it.w, x));
-    if (c === undefined) return null;
-    const m = w2Make(it.w, c);
-    p.c = c; p.cands = w2Same(m.py, m.ch);
+    // a sentence at random, of a word not in this set yet (it would show an answer); none left: the character waits for
+    // another set
+    const at = it.at.filter(([w]) => !used || !used.has(w.id));
+    if (!at.length) return null;
+    const [w, c] = at[Math.floor(Math.random() * at.length)], m = w2Make(w, c);
+    if (!m) return null;
+    p.w = w.id; p.c = c; p.cands = w2Same(m.py, m.ch);
+    if (used) used.add(w.id);
   }
   return p;
 }
 function hskPick(k, n, g) {
   // n questions of part k (by fives for reading 1 and 2; g: of the fiche g): those never asked first, then those missed
   // the last time
-  const seen = hskSeen(), want = HSK_PARTS[k].group ? Math.ceil(n / 5) : n, out = [];
+  const seen = hskSeen(), want = HSK_PARTS[k].group ? Math.ceil(n / 5) : n, out = [], used = new Set();
   const rank = it => { const r = hskQids({ k, id: it.id }).map(q => seen.get(q)); return r.every(x => x === undefined) ? 0 : r.includes(false) ? 1 : 2; };
   const pool = shuffle(hskPool(k, g)).map(it => [rank(it), it]).sort((a, b) => a[0] - b[0]);
   for (const [, it] of pool) {
-    const p = hskPage(k, it);
+    const p = hskPage(k, it, used);
     if (p) out.push(p);
     if (out.length >= want) break;
   }
@@ -5438,7 +5466,7 @@ function renderHskHome() {
     HSK_KEYS.map(k => {
       const P = HSK_PARTS[k], S = hskStats(k, undefined, seen);
       return `<li><button type="button" class="hsk-part" data-part="${k}"${S.n ? "" : " disabled"}><span class="m"><span class="pz" lang="zh-Hans">${P.zh}</span><b>${esc(P.nom)}</b><small>${esc(frTypo(P.d))}</small></span>` +
-        `<span class="r num">${hskScore(S.last)}<small>${S.n ? `${S.done} sur ${S.n} faites` : k === "w2" && !listsReady ? "listes en chargement" : "aucune question"}</small></span></button></li>`;
+        `<span class="r num">${hskScore(S.last)}<small>${S.n ? `${S.done} sur ${S.n} ${k === "w2" ? "caractères" : "faites"}` : k === "w2" && !listsReady ? "listes en chargement" : "aucune question"}</small></span></button></li>`;
     }).join("") + `</ul></div>`;
   if (HSK_FICHES.size) h += `<div class="section"><h2>Ordre des mots</h2><p class="sub">${esc(frTypo("Une fiche par règle de grammaire, puis ses phrases à remettre dans l’ordre, comme au HSK (écriture, partie 1)."))}</p><ul class="hsk-parts">` +
     [...HSK_FICHES.values()].map(f => {

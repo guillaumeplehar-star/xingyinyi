@@ -364,8 +364,11 @@ l'iPhone : Réglages › Appli › Vérifier. Le téléphone peut lui aussi écr
   questions par page pour `l1`, `l2`), `HSK_KEYS` (défini avant `loadState`), `HSK_SECS` (temps : lecture 30 min, écriture
   15, écoute au rythme de la voix). `hskLoad` (`exos/hsk3.json` une fois, `HSK`, `HSK_BY` par id, `HSK_FICHES`). `w2` vient des listes
   `hsk1`-`hsk3` : `w2Words`, `w2Make(w, c)` (le c-ième caractère du mot caché dans sa phrase, sa syllabe par `alignHan` sur
-  `ep` ; pas d'un 儿 collé), `w2Same` (homophones au ton près, pour « Au clavier »). Une page `{k, id, perm (ordre des
-  réponses ou des blocs à l'écran), c, cands}` (`hskPage`), ses questions `hskQids` (`id`, ou `id.0`…`id.4`), `hskItem`.
+  `ep` ; ni un 儿 collé ni le caractère d'avant, une seule syllabe : le 儿 de 儿子 oui), `w2Chars` (une question par
+  caractère, id `"w2:" + caractère`, `at` : les mots dont la phrase peut le cacher ; gardé tant que `DECK` ne change pas),
+  `w2Same` (homophones au ton près, pour « Au clavier » : ceux des phrases, puis ceux du dictionnaire). Une page `{k, id, perm (ordre des
+  réponses ou des blocs à l'écran), w, c, cands}` (`hskPage(k, it, used)` ; `w2` : `w` le mot de la phrase, tirée au hasard
+  parmi les mots que `used` n'a pas déjà dans la série, sinon le caractère attend une autre série ; une page d'avant, id `"w2:" + id du mot`, reste lisible par `hskItem`), ses questions `hskQids` (`id`, ou `id.0`…`id.4`), `hskItem`.
   `hskPick(k, n, g)` : jamais posées d'abord, puis ratées la dernière fois (`hskSeen`, d'après `hskLog`), au hasard entre égales
   (`g` : les phrases `w1` de la fiche `g` seulement, `hskPool(k, g)`).
   Réponses dans `run.ans` (`e2` booléen, `e3`/`e4`/`l3` indice de la réponse d'origine, `l1` indice de la paire, `l2` le mot,
