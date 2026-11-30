@@ -149,8 +149,8 @@ et télécharge une voix de bonne qualité.
   Si la recherche ne trouve rien, **Créer la fiche « … »** ouvre le formulaire déjà rempli avec ce
   que tu as tapé.
   **Chercher en dessinant** : le crayon à côté du champ de recherche ouvre une case où dessiner un
-  caractère au doigt (ou à la souris). L’ordre des traits, leur sens et leur nombre ne comptent pas :
-  après chaque trait, l’appli propose les dix caractères dont la forme ressemble le plus au dessin, du
+  caractère au doigt (ou à la souris). L’ordre des traits et leur sens ne comptent pas, leurs proportions
+  peu : après chaque trait, l’appli propose les dix caractères dont la forme ressemble le plus au dessin, du
   plus probable au moins probable ; **Plus de choix** en ajoute dix à chaque fois (cinquante au plus).
   Touche le bon : il s’ajoute à la recherche (une recherche en pinyin ou en français laisse sa place
   aux caractères), et la case se vide pour le caractère suivant. **Annuler le trait** retire le dernier
@@ -168,8 +168,9 @@ et télécharge une voix de bonne qualité.
   il sera fini à ton rythme, le rythme à tenir avant l’examen, le nombre de mots dans chaque seau
   et les révisions prévues sur la semaine. C’est aussi là que tu lances un **apprentissage**, une **évaluation**, un
   **test complet**, un test **nouveau sens** ou un **entraînement libre** (section 5).
-- **HSK** : les questions du HSK 3, partie par partie ou en examen blanc chronométré, et des fiches
-  sur l’ordre des mots avec leurs phrases à remettre dans l’ordre (section 5, « Les exercices HSK »).
+- **HSK** : les 400 caractères à savoir écrire à la main pour le HSK 4 (3.0), les questions du HSK 3,
+  partie par partie ou en examen blanc chronométré, et des fiches sur l’ordre des mots avec leurs
+  phrases à remettre dans l’ordre (section 5, « Les exercices HSK »).
 - **Affichage** : le **thème** (Automatique, qui suit le mode clair ou sombre de l’appareil, Cahier, Papier blanc,
   Sépia, Contraste élevé, Tableau noir, Nuit ; un aperçu montre l’effet), la **taille du texte** (petit à très grand :
   listes, fiches, réglages et textes de la carte ; l’en-tête et le menu gardent la leur), la **liste des mots
@@ -487,7 +488,25 @@ seaux. Un mot raté revient à la fin de l’entraînement. **Arrêter** ramène
 
 ### Les exercices HSK
 
-L’onglet **HSK** reprend l’examen du HSK 3 (format 2.0) sans ses questions à images (écoute,
+**HSK 4 (3.0) : écrire à la main** : les 400 caractères que le programme d’examen (HSK 考试大纲,
+novembre 2025, liste 书写字) demande de savoir écrire à la main : 100 pour les niveaux 1 et 2, 150 pour
+le niveau 3, 150 pour le niveau 4, ou **Tous mélangés**. Une série de dix : chaque caractère est caché
+dans une phrase des listes HSK 3.0 de son niveau ou d’avant, avec son pinyin au-dessus, le pinyin du mot
+et son sens. Tu l’écris de mémoire dans la case, puis **Vérifier** : l’appli ne propose rien à choisir,
+elle compare ton dessin au caractère demandé, trait par trait, sans tenir compte de l’ordre des traits.
+La correction montre ton dessin à côté du modèle (en rouge : les traits qui semblent manquer sur le modèle,
+ceux de trop sur ton dessin), le caractère auquel il ressemble plus si ce n’est pas le bon, et l’ordre des
+traits. L’appli peut se tromper : **Compter juste** ou **Compter faux** la corrige. **Le réécrire** rouvre
+une case, avec le modèle en pâle à repasser ou caché, sans compter. **Je ne sais pas** montre le modèle à
+écrire. Dans la série suivante reviennent d’abord les ratés (cinq au plus), parmi des caractères jamais
+écrits ; chaque niveau compte les caractères réussis la dernière fois.
+
+**Feuilles à imprimer** : des lignes de 田字格 pour t’entraîner au stylo, dix caractères par page A4 :
+le pinyin, un mot, l’ordre des traits, le modèle, trois cases à repasser et sept vides. Choisis les
+ratés ou un niveau (ceux que tu n’as pas encore réussis d’abord), puis combien. Le plus simple est
+d’imprimer depuis l’ordinateur (ou « Enregistrer au format PDF »).
+
+Le reste de l’onglet **HSK** reprend l’examen du HSK 3 (format 2.0) sans ses questions à images (écoute,
 partie 1). Ses huit parties :
 
 | Partie | Ce que tu fais |
@@ -545,7 +564,7 @@ Réglages › Accessibilité › Contenu énoncé › Voix › Chinois. La vites
 Une voix de synthèse lit parfois mal un caractère à plusieurs lectures (还, 得…) : la correction
 donne le pinyin juste.
 
-Les exercices ne changent rien aux seaux. Les derniers résultats passent d’un appareil à l’autre
+Les exercices ne changent rien aux seaux (les caractères à la main non plus). Les derniers résultats passent d’un appareil à l’autre
 avec la synchronisation (section 7.3) ; l’exercice en cours reste sur l’appareil où il a commencé.
 
 Les questions (360 au départ, dont 180 phrases à remettre dans l’ordre) et les 17 fiches sont

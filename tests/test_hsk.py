@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
-"""Onglet HSK : les parties du HSK 3 (2.0) sans les images, en exercice (corrigé à chaque question) et en examen blanc.
+"""Onglet HSK : les caractères à écrire à la main (HSK 4, 3.0), les parties du HSK 3 (2.0) sans les images, en exercice
+(corrigé à chaque question) et en examen blanc.
 
     py tests\\test_hsk.py
 
@@ -8,6 +9,7 @@ les attentes de l'examen blanc sont raccourcies (hsk.pace).
 """
 import json
 import os
+import shutil
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -27,6 +29,22 @@ window.__said = [];
 CUR = """() => { const r = state.hskRun, p = r.pages[r.i], it = hskItem(p);
   return { k: p.k, id: p.id, perm: p.perm || null, cands: p.cands || null, it, i: r.i, sec: r.sec, chk: r.chk.includes(r.i) }; }"""
 DATA = json.load(open(os.path.join(REPO, "exos", "hsk3.json"), encoding="utf-8"))
+
+
+def draw(page, cdp, strokes):
+    """Strokes (medians: box of 1024, y up, baseline at 900) drawn with a finger on the HSK pad."""
+    page.locator("#hsk-pad").scroll_into_view_if_needed()
+    box = page.locator("#hsk-pad").bounding_box()
+    for st in strokes:
+        pts = [(box["x"] + (x / 1024) * box["width"], box["y"] + ((900 - y) / 1024) * box["height"]) for x, y in st]
+        cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": pts[0][0], "y": pts[0][1]}]})
+        for x, y in pts[1:]:
+            cdp.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [{"x": x, "y": y}]})
+        cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+
+
+def medians(page, ch):
+    return page.evaluate("async (ch) => (await strokesOf(ch))[1]", ch)
 
 
 def no_overflow(page, label):
@@ -77,12 +95,151 @@ def wrong_single(page, c):
         page.click('#hsk-page .hsk-opt[data-a="%d"]' % ((it["ans"] + 1) % 3))
 
 
+def by_hand(browser, errors):
+    """HSK 4 (3.0): the characters to write by hand, with the real lists (decks/: the test's own have no HSK 3.0)."""
+    site = fresh_copy("site-hsk-main")
+    shutil.rmtree(os.path.join(site, "decks"))
+    shutil.copytree(os.path.join(REPO, "decks"), os.path.join(site, "decks"))
+    httpd, url = serve(site)
+    ctx, page = new_page(browser, errors)
+    page.goto(url)
+    wait_ready(page)
+    open_hsk(page)
+    cdp = ctx.new_cdp_session(page)
+
+    print("HSK 4 (3.0): the characters by hand")
+    pool = page.evaluate("""() => {
+        const P = handPool(), lv = w => Math.min(...LISTS.filter(L => /^hsk30-[1-4]$/.test(L.id) && L.words.includes(w)).map(L => +L.id.slice(-1)));
+        const sets = Array.from({ length: 40 }, () => hskPick('hand', 10, 'h4'));
+        return { per: ['h2', 'h3', 'h4'].map(g => handPool(g).length), chars: new Set(P.map(x => x.ch)).size,
+                 level: P.every(x => x.at.length && x.at.every(([w, c]) => lv(w) <= HANDS.get(x.g).lv && [...w.h][c] === x.ch && w.e.includes(w.h))),
+                 sets: sets.every(S => S.length === 10 && new Set(S.map(p => p.w)).size === 10 && S.every(p => hskItem(p) && 'hand:' + hskItem(p).ch === p.id)) }; }""")
+    check(pool["per"] == [100, 150, 150] and pool["chars"] == 400, "the 400 characters of the syllabus, by level", pool)
+    check(pool["level"], "each in the sentence of a word of its level or below (lists 3.0)", pool)
+    check(pool["sets"], "ten characters of the level, each in the sentence of another word (40 sets)", pool)
+    hands = nb(page.locator("#hsk-home .hsk-parts").first.inner_text())
+    check(hands.count("réussis") == 3 and "0 sur 100 réussis" in hands and "0 sur 150 réussis" in hands, "the home: a row per level, none passed yet", hands)
+    page.click('.hsk-part[data-part="hand"][data-g="h4"]')
+    page.wait_for_selector("#hsk-pad")
+    hole = page.evaluate("""() => { const it = hskItem(state.hskRun.pages[0]), q = document.querySelector('#hsk-page .hsk-w2').textContent;
+        return [q.includes(it.ch), document.querySelector('#hsk-page .hsk-hole .py').textContent, it.py, document.querySelector('#hsk-page .hand-cue').textContent, it.w.p]; }""")
+    check(not hole[0] and hole[1] == hole[2] and hole[4].replace(" ", "") in hole[3].replace(" ", ""), "the character hidden in its sentence, its syllable above, the word's pinyin and sense", hole)
+    masked = page.evaluate("""() => { const it = handPool().flatMap(x => x.at.map(([w, c]) => ({ x, w, c }))).find(({ x, w }) => [...w.e].filter(c => c === x.ch).length > 1);
+        const run = { kind: 'part', k: 'hand', pages: [{ k: 'hand', id: it.x.id, w: it.w.id, c: it.c }], ans: {}, i: 0, chk: [] };
+        const d = document.createElement('div'); d.innerHTML = hskQHTML(run, run.pages[0], hskItem(run.pages[0])); return [it.x.ch, d.querySelector('.hsk-w2').textContent]; }""")
+    check(masked[0] not in masked[1] and "□" in masked[1], "hidden wherever it is in the sentence", masked)
+    check(page.locator("#hsk-cands").count() == 0, "from memory: no character offered")
+    no_overflow(page, "by hand")
+    page.click('[data-hsk="check"]')
+    check("Écris d’abord" in page.inner_text("#toast") and page.evaluate("() => state.hskRun.chk.length") == 0, "Vérifier without a stroke: not an answer")
+    ch = page.evaluate("() => hskItem(state.hskRun.pages[0]).ch")
+    meds = medians(page, ch)
+    draw(page, cdp, meds)
+    check(nb(page.inner_text("#hsk-pad-hint")) in ("%d traits." % len(meds), "1 trait."), "the strokes counted", page.inner_text("#hsk-pad-hint"))
+    shot(page, "hsk-main-question")
+    page.click('[data-hsk="check"]')
+    page.wait_for_selector("#hsk-page .hand-model .steps svg")
+    say = nb(page.inner_text("#hsk-page .hand-say"))
+    check(page.inner_text("#hsk-page .hsk-verdict") == "Juste" and say.startswith("Bien reconnu"), "the character drawn from memory: right, without a choice", say)
+    check(page.locator(".hand-me polyline").count() == len(meds) and page.locator(".hand-model .steps svg").count() == len(meds) and page.locator(".ta.miss").count() == 0,
+          "the drawing beside the model and its steps")
+    no_overflow(page, "by hand, corrected")
+    page.wait_for_timeout(300)
+    page.reload()
+    wait_ready(page)
+    open_hsk(page)
+    page.wait_for_selector("#hsk-page .hand-model .steps svg")
+    check(page.locator(".hand-me polyline").count() == len(meds), "after a reload: the correction and the drawing still there")
+    cdp = ctx.new_cdp_session(page)
+    page.evaluate("() => { window.__print = 0; window.print = () => { window.__print++; }; }")
+
+    page.click('[data-hsk="next"]')
+    page.wait_for_selector("#hsk-pad")
+    two = page.evaluate("() => { const it = hskItem(state.hskRun.pages[1]); return [it.ch, it.ch === '谈' ? '顺' : '谈']; }")
+    draw(page, cdp, medians(page, two[1]))
+    page.click('[data-hsk="check"]')
+    page.wait_for_selector("#hsk-page .hand-model .steps svg")
+    say = nb(page.inner_text("#hsk-page .hand-say"))
+    check(page.inner_text("#hsk-page .hsk-verdict") == "Raté" and "« %s »" % two[1] in say, "another character: missed, the one it looks like said", (two, say))
+    page.click('[data-hsk="count"]')
+    check(page.inner_text("#hsk-page .hsk-verdict") == "Juste" and page.inner_text('[data-hsk="count"]') == "Compter faux", "Compter juste: the verdict overruled")
+    page.click('[data-hsk="count"]')
+    check(page.inner_text("#hsk-page .hsk-verdict") == "Raté", "Compter faux: back")
+
+    page.click('[data-hsk="redo"]')
+    page.wait_for_selector("#hsk-page .pad-ghost path")
+    check("Repasse" in page.inner_text("#hsk-pad-hint"), "Le réécrire: the pad again, over the model")
+    page.click('[data-hsk="ghost"]')
+    page.wait_for_selector("#hsk-pad")
+    check(page.locator(".pad-ghost").count() == 0 and "de mémoire" in page.inner_text("#hsk-pad-hint"), "the model hidden")
+    draw(page, cdp, medians(page, two[0]))
+    page.click('[data-hsk="recheck"]')
+    page.wait_for_function("() => /Bien reconnu/.test(document.querySelector('#hsk-pad-hint').textContent)")
+    check(page.inner_text("#hsk-page .hsk-verdict") == "Raté", "written again: judged, not counted")
+    no_overflow(page, "by hand, written again")
+    shot(page, "hsk-main-reecrit")
+
+    page.click('[data-hsk="next"]')
+    page.wait_for_selector("#hsk-pad")
+    page.click('[data-hsk="idk"]')
+    page.wait_for_selector("#hsk-page .hand-model .steps svg")
+    check(page.inner_text("#hsk-page .hsk-verdict") == "Pas de réponse" and page.inner_text('[data-hsk="redo"]') == "L’écrire" and page.locator(".hand-me").count() == 0,
+          "Je ne sais pas: the model, to write")
+
+    # a stroke left out, seen on the model in red: the first character of the level with enough strokes
+    miss = page.evaluate("""async () => { const S = await loadShapes(), out = [];
+        for (const ch of '晨感输管篇量') { const m = S.by.get(ch); if (!m) continue; const M = medsOf(...m), J = judgeInk(S, M.slice(0, -2), ch); out.push([ch, J.ok, J.miss, J.n, J.want]); }
+        return out; }""")
+    check(all(not ok and m and n == w - 2 for _, ok, m, n, w in miss) and len(miss) >= 4, "strokes left out: refused, the missing ones named", miss)
+
+    page.click("#hsk-stop")
+    page.wait_for_selector("#hsk-page .hsk-score")
+    e = page.evaluate("() => state.hskLog[0]")
+    check(e["k"] == "hand" and e["g"] == "h4" and e["ok"] == ["hand:" + ch] and len(e["ko"]) == 2, "the result kept, with its level", e)
+    check(nb(page.inner_text('[data-hsk="again"]')) == "Encore 10 caractères", "Encore 10 caractères")
+    page.click("#hsk-page .hsk-miss summary")
+    page.wait_for_selector("#hsk-page .hsk-miss[open] .hand-model .steps svg")
+    check(page.locator("#hsk-page .hsk-miss .hand-btns").count() == 0, "the corrections again at the end, with the drawings")
+    nxt = page.evaluate("() => [0, 1, 2].map(() => hskPick('hand', 10, 'h4').map(p => p.id))")
+    check(all(set(e["ko"]) <= set(s) and "hand:" + ch not in s for s in nxt), "the next set: those missed again, among new ones", nxt[0])
+    page.click('[data-hsk="again"]')
+    page.wait_for_selector("#hsk-pad")
+    check(page.evaluate("() => state.hskRun.g") == "h4" and "HSK 4" in page.inner_text("#hsk-where"), "again: the same level")
+    page.click("#hsk-stop")
+    page.wait_for_selector('#hsk-home [data-hsk="sheets"]')
+    hands = nb(page.locator("#hsk-home .hsk-parts").first.inner_text())
+    check("1 sur 150 réussis" in hands and "1/3" in hands, "the home: one passed", hands)
+    check("Caractères à la main · HSK 4" in nb(page.inner_text("#hsk-home .hsk-log")), "the last results name the level")
+
+    page.click('[data-hsk="sheets"]')
+    page.wait_for_selector('#sheet:not([hidden]) [data-ps="go"]')
+    check("Ratés (2)" in nb(page.inner_text("#sheet-body")) and page.get_attribute('[data-ps="of"][data-v="ko"]', "aria-checked") == "true", "the sheets: those missed first")
+    page.click('[data-ps="of"][data-v="h4"]')
+    page.click('[data-ps="n"][data-v="50"]')
+    check("5 pages" in nb(page.inner_text('[data-ps="go"]')) and len(page.inner_text(".hand-list").split()) == 50 and ch not in page.inner_text(".hand-list"),
+          "a level, fifty characters: those passed last", page.inner_text('[data-ps="go"]'))
+    shot(page, "hsk-feuilles")
+    page.click('[data-ps="go"]')
+    page.wait_for_function("() => window.__print === 1")
+    pr = page.evaluate("""() => { const P = document.querySelector('#print'), r = P.querySelector('.ps');
+        return [P.querySelectorAll('.ps').length, r.querySelectorAll('.ps-row svg').length, [...r.querySelectorAll('.ps-row svg')].filter(s => s.querySelector('use')).length,
+                getComputedStyle(P).display, document.querySelector('#sheet').hidden]; }""")
+    check(pr == [50, 11, 4, "none", True], "a line of eleven cells per character, four filled; on paper only", pr)
+    page.emulate_media(media="print")
+    pap = page.evaluate("() => ['#print', '.app'].map(s => getComputedStyle(document.querySelector(s)).display)")
+    page.emulate_media(media="screen")
+    check(pap == ["block", "none"], "printed: the sheets alone", pap)
+    ctx.close()
+    httpd.shutdown()
+
+
 def main():
     site = fresh_copy("site-hsk")
     httpd, url = serve(site)
     errors = []
     with sync_playwright() as p:
         browser = p.chromium.launch()
+        by_hand(browser, errors)
         ctx, page = new_page(browser, errors)
         ctx.add_init_script(VOICE)
         page.goto(url)
@@ -97,10 +254,12 @@ def main():
         check(len(fiches) >= 15 and min(per.values()) >= 5, "fiches of word order, five sentences each at least", per)
 
         print("home")
+        page.evaluate("() => { state.settings.exam = new Date((dayNum() + 10) * 864e5).toISOString().slice(0, 10); save(); }")
         open_hsk(page)
-        check(page.locator(".hsk-part[data-part]").count() == 8, "eight parts (the listening without its pictures)", page.locator(".hsk-part[data-part]").count())
+        parts = page.locator('.hsk-part[data-part]:not([data-part="hand"])').count()
+        check(parts == 8, "eight parts (the listening without its pictures)", parts)
         check(page.locator(".hsk-part[data-fiche]").count() == len(fiches), "a row per fiche of word order", page.locator(".hsk-part[data-fiche]").count())
-        rows = nb(page.inner_text("#hsk-home .hsk-parts"))
+        rows = nb(page.locator("#hsk-home .hsk-parts").nth(1).inner_text())
         check("0 sur 30 faites" in rows and "Caractère d’après son pinyin" in rows, "each part with its questions done", rows[:200])
         check("Examen le" in nb(page.inner_text("#hsk-home")), "the exam's date and the days left", page.inner_text("#hsk-home")[:300])
         no_overflow(page, "home")
@@ -364,15 +523,9 @@ def main():
         page.wait_for_selector("#hsk-pad")
         c = page.evaluate(CUR)
         ch = c["it"]["ch"]
-        meds = page.evaluate("async (ch) => (await strokesOf(ch))[1]", ch)
-        box = page.locator("#hsk-pad").bounding_box()
+        meds = medians(page, ch)
         cdp = ctx.new_cdp_session(page)
-        for st in meds:
-            pts = [(box["x"] + (x / 1024) * box["width"], box["y"] + ((900 - y) / 1024) * box["height"]) for x, y in st]
-            cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": pts[0][0], "y": pts[0][1]}]})
-            for x, y in pts[1:]:
-                cdp.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [{"x": x, "y": y}]})
-            cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+        draw(page, cdp, meds)
         page.wait_for_function("(n) => hsk.pad.strokes.length === n && document.querySelectorAll('#hsk-cands [data-a]').length > 0", arg=len(meds), timeout=20000)
         cands = page.evaluate("() => [...document.querySelectorAll('#hsk-cands [data-a]')].map(b => b.dataset.a)")
         check(ch in cands, "the character drawn is among those offered", (ch, cands))
@@ -388,6 +541,9 @@ def main():
         page.click("#hsk-stop")
         page.wait_for_selector("#hsk-page .hsk-score")
         page.click('#hsk-page [data-hsk="home"]')
+
+        none = nb(page.locator("#hsk-home .hsk-parts").first.inner_text())
+        check(none.count("listes 3.0 absentes") == 3 and page.locator('.hsk-part[data-part="hand"]:disabled').count() == 3, "by hand without the lists 3.0: said so", none)
 
         print("mock exam")
         page.evaluate("() => { hsk.pace = 0.002; __said.length = 0; }")
@@ -527,6 +683,24 @@ def main():
                          'g' in m.hskLog[23] || 'g' in state.hskLog.find(x => x.start === 23)];
             state.hskLog = state.hskLog.filter(x => x.start !== 21 && x.start !== 23); save(); return out; }""")
         check(back == ["ba", "ba", "ba", "ba", False], "the fiche of a result dropped by an older version comes back (merge, document, other window)", back)
+
+        hand = page.evaluate("""() => {
+            const e = { start: 31, at: 32, k: 'hand', g: 'h3', ok: ['hand:把'], ko: [] };
+            const s = normalizeState({ v: 2, sched: 1, settings: { delays: [1, 3] }, hskLog: [e],
+                hskRun: { kind: 'part', k: 'hand', g: 'h3', pages: [{ k: 'hand', id: 'hand:把', w: 'x', c: 0 }], ans: { 'hand:把': '×' }, chk: [0],
+                          ink: { 'hand:把': { s: [[1, 2, 'a', 3], [4]], ok: 0, n: 2, want: 7, read: 5, miss: [1, 'x'], extra: null }, bad: 3 } } });
+            // a version from before the characters by hand drops their results: they come back; « Tout effacer » takes them off
+            state.hskLog = cleanHskLog([e, ...state.hskLog]); save();
+            const strip = m => Object.fromEntries(Object.entries(m).filter(([, x]) => x.k !== 'hand'));
+            const base = docOf(state), old = { ...clone(base), hskLog: strip(base.hskLog) }, none = { ...clone(base), hskLog: {}, cards: {} };
+            base.cards = old.cards = { a: { b: 1 }, b: { b: 1 } };
+            const m = mergeDocs(base, clone(base), old), m2 = mergeDocs(base, old, clone(base)), m3 = mergeDocs(base, clone(base), none);
+            const raw = JSON.parse(localStorage.getItem(KEY)); raw.hskLog = raw.hskLog.filter(x => x.k !== 'hand'); reloadState(JSON.stringify(raw));
+            const out = [s.hskLog[0].g, s.hskRun.g, s.hskRun.ink['hand:把'], Object.keys(s.hskRun.ink), !!m.hskLog[31], !!m2.hskLog[31], !!m3.hskLog[31], state.hskLog.some(x => x.start === 31)];
+            state.hskLog = state.hskLog.filter(x => x.start !== 31); save(); return out; }""")
+        check(hand[:2] == ["h3", "h3"] and hand[2] == {"s": [[1, 2, 3]], "ok": False, "n": 2, "want": 7, "read": "", "miss": [1], "extra": []} and hand[3] == ["hand:把"],
+              "by hand: the level and the drawing kept, cleaned", hand)
+        check(hand[4:] == [True, True, False, True], "the results by hand dropped by an older version come back; « Tout effacer » takes them off", hand)
 
         print("dark theme, computer")
         page.evaluate("() => { state.settings.theme = 'dark'; applyLook(state.settings); }")

@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 """Mots › dessiner un caractère (et le chercher par sa clé) : reconnaissance sans ordre des traits (formes tirées de traits/), mesurée sur des
-dessins faits des traits des caractères eux-mêmes, déformés, dans le désordre, à l'envers et parfois liés ; dessin au
+dessins faits des traits des caractères eux-mêmes, déformés, dans le désordre, à l'envers et parfois liés, puis d'une main
+d'élève (proportions fausses, crochets oubliés, traits courbés) ; vérification d'un dessin contre le caractère demandé (les 400
+à écrire à la main : justes, voisins, traits oubliés) ; dessin au
 doigt (téléphone) et à la souris (ordinateur) ; la proposition touchée s'ajoute à la recherche ; annuler un trait,
 effacer ; plus de choix (du plus probable au moins probable) ; hors ligne sans les formes ; recherche par clé (部首,
 rangées par traits, caractères du dictionnaire seulement) ; mise en page.
@@ -49,6 +51,87 @@ QUALITY = """async (level) => {
     n++; if (got[0] === meds[i][0]) top1++; if (got.includes(meds[i][0])) top10++;
   }
   return { n, chars: S.packs.reduce((a, P) => a + P.chars.length, 0), top1: top1 / n, top10: top10 / n, ms: (performance.now() - t) / n };
+}"""
+# A learner's finger (another hand than QUALITY's): the box warped by a 4 x 4 net (parts too wide, too high, shifted), the
+# whole stretched, slanted and turned; hooks left out, corners rounded; each stroke's ends misplaced, its middle bowed; a
+# few strokes swapped, reversed or joined to the next. lv: 1 ordinary, 1.5 careless.
+LEARNER = """
+window.__learner = seed0 => {
+  let a = seed0;
+  const R = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const N = () => { let s = 0; for (let i = 0; i < 6; i++) s += R(); return (s - 3) * 1.414; };
+  const resample = (p, step) => {
+    const out = [p[0]]; let rest = step;
+    for (let i = 1; i < p.length; i++) {
+      let [x, y] = p[i - 1]; const [bx, by] = p[i]; let l = Math.hypot(bx - x, by - y);
+      while (l >= rest) { const t = rest / l; x += (bx - x) * t; y += (by - y) * t; out.push([x, y]); l -= rest; rest = step; }
+      rest -= l;
+    }
+    const z = p[p.length - 1], y = out[out.length - 1];
+    if (Math.hypot(z[0] - y[0], z[1] - y[1]) > step * .3 || out.length < 2) out.push(z);
+    return out;
+  };
+  return (strokes, lv) => {
+    const K = 4, dx = [], dy = [];
+    for (let i = 0; i < K * K; i++) { dx.push(N() * 42 * lv); dy.push(N() * 42 * lv); }
+    const warp = ([x, y]) => {
+      const u = Math.min(.9999, Math.max(0, x / 1024)) * (K - 1), v = Math.min(.9999, Math.max(0, (y + 62) / 1024)) * (K - 1);
+      const i = Math.floor(u), j = Math.floor(v); let f = u - i, g = v - j; f = f * f * (3 - 2 * f); g = g * g * (3 - 2 * g);
+      const at = A => A[j * K + i] * (1 - f) * (1 - g) + A[j * K + i + 1] * f * (1 - g) + A[(j + 1) * K + i] * (1 - f) * g + A[(j + 1) * K + i + 1] * f * g;
+      return [x + at(dx), y + at(dy)];
+    };
+    const sx = Math.exp(N() * .12 * lv), sy = Math.exp(N() * .12 * lv), sh = N() * .09 * lv, rot = N() * .05 * lv, cs = Math.cos(rot), sn = Math.sin(rot);
+    let out = strokes.map(s0 => {
+      let s = resample(s0, 24), cut = -1;
+      const len = s0.reduce((q, p, i) => (i ? q + Math.hypot(p[0] - s0[i - 1][0], p[1] - s0[i - 1][1]) : 0), 0);
+      for (let i = s.length - 2; i >= Math.max(1, s.length - 9) && cut < 0; i--) {
+        const p = s[Math.max(0, i - 2)], q = s[i], r = s[Math.min(s.length - 1, i + 2)];
+        let d = Math.abs(Math.atan2(q[1] - p[1], q[0] - p[0]) - Math.atan2(r[1] - q[1], r[0] - q[0])); if (d > Math.PI) d = 2 * Math.PI - d;
+        if (d > 1.1) cut = i;
+      }
+      if (cut > 2 && (s.length - cut) * 24 < Math.min(220, len * .45) && R() < .4) s = s.slice(0, cut + 1);
+      const sm = R() < .5 ? 1 + Math.floor(R() * 2 * lv) : 0;
+      for (let k = 0; k < sm; k++) s = s.map((p, i) => (i && i < s.length - 1 ? [(s[i - 1][0] + 2 * p[0] + s[i + 1][0]) / 4, (s[i - 1][1] + 2 * p[1] + s[i + 1][1]) / 4] : p));
+      s = s.map(warp);
+      const e0 = [N() * 20 * lv, N() * 20 * lv], e1 = [N() * 20 * lv, N() * 20 * lv], bow = N() * .035 * lv * len, n = s.length - 1, z = s[n], b = s[0];
+      const L = Math.hypot(z[0] - b[0], z[1] - b[1]) || 1, nx = -(z[1] - b[1]) / L, ny = (z[0] - b[0]) / L;
+      return s.map((p, i) => { const t = i / n, o = 4 * t * (1 - t) * bow; return [p[0] + e0[0] * (1 - t) + e1[0] * t + nx * o, p[1] + e0[1] * (1 - t) + e1[1] * t + ny * o]; })
+        .map(([x, y]) => { x *= sx; y *= sy; x += sh * y; return [(x * cs - y * sn) / 1024, (x * sn + y * cs) / 1024]; });
+    });
+    for (let i = 1; i < out.length; i++) if (R() < .08 * lv) [out[i - 1], out[i]] = [out[i], out[i - 1]];
+    out = out.map(s => (R() < .04 * lv ? s.slice().reverse() : s));
+    const join = [];
+    for (const s of out) { if (join.length && R() < .12 * lv) join[join.length - 1] = join[join.length - 1].concat(s); else join.push(s); }
+    return join;
+  };
+};"""
+HANDS_READ = """async (lv) => {
+  const S = await loadShapes(), draw = __learner(5), all = S.packs.flatMap(P => P.chars.map((ch, c) => [ch, medsOf(P, c)]));
+  let n = 0, top1 = 0, top10 = 0;
+  for (let i = 0; i < all.length; i += 9) { const got = guessChars(S, draw(all[i][1], lv)); n++; if (got[0] === all[i][0]) top1++; if (got.includes(all[i][0])) top10++; }
+  return { n, top1: top1 / n, top10: top10 / n };
+}"""
+# every character to write by hand: drawn right, as one of its three closest look-alikes, with one or two strokes left out;
+# pairs: characters a detail apart, each drawn and taken for the other
+JUDGED = """async () => {
+  const S = await loadShapes(), draw = __learner(23), all = [...HANDS.values()].flatMap(H => [...H.chars]), meds = ch => medsOf(...S.by.get(ch));
+  const f = ch => { const [P, c] = S.by.get(ch); return P.feats.subarray(c * SHAPE_N, (c + 1) * SHAPE_N); }, dot = (a, b) => { let s = 0; for (let i = 0; i < SHAPE_N; i++) s += a[i] * b[i]; return s; };
+  const every = [...S.by.keys()], r = { n: all.length, right: 0, near: 0, nears: 0, one: 0, ones: 0, less: 0, lesses: 0, bad: [] };
+  let t = 0;
+  for (const ch of all) {
+    const t0 = performance.now(), J = judgeInk(S, draw(meds(ch), 1), ch); t += performance.now() - t0;
+    if (J.ok) r.right++; else r.bad.push(ch + J.read);
+    const F = f(ch);
+    for (const [, x] of every.filter(x => x !== ch).map(x => [dot(F, f(x)), x]).sort((a, b) => b[0] - a[0]).slice(0, 3)) { r.nears++; if (judgeInk(S, draw(meds(x), .7), ch).ok) r.near++; }
+    const M = meds(ch);
+    if (M.length > 2) { const k = (r.ones * 7) % M.length; r.ones++; if (judgeInk(S, draw(M.filter((s, i) => i !== k), .7), ch).ok) r.one++; }
+    if (M.length > 4) { const k = r.lesses % (M.length - 1); r.lesses++; if (judgeInk(S, draw(M.filter((s, i) => i !== k && i !== k + 1), .7), ch).ok) r.less++; }
+  }
+  const P = [...'干千大太土士天夫未末问间木术日目住往体休'];
+  let p = 0, ps = 0, q = 0;
+  for (let i = 0; i < P.length; i += 2) for (const [a, b] of [[P[i], P[i + 1]], [P[i + 1], P[i]]]) for (let k = 0; k < 12; k++) {
+    ps++; if (judgeInk(S, draw(meds(a), .8), a).ok) q++; if (judgeInk(S, draw(meds(b), .8), a).ok) p++; }
+  return { ...r, pairs: p / ps, pairsOk: q / ps, right: r.right / r.n, near: r.near / r.nears, one: r.one / r.ones, less: r.less / r.lesses, ms: t / r.n };
 }"""
 CANDS = "() => [...document.querySelectorAll('#pad-cands [data-ch]')].map(b => b.dataset.ch)"
 # the guess of the last stroke on screen (not that of a stroke before)
@@ -108,8 +191,17 @@ def main():
         q0 = page.evaluate(QUALITY, 0)
         q1 = page.evaluate(QUALITY, 1)
         check(q0["chars"] > 3000 and q0["top1"] >= 0.97, "strokes in any order and direction, some joined: the character first", q0)
-        check(q1["top10"] >= 0.97 and q1["top1"] >= 0.85, "a sloppy drawing as well: among the ten proposed", q1)
-        check(q1["ms"] < 20, "a few milliseconds per drawing", q1["ms"])
+        check(q1["top10"] >= 0.99 and q1["top1"] >= 0.96, "a sloppy drawing as well: the character first nearly always", q1)
+        check(q1["ms"] < 40, "a few milliseconds per drawing", q1["ms"])
+        page.evaluate(LEARNER)
+        h1, h2 = page.evaluate(HANDS_READ, 1), page.evaluate(HANDS_READ, 1.5)
+        check(h1["top1"] >= 0.96 and h1["top10"] >= 0.99, "a learner's hand (wrong proportions, hooks left out): the character first", h1)
+        check(h2["top1"] >= 0.72 and h2["top10"] >= 0.88, "a careless one: among the ten proposed", h2)
+        j = page.evaluate(JUDGED)
+        print("       ", json.dumps({k: (round(v, 3) if isinstance(v, float) else v) for k, v in {**j, "lu": h1["top1"], "lu vite": h2["top1"], "lu 10": h2["top10"], "ms lecture": q1["ms"]}.items()}, ensure_ascii=False))
+        check(j["n"] == 400 and j["right"] >= 0.95, "the 400 characters by hand: a drawing of the character is accepted", j)
+        check(j["pairs"] <= 0.08 and j["pairsOk"] >= 0.94, "干 and 千, 未 and 末, 大 and 太…: told apart", j)
+        check(j["near"] <= 0.03 and j["one"] <= 0.2 and j["less"] <= 0.06, "its look-alikes are refused, and a stroke or two left out", j)
 
         page.fill("#q", "hao")
         med = page.evaluate(MEDIANS, "好")

@@ -2,7 +2,7 @@
 
 Appli de flashcards pour le chinois : chaque carte est un prisme à trois faces, 形 caractère,
 音 pinyin, 义 sens en français, plus une phrase d'exemple 例 sous la carte. Utilisateur : Guillaume,
-francophone, qui prépare le HSK 3 (format HSK 2.0, examen le 29 novembre 2026). Usage principal sur
+francophone, qui a passé le HSK 3 (format HSK 2.0) le 29 novembre 2026 et prépare le HSK 4 (3.0), sur papier, avec l'oral. Usage principal sur
 iPhone, appli installée depuis Safari sur l'écran d'accueil, hors ligne. Ordinateur sous Windows
 (PowerShell). Réponds en français.
 
@@ -27,7 +27,7 @@ compilation : `index.html` contient tout le HTML, le CSS et le JavaScript. C'est
 | `traits/`, `outils/traits.py` | Ordre des traits : `00.json`…`31.json` (caractère rangé par code % 32 → contours SVG des traits et lignes médianes, repère 1024 × 1024, y vers le haut, base à 900), `index.json` (version `v`), `ARPHICPL.TXT` (licence Arphic Public License, à garder telle quelle). Produits par `py outils\traits.py <graphics.txt>` depuis Make Me a Hanzi (github.com/skishore/makemeahanzi, fichier non gardé dans le dépôt) pour les caractères de `COVER`. |
 | `outils/cles.py` | Clés (部首) des caractères pour la recherche par clé : lit la base Unihan d'Unicode (`Unihan.zip` et `CJKRadicals.txt` de unicode.org, non gardés dans le dépôt ; licence Unicode) et réécrit la ligne `const CLES = …;` de `index.html` pour les caractères de `COVER` et de `decks/` ; le nombre de traits d'un caractère vient de `traits/` (Unihan compte 艹, 辶… comme les formes anciennes : 草 10 au lieu de 9), sinon traits de la clé + traits restants. Formes de côté (`FORMS` : 亻 pour 人…) et traits des formes simplifiées (`STROKES` : 艹 3, 辶 3, 阝 2…) fixés dans l'outil. |
 | `outils/sync/` | Serveur de synchronisation des appareils : `worker.mjs` (Cloudflare Worker + base D1 liée sous le nom `DB`, un document versionné par code, 409 sur une version dépassée, une copie par jour, 30 au plus), `serveur_local.mjs` (le même avec `node:sqlite`, pour les tests et pour essayer), `LISEZMOI.md` (adresses ; mise en place : `LISEZMOI.md` principal, section 7.4). |
-| `tests/` | Tests Playwright (`test_seance.py`, `test_seaux.py`, `test_listes.py`, `test_dico.py`, `test_affichage.py` (onglet Affichage), `test_dessin.py` (recherche en dessinant et par clé), `test_hsk.py` (onglet HSK, voix factice), `test_sync.py` deux appareils et le serveur local, avec le test et l'apprentissage partagés, aides communes dans `commun.py`) et `test_serveur_sync.mjs` (le serveur seul, Node) ; `tests/donnees/decks` est une copie figée des listes d'origine, avec les anciens champs `mode`/`parJour` (ne pas la synchroniser avec `decks/` ni la modifier). |
+| `tests/` | Tests Playwright (`test_seance.py`, `test_seaux.py`, `test_listes.py`, `test_dico.py`, `test_affichage.py` (onglet Affichage), `test_dessin.py` (recherche en dessinant et par clé), `test_hsk.py` (onglet HSK, voix factice ; les caractères à la main sur les vraies listes de `decks/`), `test_sync.py` deux appareils et le serveur local, avec le test et l'apprentissage partagés, aides communes dans `commun.py`) et `test_serveur_sync.mjs` (le serveur seul, Node) ; `tests/donnees/decks` est une copie figée des listes d'origine, avec les anciens champs `mode`/`parJour` (ne pas la synchroniser avec `decks/` ni la modifier). |
 | `LISEZMOI.md` | Guide de l'utilisateur, en français. À tenir à jour quand une fonction visible change. |
 
 ## Commandes (PowerShell : une commande par ligne, pas de `&&`)
@@ -39,8 +39,8 @@ py tests\test_seaux.py                 # seaux, file, réglages des délais, év
 py tests\test_listes.py                # listes du téléphone, publication GitHub simulée (environ 1 min)
 py tests\test_dico.py                  # dictionnaire : renvois, mot de plusieurs listes, Afficher, partage, publication
 py tests\test_affichage.py             # Affichage : thèmes, taille du texte, police, grille, pinyin en chiffres, tons, animations
-py tests\test_dessin.py                # Mots : caractère dessiné (reconnaissance sans ordre des traits), au doigt et à la souris
-py tests\test_hsk.py                   # HSK : chaque partie, fiches d'ordre des mots, examen blanc (pause, reprise, temps), synchronisation des résultats, hors ligne
+py tests\test_dessin.py                # Mots : caractère dessiné (reconnaissance sans ordre des traits ; vérification d'un dessin), au doigt et à la souris
+py tests\test_hsk.py                   # HSK : caractères à la main (HSK 4), chaque partie, fiches d'ordre des mots, examen blanc (pause, reprise, temps), synchronisation des résultats, hors ligne
 py tests\test_sync.py                  # deux appareils synchronisés par le serveur local (demande Node 22.13 ou plus)
 node tests\test_serveur_sync.mjs       # le serveur de synchronisation seul
 node outils\sync\serveur_local.mjs     # le serveur de synchronisation sur http://localhost:8787
@@ -321,19 +321,25 @@ l'iPhone : Réglages › Appli › Vérifier. Le téléphone peut lui aussi écr
   souris sur un bouton de la révision (`#view-study`, écouteur à la capture : certains boutons arrêtent le clic) lui retire
   le focus (Espace tourne de nouveau la carte) ; Espace ou Entrée sur l'entrée courante du menu tourne la carte, sur une
   autre l'ouvre ; sans carte à l'écran (`#study-card` caché : écran de fin, chargement), les touches ne font rien.
-- **Caractère dessiné** (Mots, crayon `#draw-open`, `#drawpad`) : `shapeOf(strokes)` (forme d'un dessin sans ordre des
-  traits : grille `SHAPE_G` × `SHAPE_G` × 4 orientations, longueur de trait par case, autour du centre de gravité de l'encre et
-  à l'échelle de son étalement, flou, racine, longueur 1), `loadShapes()` (formes des ~3 040 caractères de `traits/`, médianes,
-  paquet par paquet dans `shapePacks`, gardés ; les paquets lus par `traitPack(n, false)`, sans rester en mémoire ;
+- **Caractère dessiné** (Mots, crayon `#draw-open`, `#drawpad`), en deux passes : `shapeOf(strokes)` (forme d'un dessin sans
+  ordre des traits : grille `SHAPE_G` × `SHAPE_G` × 4 orientations, longueur de trait par case, autour du centre de gravité de
+  l'encre, chaque axe (surtout) à l'échelle de son propre étalement, flou, racine, longueur 1), puis `inkFit(A, B, its)`
+  (dessin et modèle en 72 points le long de l'encre, `inkOf` : x, y, angle double, numéro du trait ; le modèle plié vers le
+  dessin par un champ lisse, `its` fois, puis distance des points de chacun à l'autre ; réglages `FIT`) ; `rankChars(S, strokes,
+  must)` (120 premiers au cosinus, triés par `inkFit` sans pli, les 40 premiers pliés), `judgeInk(S, strokes, ch)` (le dessin
+  est-il `ch` ? `{ok, read, n, want, miss, extra, like, close}` : traits du modèle absents du dessin, traits du dessin en trop, caractère tout aussi proche (己 et 已), refusé de peu), `loadShapes()` (formes des ~3 040 caractères de `traits/`, médianes
+  (gardées serrées, `packMeds`/`medsOf`, modèles `inkModel` faits au besoin), paquet par paquet dans `shapePacks`, gardés ; les paquets lus par `traitPack(n, false)`, sans rester en mémoire ;
   `shapesReady`, `shapesMissing` : un paquet absent est redemandé quand la case se rouvre, `padOpen` ; tout est refait quand
-  `traits/` change de version), `guessChars(S, strokes, k)` (les k plus proches au cosinus, petite pénalité par trait de plus
-  ou de moins ; un trait sans longueur compte comme un point). Réglages choisis sur les médianes déformées, mélangées,
-  retournées et liées : `test_dessin.py` mesure le résultat (le bon caractère premier, ou parmi les dix). Case `pad` en `<canvas>`
+  `traits/` change de version), `guessChars(S, strokes, k)` (les k premiers de `rankChars`, petite pénalité par trait de plus
+  ou de moins ; un trait sans longueur compte comme un point). Réglages choisis sur les médianes déformées de trois façons
+  (traits au hasard, mélangés, retournés, liés ; main d'élève aux proportions fausses ; deux blocs décalés), jamais sur de
+  vraies écritures : `test_dessin.py` mesure le résultat (le bon caractère premier, ou parmi les dix ; les 400 à écrire à la
+  main jugés justes, leurs voisins et les traits oubliés refusés). Case `pad` en `<canvas>`
   (`#pad` ; un SVG rendait l'iPhone tout blanc dès le premier toucher) : `padInk` (canvas à la taille de la case en pixels de
-  l'écran, encre du thème = `color` de `#pad`, trait de 2,8 % de la case), `padLine` (un trait, ou pendant le geste sa seule
-  partie nouvelle ; un point seul : un rond), `padDraw(c, P)` (tout redessiné ; aussi par un `ResizeObserver` et, au changement de
+  l'écran, encre du thème = `color` de `#pad`, trait de 2,4 % de la case), `padLine` (un trait en courbes lissées, ou pendant le
+  geste sa seule partie nouvelle ; un point seul : un rond), `padDraw(c, P)` (tout redessiné ; aussi par un `ResizeObserver` et, au changement de
   thème, un `MutationObserver` sur `data-theme`/`data-mode`, pour `#pad` et `#hsk-pad`) ; `bindDraw(c, P, onEnd)` : les gestes,
-  partagés avec la case de l'écriture du HSK (`hsk.pad`) ; `strokes` en fractions de la case ; `at` rend null si la case
+  partagés avec la case de l'écriture du HSK (`hsk.pad`), la case mesurée au début de chaque trait ; `strokes` en fractions de la case ; `at` rend null si la case
   n'a pas de taille ; `touchmove` sans défilement (Safari) ; `strokes`, `cur`, `id` : un seul doigt à
   la fois, un `pointercancel` n'en laisse rien ; `seq`/`shown` : dernière proposition affichée), `padDraw`, `padGuess`
   (« Chargement… » tant que les formes ne sont pas prêtes), `padClear`, `padOpen`, `bindPad`. Un caractère touché remplace
@@ -358,6 +364,18 @@ l'iPhone : Réglages › Appli › Vérifier. Le téléphone peut lui aussi écr
   la ligne médiane de chaque trait découpée par son contour, `.ta` ; une case par étape, `use.t-done`/`t-new`/`t-todo`),
   `traceTraits` (« Animer » : `strokeDashoffset` trait après trait, rien si mouvement réduit), `prefetchTraits` (5 s
   après le démarrage, en ligne : les 32 paquets, de nouveau quand `index.json` change de version).
+- **Caractères à la main** (HSK 4, 3.0 ; en haut de l'onglet HSK, `handHomeHTML`) : partie `hand` (dans `HSK_ALL`, pas dans
+  `HSK_KEYS` : ni examen blanc ni « Par partie »), `HANDS` (les 400 书写字 du programme de novembre 2025, vérifiés dans le PDF
+  officiel : `h2` niveaux 1 et 2, `h3`, `h4`), `handPool(g)` (une question par caractère, id `"hand:" + caractère`, `at` : les
+  mots des listes `hsk30-1`…`hsk30-4` de son niveau ou d'avant dont la phrase peut le cacher), `handOrder` (ratés la dernière
+  fois, cinq au plus, puis jamais écrits, autres ratés, réussis) ; page comme celles de `w2` (`w`, `c`), le caractère caché
+  partout dans la phrase ; `handCheck` (`judgeInk` sur `hsk.pad`) : `run.ans` = le caractère (juste), celui lu ou `×`,
+  `run.ink[question]` = `{s (traits en millièmes de la case), ok, n, want, read, miss, extra, like, close}` (`handInk`), gardés par
+  `cleanHskRun` ; `handCorrHTML`/`handFill` (dessin et modèle `traitHTML`, traits manquants `.ta.miss`), « Compter juste »
+  `count`, « Le réécrire » `redo` (`hsk.redo`, `hsk.ghost` : modèle pâle `.pad-ghost`, `recheck` juge sans compter) ;
+  `handBack` : un résultat `hand` qu'une version d'avant a retiré revient d'une autre copie (`mergeDocs`, `reloadState`),
+  sauf après « Tout effacer » (`keptCards`). Feuilles : `handSheets` (choix), `handPrint` (`#print`, montré par `@media print`
+  seulement, `HAND_PAGE` caractères par page A4, `HAND_CELLS` cases par ligne ; `window.print`).
 - **Exercices HSK** (onglet `hsk`, `#view-hsk` : `#hsk-home`, `#hsk-run` avec `#hsk-where`, `#hsk-clock`, `#hsk-stop`,
   `#hsk-page`) : le HSK 3 (2.0) sans les images (écoute, partie 1). `HSK_PARTS` (par partie : section `sec` 0 écoute, 1
   lecture, 2 écriture, nom chinois et français, `n` questions à l'examen, `first` son premier numéro au HSK, `group` : cinq

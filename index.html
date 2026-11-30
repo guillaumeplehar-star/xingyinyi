@@ -320,7 +320,7 @@ main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .searchbar .draw[aria-expanded="true"]{border-color:var(--accent);color:var(--accent)}
 /* Mots: a character drawn with the finger or the mouse */
 .drawpad{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;margin:0 0 12px}
-.pad-box{position:relative;flex:none;width:min(250px,64vw);aspect-ratio:1;border:1.5px solid var(--grid);background-color:var(--page);
+.pad-box{position:relative;flex:none;width:min(300px,78vw);aspect-ratio:1;border:1.5px solid var(--grid);background-color:var(--page);
   user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 /* a canvas, not an SVG (an iPhone turned white at the first touch); color: the ink its lines take (padDraw) */
 #pad,#hsk-pad{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair;color:var(--ink)}
@@ -579,7 +579,27 @@ input[type=range]{width:120px;accent-color:var(--accent)}
 .hsk-hole{display:inline-flex;flex-direction:column;align-items:center;vertical-align:bottom;line-height:1.2;margin:0 3px}
 .hsk-hole .py{font-family:var(--ui);font-size:calc(15px * var(--tz,1));color:var(--pencil)}
 .hsk-hole .ch{display:grid;place-items:center;width:1.5em;height:1.5em;border:1.5px solid var(--grid);background:var(--page);color:var(--accent)}
-.hsk-draw .pad-box{width:min(220px,58vw)}
+.hsk-draw .pad-box{width:min(300px,78vw)}
+/* by hand: a wide box; the correction: the drawing and the model side by side, its steps below */
+.hand-draw .pad-box{width:min(340px,86vw)}
+.hand-cue{margin:-4px 0 12px;font-size:calc(15px * var(--tz,1))}
+.pad-ghost{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.pad-ghost path{fill:var(--rule)}
+.hand-say{margin:0 0 10px;font-size:calc(15px * var(--tz,1));text-wrap:pretty}
+.hand-cmp{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;margin:0 0 12px}
+.hand-model,.hand-model .trait{display:contents}
+.hand-cmp .hand-me,.hand-cmp .big{width:min(150px,42vw);margin:0}
+.hand-cmp .hand-me svg,.hand-cmp .big svg{width:100%;height:auto;aspect-ratio:1;display:block}
+.hand-me{display:flex;flex-direction:column;align-items:center;gap:6px}
+.hand-me figcaption{font-size:calc(13px * var(--tz,1));color:var(--pencil)}
+.hand-me .tf{fill:none;stroke:var(--grid);stroke-width:14}
+.hand-me .tl{stroke:var(--grid-soft);stroke-width:8;stroke-dasharray:28 22}
+.hand-ink{fill:none;stroke:var(--ink);stroke-width:34;stroke-linecap:round;stroke-linejoin:round}
+.hand-ink.bad,.trait .ta.miss{stroke:var(--pen)}
+.hand-cmp .steps{flex-basis:100%}
+.hand-btns{margin:0 0 14px}
+.field-l{margin:14px 0 6px;font-size:calc(13px * var(--tz,1));font-weight:700}
+.hand-list{margin:14px 0 0;font-family:var(--zh);font-size:calc(19px * var(--tz,1));line-height:1.5;max-height:30vh;overflow-y:auto}
 .hsk-kb{grid-template-columns:repeat(6,minmax(0,1fr));margin:0 0 12px}
 .cands.hsk-kb button:first-child{border-color:var(--rule);box-shadow:none}   /* (no top guess here: every one is a choice) */
 /* the correction */
@@ -734,6 +754,27 @@ textarea.mono{white-space:pre;overflow-x:auto}
 @media (min-width:900px) and (min-height:500px) and (hover:hover){ .keys{display:block} }
 @media (min-width:1500px) and (min-height:500px){
   #wlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(460px,1fr));column-gap:32px}   /* Mots: the words in columns */
+}
+/* ---------- the copybook sheets on paper (HSK 4, by hand: handPrint) ---------- */
+#print{display:none}
+@media print{
+  @page{size:A4;margin:12mm}
+  html,body{height:auto;background:#fff}
+  body > :not(#print){display:none !important}
+  #print{display:block;color:#000;font-family:var(--ui);font-size:10pt}
+  .ps{break-inside:avoid;margin:0 0 2.5mm}
+  .ps-h{display:flex;align-items:center;gap:2.5mm;height:7mm;white-space:nowrap;overflow:hidden}
+  .ps-h .zh{font-family:var(--zh-kai);font-size:13pt}
+  .ps-w{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;color:#444}
+  .ps-steps{margin-left:auto;flex:none;display:flex;gap:.6mm}
+  .ps-steps svg{width:5.6mm;height:5.6mm}
+  .ps-steps use{fill:#888}
+  .ps-steps use.pn{fill:#000}
+  .ps-row{display:grid;grid-template-columns:repeat(11,16.5mm)}
+  .ps-row svg{display:block;width:16.5mm;height:16.5mm}
+  .ps-row .ghost use{fill:#c8c8c8}
+  .ps .pf{fill:none;stroke:#555;stroke-width:14}
+  .ps .pl{fill:none;stroke:#aaa;stroke-width:8;stroke-dasharray:28 22}
 }
 </style>
 <script>
@@ -1174,7 +1215,7 @@ const SYLL = new Set(("chuang shuang zhuang biang chang cheng chong chuai chuan 
 const LEGACY = ["阿姨","啊","矮","爱好","安静","把","班","搬","办法","办公室","半","帮忙","包","饱","北方","被","鼻子","比较","比赛","笔记本","必须","变化","别人","冰箱","不但","而且","菜单","参加","草","层","差","超市","衬衫","成绩","城市","迟到","除了","船","春","词典","聪明","打扫","打算","带","担心","蛋糕","当然","地","灯","地方","地铁","地图","电梯","电子邮件","东","冬","动物","短","段","锻炼","多么","饿","耳朵","发","发烧","发现","方便","放","放心","分","附近","复习","干净","感冒","感兴趣","刚才","个子","根据","跟","更","公斤","公园","故事","刮风","关","关系","关心","关于","国家","过","过去","还是","害怕","黑板","后来","护照","花","画","坏","欢迎","还","环境","换","黄河","回答","会议","或者","几乎","机会","极","记得","季节","检查","简单","见面","健康","讲","教","角","脚","接","街道","节目","节日","结婚","结束","解决","借","经常","经过","经理","久","旧","句子","决定","可爱","渴","刻","客人","空调","口","哭","裤子","筷子","蓝","老","离开","礼物","历史","脸","练习","辆","聊天","了解","邻居","留学","楼","绿","马","马上","满意","帽子","米","面包","明白","拿","奶奶","南","难","难过","年级","年轻","鸟","努力","爬山","盘子","胖","皮鞋","啤酒","瓶子","其实","其他","奇怪","骑","起飞","起来","清楚","请假","秋","裙子","然后","热情","认为","认真","容易","如果","伞","上网","生气","声音","世界","试","瘦","叔叔","舒服","树","数学","刷牙","双","水平","司机","太阳","特别","疼","提高","体育","甜","条","同事","同意","头发","突然","图书馆","腿","完成","碗","万","忘记","为","为了","位","文化","西","习惯","洗手间","洗澡","夏","先","相信","香蕉","向","像","小心","校长","新闻","新鲜","信用卡","行李箱","熊猫","需要","选择","要求","爷爷","一般","一边","一定","一共","一会儿","一样","一直","以前","音乐","银行","饮料","应该","影响","用","游戏","有名","又","遇到","元","愿意","月亮","越","站","张","长","着急","照顾","照片","照相机","只","只有","才","中间","中文","终于","种","重要","周末","主要","注意","自己","自行车","总是","嘴","最后","最近","作业"];
 const IS_PWA = true;
 const XH = 0.5078;
-const BUILD = "28 novembre 2026 à 20 h 11";
+const BUILD = "30 novembre 2026 à 19 h 34";
 
 /* ---------- utilities ---------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -1345,7 +1386,8 @@ function fold(s) {
 const KEY = "xingyinyi.v2", KEY_V1 = "xingyinyi.v1", LKEY = "xingyinyi.listes";
 const KEY_OLD = "xingyinyi.avant-seaux";          // the progress as it was before the switch to buckets, kept once
 const LEARN_LOG_MAX = 100, ENDED_MAX = 40;        // learnings finished kept for Progrès; starts of the learnings and tests over
-const HSK_KEYS = ["e2", "e3", "e4", "l1", "l2", "l3", "w1", "w2"], HSK_LOG_MAX = 200;   // the parts of the HSK exercises (HSK_PARTS); results kept
+const HSK_KEYS = ["e2", "e3", "e4", "l1", "l2", "l3", "w1", "w2"], HSK_LOG_MAX = 200;   // the parts of the HSK 3 exercises (HSK_PARTS); results kept
+const HSK_ALL = [...HSK_KEYS, "hand"];             // with the characters by hand (HSK 4, 3.0), not a part of the mock exam
 const DEFAULTS = { evalSize: 20, learnSize: 20, startFace: 0, autoAudio: true, rate: 0.8, toneColors: true, exDetails: false, exOnForm: true, exam: "2026-11-29",
   hskWrite: "main",                                // HSK, writing part 2: drawn (« main », the exam on paper) or chosen (« clavier », on a computer)
   theme: "auto", textSize: "m", zhFont: "kai", grid: "tian", pinyinNum: false, tonePalette: "app", motion: "auto", compact: false };   // Affichage: LOOK
@@ -1460,7 +1502,7 @@ function normalizeState(s) {
   st.hskRun = cleanHskRun(s.hskRun);
   return st;
 }
-function hskG(k, g) { return k === "w1" && g && typeof g === "string" ? { g } : {}; }   // the fiche practised: writing 1 only
+function hskG(k, g) { return (k === "w1" || k === "hand") && g && typeof g === "string" ? { g } : {}; }   // the fiche practised (writing 1), the level (by hand)
 function fichesBack(log, from) {
   // the fiche practised (g) of an HSK result, once known, stays: a version of the app from before the fiches drops it
   // (cleanHskLog), and none takes it off on purpose. log: results (an array, or a map by start), from: other copies
@@ -1468,12 +1510,21 @@ function fichesBack(log, from) {
   const back = e => (e && !e.g && e.k === "w1" && G.has(e.start) ? { ...e, g: G.get(e.start) } : e);
   return Array.isArray(log) ? log.map(back) : Object.fromEntries(Object.entries(log || {}).map(([k, e]) => [k, back(e)]));
 }
+function handBack(log, from, whole) {
+  // the results of the characters by hand, dropped by a version of the app from before them (cleanHskLog), come back from
+  // another copy when log (an array, or a map by start) has none left. whole: log's side still has its progress
+  // (« Tout effacer » takes these results off too)
+  const old = Object.values(from || {}).filter(e => e && e.k === "hand");
+  if (!whole || !old.length || Object.values(log || {}).some(e => e && e.k === "hand")) return log;
+  return Array.isArray(log) ? cleanHskLog([...log, ...old]) : { ...log, ...Object.fromEntries(old.map(e => [String(e.start), e])) };
+}
+const keptCards = (st, was) => 2 * Object.keys((st && st.cards) || {}).length >= Object.keys((was && was.cards) || {}).length;   // half the cards of was, at least
 function cleanHskLog(a) {
   // The HSK exercises done, the newest first: {start, at (its end), k (the part practised, or "exam"), g (writing 1: the
-  // fiche of word order practised), ok and ko (the questions passed and missed), pts (a mock exam: listening, reading and
+  // fiche of word order practised; by hand: the level), ok and ko (the questions passed and missed), pts (a mock exam: listening, reading and
   // writing, over 100 each)}; HSK_LOG_MAX at most.
   const met = new Set(), pts = p => [0, 1, 2].map(i => Math.max(0, Math.min(100, Math.round(+(Array.isArray(p) ? p[i] : 0)) || 0)));
-  return (Array.isArray(a) ? a : []).filter(e => e && typeof e === "object" && stamp(e.start) && (e.k === "exam" || HSK_KEYS.includes(e.k)))
+  return (Array.isArray(a) ? a : []).filter(e => e && typeof e === "object" && stamp(e.start) && (e.k === "exam" || HSK_ALL.includes(e.k)))
     .map(e => ({ start: stamp(e.start), at: stamp(e.at) || stamp(e.start), k: e.k, ...hskG(e.k, e.g),
       ok: strs(e.ok), ko: strs(e.ko), ...(e.k === "exam" ? { pts: pts(e.pts) } : {}) }))
     .filter(e => (e.ok.length || e.ko.length) && !met.has(e.start) && met.add(e.start))
@@ -1481,20 +1532,22 @@ function cleanHskLog(a) {
 }
 function cleanHskRun(x) {
   // The HSK exercise in progress on this device, or null: {kind ("part": a practice of the part k; "exam": a mock exam),
-  // k, g (writing 1: the sentences of a fiche of word order only), start, at (its last change), pages (the questions in order: {k, id, perm (the order of its answers or blocks on
-  // screen), w, c and cands (w2: the word of the sentence, the place of the character hidden in it, the ones offered)}),
-  // ans (question -> answer), i (the page on screen),
+  // k, g (writing 1: the sentences of a fiche of word order only; by hand: the characters of a level only), start, at (its last change), pages (the questions in order: {k, id, perm (the order of its answers or blocks on
+  // screen), w, c and cands (w2, hand: the word of the sentence, the place of the character hidden in it; w2: the ones offered)}),
+  // ans (question -> answer), ink (by hand: question -> the drawing and how it was judged, handInk), i (the page on screen),
   // chk (a practice: the pages already corrected), sec (a mock exam: its section), ends (when the section's time is up,
   // ms), left (its time left while paused), pause, done (the results on screen)}.
   if (!x || typeof x !== "object" || !Array.isArray(x.pages)) return null;
   const nums = a => (Array.isArray(a) ? a : []).filter(Number.isInteger);
-  const pages = x.pages.filter(p => p && typeof p === "object" && HSK_KEYS.includes(p.k) && typeof p.id === "string" && p.id)
+  const pages = x.pages.filter(p => p && typeof p === "object" && HSK_ALL.includes(p.k) && typeof p.id === "string" && p.id)
     .map(p => ({ k: p.k, id: p.id, ...(Array.isArray(p.perm) ? { perm: nums(p.perm) } : {}), ...(typeof p.w === "string" ? { w: p.w } : {}), ...(Number.isInteger(p.c) ? { c: p.c } : {}), ...(Array.isArray(p.cands) ? { cands: strs(p.cands) } : {}) }));
   if (!pages.length) return null;
   const exam = x.kind === "exam";
-  const k = HSK_KEYS.includes(x.k) ? x.k : pages[0].k;
+  const k = HSK_ALL.includes(x.k) ? x.k : pages[0].k, ink = {};
+  for (const [q, v] of Object.entries(x.ink && typeof x.ink === "object" ? x.ink : {})) if (v && typeof v === "object" && Array.isArray(v.s))
+    ink[q] = { s: v.s.map(nums).filter(a => a.length > 1), ...(Number.isInteger(v.n) ? { ok: !!v.ok, n: v.n, want: Number.isInteger(v.want) ? v.want : v.n, read: typeof v.read === "string" ? v.read : "", miss: nums(v.miss), extra: nums(v.extra), ...(v.like && typeof v.like === "string" ? { like: v.like } : {}), ...(v.close ? { close: true } : {}) } : {}) };
   return { kind: exam ? "exam" : "part", k, ...(exam ? {} : hskG(k, x.g)), start: stamp(x.start) || Date.now(), at: stamp(x.at), pages,
-    ans: x.ans && typeof x.ans === "object" && !Array.isArray(x.ans) ? x.ans : {}, i: Math.max(0, Math.min(pages.length - 1, Math.round(+x.i) || 0)),
+    ans: x.ans && typeof x.ans === "object" && !Array.isArray(x.ans) ? x.ans : {}, ...(Object.keys(ink).length ? { ink } : {}), i: Math.max(0, Math.min(pages.length - 1, Math.round(+x.i) || 0)),
     chk: [...new Set(nums(x.chk))], sec: Math.max(0, Math.min(2, Math.round(+x.sec) || 0)), ends: stamp(x.ends), left: stamp(x.left), pause: !!x.pause, done: !!x.done };
 }
 function cleanTest(t) {
@@ -3435,12 +3488,14 @@ async function prefetchTraits() {
     try { localStorage.setItem(TKEY, idx.v); } catch (e) {}
   } catch (e) {}
 }
-/* ---------- a character drawn (Mots): the closest shapes among the characters of traits/ ----------
-   Without regard to the order of the strokes, their direction or their number: the drawing and each character (the
-   medians of its strokes) become, on a SHAPE_G × SHAPE_G grid, the length of line in each of 4 orientations (—, ╲, |, ╱),
-   spread over the neighbouring cells and orientations, around the centre of gravity of the ink and scaled by its spread;
-   then a light blur, a square root, a unit length. The closest characters by cosine, a little penalty per stroke more or
-   less. Tuned on the medians themselves, distorted, shuffled, reversed and joined (tests/test_dessin.py). */
+/* ---------- a character drawn (Mots, HSK): the closest shapes among the characters of traits/ ----------
+   Without regard to the order of the strokes, their direction or their number, in two passes. shapeOf: the drawing and
+   each character (the medians of its strokes) become, on a SHAPE_G × SHAPE_G grid, the length of line in each of 4
+   orientations (—, ╲, |, ╱), spread over the neighbouring cells and orientations, around the centre of gravity of the ink,
+   each axis scaled (mostly) by its own spread; then a light blur, a square root, a unit length: the closest by cosine.
+   inkFit: the drawing and the closest ones as points along the ink (inkOf), the character bent towards the drawing by a
+   smooth field (a hand's proportions are its own), then how far the points of each are from the other's. A little
+   penalty per stroke more or less. Tuned on the medians distorted in three ways (tests/test_dessin.py has two). */
 const SHAPE_G = 12, SHAPE_D = 4, SHAPE_N = SHAPE_D * SHAPE_G * SHAPE_G;
 function shapeOf(strokes) {
   // strokes: lists of [x, y], y down, any unit
@@ -3456,12 +3511,15 @@ function shapeOf(strokes) {
   mx /= L; my /= L;
   let vx = 0, vy = 0;
   for (const [ax, ay, bx, by, l] of segs) { vx += l * ((ax + bx) / 2 - mx) ** 2; vy += l * ((ay + by) / 2 - my) ** 2; }
-  const size = 3.5 * Math.sqrt(Math.max(vx, vy) / L) || 1, G = SHAPE_G, GG = G * G;
-  for (const [ax, ay, bx, by, l] of segs) {
-    let a = Math.atan2(by - ay, bx - ax); if (a < 0) a += Math.PI; if (a >= Math.PI) a -= Math.PI;
-    const da = a / (Math.PI / SHAPE_D), ia = Math.floor(da), fa = da - ia, n = Math.max(1, Math.ceil(l / size * G * 2));
+  vx = Math.sqrt(vx / L); vy = Math.sqrt(vy / L);
+  const m = Math.max(vx, vy) || 1, side = v => 3.5 * Math.max(0.3 * m, v ** 0.8 * m ** 0.2);   // each axis by its own spread, mostly
+  const kx = side(vx), ky = side(vy), G = SHAPE_G, GG = G * G;
+  for (const [ax, ay, bx, by] of segs) {
+    const dx = (bx - ax) / kx, dy = (by - ay) / ky, l = Math.hypot(dx, dy);
+    let a = Math.atan2(dy, dx); if (a < 0) a += Math.PI; if (a >= Math.PI) a -= Math.PI;
+    const da = a / (Math.PI / SHAPE_D), ia = Math.floor(da), fa = da - ia, n = Math.max(1, Math.ceil(l * G * 2));
     for (let k = 0; k < n; k++) {
-      const t = (k + 0.5) / n, gx = ((ax + (bx - ax) * t - mx) / size + 0.5) * G - 0.5, gy = ((ay + (by - ay) * t - my) / size + 0.5) * G - 0.5;
+      const t = (k + 0.5) / n, gx = ((ax - mx) / kx + dx * t + 0.5) * G - 0.5, gy = ((ay - my) / ky + dy * t + 0.5) * G - 0.5;
       const ix = Math.floor(gx), iy = Math.floor(gy), fx = gx - ix, fy = gy - iy, w = l / n;
       for (let j = 0; j < 4; j++) {
         const X = Math.min(G - 1, Math.max(0, ix + (j & 1))), Y = Math.min(G - 1, Math.max(0, iy + (j >> 1)));
@@ -3486,8 +3544,86 @@ function shapeOf(strokes) {
   for (let i = 0; i < SHAPE_N; i++) g[i] /= norm;
   return g;
 }
-const shapePacks = new Map();                      // packet number -> { chars, counts, feats (SHAPE_N per character) }
-let shapes = null, shapesReady = false, shapesMissing = 0;   // promise of { packs, missing }; done; packets not there
+const INK_N = 72, INK_S = 5;                       // the points of a drawing; numbers per point
+function inkOf(strokes, N = INK_N) {
+  // N points evenly along the ink: x, y (centred, each axis by its spread), cos and sin of twice the angle, stroke number
+  let L = 0;
+  for (const s of strokes) for (let i = 1; i < s.length; i++) L += Math.hypot(s[i][0] - s[i - 1][0], s[i][1] - s[i - 1][1]);
+  const P = new Float32Array(N * INK_S), step = L / N;
+  let n = 0, acc = step / 2, mx = 0, my = 0, vx = 0, vy = 0;
+  strokes.forEach((s, q) => {
+    for (let i = 1; i < s.length; i++) {
+      const [ax, ay] = s[i - 1], dx = s[i][0] - ax, dy = s[i][1] - ay, l = Math.hypot(dx, dy);
+      if (!l) continue;
+      const c = (dx * dx - dy * dy) / (l * l), z = 2 * dx * dy / (l * l);
+      for (; acc < l && n < N; acc += step, n++) { const o = n * INK_S, t = acc / l; P[o] = ax + dx * t; P[o + 1] = ay + dy * t; P[o + 2] = c; P[o + 3] = z; P[o + 4] = q; mx += P[o]; my += P[o + 1]; }
+      acc -= l;
+    }
+  });
+  if (!n) return P.subarray(0, 0);
+  mx /= n; my /= n;
+  for (let i = 0; i < n; i++) { vx += (P[i * INK_S] - mx) ** 2; vy += (P[i * INK_S + 1] - my) ** 2; }
+  vx = Math.sqrt(vx / n); vy = Math.sqrt(vy / n);
+  const m = Math.max(vx, vy) || 1, kx = Math.max(vx, 0.35 * m), ky = Math.max(vy, 0.35 * m);
+  for (let i = 0; i < n; i++) { P[i * INK_S] = (P[i * INK_S] - mx) / kx; P[i * INK_S + 1] = (P[i * INK_S + 1] - my) / ky; }
+  return P.subarray(0, n * INK_S);
+}
+const FIT = { turn: 0.35, cap: 0.8, near: 0.75, sh: 0.3 };   // weight of the angle; a distance counts up to cap; reach of the field; weight of the bending
+function inkFit(A, B, its) {
+  // how far the drawing A is from the model B, B bent towards A its times by a smooth field: { d, a and b (each point of A,
+  // of B: its distance), na (each point of A: the closest of B) }
+  const n = A.length / INK_S, m = B.length / INK_S, X = new Float32Array(2 * m), da = new Float32Array(n), db = new Float32Array(m), na = new Int32Array(n), nb = new Int32Array(m);
+  for (let j = 0; j < m; j++) { X[2 * j] = B[j * INK_S]; X[2 * j + 1] = B[j * INK_S + 1]; }
+  let W = null;
+  for (let it = 0; ; it++) {
+    da.fill(1e9); db.fill(1e9);
+    for (let i = 0; i < n; i++) {
+      const x = A[i * INK_S], y = A[i * INK_S + 1], c = A[i * INK_S + 2], s = A[i * INK_S + 3];
+      let best = 1e9, at = 0;
+      for (let j = 0; j < m; j++) {
+        const dx = x - X[2 * j], dy = y - X[2 * j + 1], d = dx * dx + dy * dy + FIT.turn * (1 - c * B[j * INK_S + 2] - s * B[j * INK_S + 3]);
+        if (d < best) { best = d; at = j; }
+        if (d < db[j]) { db[j] = d; nb[j] = i; }
+      }
+      da[i] = best; na[i] = at;
+    }
+    if (it === its) break;
+    if (!W) {
+      W = new Float32Array(m * m);
+      for (let j = 0; j < m; j++) for (let k = 0; k <= j; k++) { const d = (B[j * INK_S] - B[k * INK_S]) ** 2 + (B[j * INK_S + 1] - B[k * INK_S + 1]) ** 2; W[j * m + k] = W[k * m + j] = Math.exp(-d / (2 * FIT.near * FIT.near)); }
+    }
+    const wx = new Float32Array(m), wy = new Float32Array(m), ww = new Float32Array(m), pull = (i, j, d) => {
+      const w = d < FIT.cap ? 1 : 0.25; wx[j] += w * (A[i * INK_S] - X[2 * j]); wy[j] += w * (A[i * INK_S + 1] - X[2 * j + 1]); ww[j] += w;
+    };
+    for (let j = 0; j < m; j++) pull(nb[j], j, db[j]);
+    for (let i = 0; i < n; i++) pull(i, na[i], da[i]);
+    for (let j = 0; j < m; j++) {
+      let sx = 0, sy = 0, sw = 0;
+      for (let k = 0; k < m; k++) { const g = W[j * m + k]; sx += g * wx[k]; sy += g * wy[k]; sw += g * ww[k]; }
+      X[2 * j] += sx / sw; X[2 * j + 1] += sy / sw;
+    }
+  }
+  let a = 0, b = 0, e = 0;
+  for (let i = 0; i < n; i++) a += Math.min(da[i], FIT.cap);
+  for (let j = 0; j < m; j++) { b += Math.min(db[j], FIT.cap); e += (X[2 * j] - B[j * INK_S]) ** 2 + (X[2 * j + 1] - B[j * INK_S + 1]) ** 2; }
+  return { d: a / n + b / m + FIT.sh * e / m, a: da, b: db, na };
+}
+const shapePacks = new Map();                      // packet number -> { chars, counts, feats (SHAPE_N per character), pts, from, inks }
+let shapes = null, shapesReady = false, shapesMissing = 0;   // promise of { packs, missing, by }; done; packets not there
+function packMeds(list) {
+  // the medians of the characters of a packet in one array: for each stroke its number of points, then their x and y (y
+  // down); from[c]: where character c begins
+  const out = [], from = [];
+  for (const meds of list) { from.push(out.length); for (const st of meds) { out.push(st.length); for (const [x, y] of st) out.push(x, 900 - y); } }
+  from.push(out.length);
+  return { pts: Int16Array.from(out), from };
+}
+function medsOf(P, c) {
+  const out = [];
+  for (let i = P.from[c]; i < P.from[c + 1];) { const n = P.pts[i++], st = []; for (let k = 0; k < n; k++, i += 2) st.push([P.pts[i], P.pts[i + 1]]); out.push(st); }
+  return out;
+}
+const inkModel = (P, c) => P.inks[c] || (P.inks[c] = inkOf(medsOf(P, c)));   // (made when first needed)
 function loadShapes() {
   // the shapes of every character, packet by packet (those already made are kept); a packet missing (offline) is asked
   // again when the pad opens next (padOpen), not at each stroke
@@ -3498,30 +3634,70 @@ function loadShapes() {
       const d = await traitPack(n, false);
       if (!d) return null;
       const chars = Object.keys(d), feats = new Float32Array(chars.length * SHAPE_N);
-      chars.forEach((ch, i) => feats.set(shapeOf(d[ch][1].map(st => st.map(([x, y]) => [x, -y]))), i * SHAPE_N));   // y up
-      const P = { chars, counts: chars.map(ch => d[ch][1].length), feats };
+      const P = { chars, counts: chars.map(ch => d[ch][1].length), feats, ...packMeds(chars.map(ch => d[ch][1])), inks: [] };
+      chars.forEach((ch, c) => feats.set(shapeOf(medsOf(P, c)), c * SHAPE_N));
       shapePacks.set(n, P);
       return P;
     })).then(got => {
-      shapesReady = true; shapesMissing = got.filter(x => !x).length;
-      return { packs: got.filter(Boolean), missing: shapesMissing };
+      const packs = got.filter(Boolean), by = new Map();
+      for (const P of packs) P.chars.forEach((ch, c) => by.set(ch, [P, c]));
+      shapesReady = true; shapesMissing = got.length - packs.length;
+      return { packs, missing: shapesMissing, by };
     });
   }
   return shapes;
 }
-function guessChars(S, strokes, k = 10) {
-  // the k characters closest to a drawing (strokes of [x, y], y down); a stroke without length (a tap) is a short dot
-  const st = strokes.map(p => (p.some(([x, y]) => x !== p[0][0] || y !== p[0][1]) ? p : [p[0], [p[0][0] + 0.02, p[0][1] + 0.02]]));
-  const f = shapeOf(st), n = strokes.length, best = [];
+// a stroke without length (a tap) is a short dot
+const inkStrokes = strokes => strokes.map(p => (p.some(([x, y]) => x !== p[0][0] || y !== p[0][1]) ? p : [p[0], [p[0][0] + 0.02, p[0][1] + 0.02]]));
+const RANK_1 = 120, RANK_2 = 40;                   // characters kept by the first pass; bent by the second
+function rankChars(S, strokes, must) {
+  // the characters closest to a drawing (strokes of [x, y], y down), the closest first: { ch, d, P, c }; must: a character
+  // bent like the first ones, whatever its rank
+  const st = inkStrokes(strokes), f = shapeOf(st), A = inkOf(st), n = strokes.length, best = [];
+  let worst = Infinity;
   for (const P of S.packs) for (let c = 0; c < P.chars.length; c++) {
     let dot = 0;
     for (let i = 0, o = c * SHAPE_N; i < SHAPE_N; i++) dot += f[i] * P.feats[o + i];
     const d = 1 - dot + 0.004 * Math.abs(P.counts[c] - n);
-    if (best.length < k || d < best[best.length - 1][0]) {
-      best.push([d, P.chars[c]]); best.sort((x, y) => x[0] - y[0]); if (best.length > k) best.pop();
-    }
+    if (d >= worst) continue;
+    best.push({ ch: P.chars[c], d, P, c });
+    if (best.length >= 2 * RANK_1) { best.sort((x, y) => x.d - y.d); best.length = RANK_1; worst = best[RANK_1 - 1].d; }
   }
-  return best.map(x => x[1]);
+  best.sort((x, y) => x.d - y.d); best.length = Math.min(best.length, RANK_1);
+  const at = must && S.by.get(must), m = at && !best.some(x => x.ch === must) ? { ch: must, d: 0, P: at[0], c: at[1] } : null;
+  if (m) best.push(m);
+  if (!A.length) return best;
+  const fit = (x, its) => { x.d = inkFit(A, inkModel(x.P, x.c), its).d + 0.004 * Math.abs(x.P.counts[x.c] - n); };
+  for (const x of best) fit(x, 0);
+  best.sort((x, y) => x.d - y.d);
+  const top = best.slice(0, RANK_2);
+  if (at) { const x = best.find(y => y.ch === must); if (!top.includes(x)) top.push(x); }
+  for (const x of top) fit(x, 2);
+  return [...top.sort((x, y) => x.d - y.d), ...best.filter(x => !top.includes(x))];
+}
+function guessChars(S, strokes, k = 10) { return rankChars(S, strokes).slice(0, k).map(x => x.ch); }
+function judgeInk(S, strokes, ch) {
+  // is the drawing the character ch? { ok, read (the closest character), n (strokes drawn), want (its strokes), miss and
+  // extra (strokes of the character not found in the drawing, strokes of the drawing not found in the character), close
+  // (read is hardly closer than ch), like (ok, but this other character is as close: 己 and 已) }; null when its shape is
+  // not there. A little lenient: ch may be a hair behind the closest; a stroke joined to another is
+  // not missing (its points are there). One left out: its points far from the ink or, the drawing having fewer strokes,
+  // next to no ink closer to it than to the others (a stroke beside it can be near).
+  const at = S.by.get(ch);
+  if (!at || !strokes.length) return null;
+  const r = rankChars(S, strokes, ch), me = r.find(x => x.ch === ch), want = at[0].counts[at[1]], n = strokes.length;
+  const A = inkOf(inkStrokes(strokes)), B = inkModel(at[0], at[1]), F = inkFit(A, B, 2);
+  const strokesOff = (Q, d) => {                   // stroke -> [mean distance of its points, how many]
+    const m = new Map();
+    d.forEach((v, i) => { const q = Q[i * INK_S + 4], t = m.get(q) || [0, 0]; t[0] += Math.min(v, 2); t[1]++; m.set(q, t); });
+    return [...m].map(([q, [v, k]]) => [q, v / k, k]);
+  };
+  const got = new Map();                           // stroke of the character -> points of the drawing closest to it
+  F.na.forEach(j => { const q = B[j * INK_S + 4]; got.set(q, (got.get(q) || 0) + 1); });
+  const miss = strokesOff(B, F.b).filter(([q, d, k]) => d > (n < want ? 0.45 : 0.6) || (n < want && d > 0.12 && (got.get(q) || 0) < 0.15 * k)).map(x => x[0]);
+  const extra = strokesOff(A, F.a).filter(([, d]) => d > (n > want ? 0.9 : 1.5)).map(x => x[0]);
+  const other = r.find(x => x.ch !== ch), gap = other ? me.d - other.d : -1, ok = gap <= 0.008 && me.d <= 0.35 && !miss.length && !extra.length;
+  return { ok, read: r[0].ch, n, want, miss, extra, ...(ok && gap > -0.008 ? { like: other.ch } : {}), ...(!ok && gap > 0 && gap <= 0.03 ? { close: true } : {}) };
 }
 
 /* the drawing pad of Mots: strokes in fractions of the box, drawn on a canvas in the theme's ink; one finger at a time */
@@ -3538,20 +3714,25 @@ function padCands() {
 }
 function padInk(c = $("#pad")) {
   // the canvas at the box's size in device pixels (sharp lines; drawn again when the size changes), its pen: the theme's
-  // ink, round ends, 2.8 % of the box wide (7 px for a box of 250)
+  // ink, round ends, 2.4 % of the box wide (7 px for a box of 300)
   const r = c.getBoundingClientRect(), k = window.devicePixelRatio || 1;
   const w = Math.round(r.width * k), h = Math.round(r.height * k);
   if (w && h && (c.width !== w || c.height !== h)) { c.width = w; c.height = h; }
   const g = c.getContext("2d");
   g.strokeStyle = g.fillStyle = getComputedStyle(c).color;
-  g.lineWidth = c.width * 0.028; g.lineCap = g.lineJoin = "round";
+  g.lineWidth = c.width * 0.024; g.lineCap = g.lineJoin = "round";
   return g;
 }
-function padLine(g, st, from) {                    // the stroke st (fractions of the box) from its point « from »; one point: a dot
-  const W = g.canvas.width, H = g.canvas.height;
-  if (st.length === 1) { g.beginPath(); g.arc(st[0][0] * W, st[0][1] * H, g.lineWidth / 2, 0, 2 * Math.PI); g.fill(); return; }
-  g.beginPath(); g.moveTo(st[from][0] * W, st[from][1] * H);
-  for (let i = from + 1; i < st.length; i++) g.lineTo(st[i][0] * W, st[i][1] * H);
+function padLine(g, st, from) {
+  // the stroke st (fractions of the box) from its point « from », as a smooth line (curves between the middles of its
+  // segments, its points as controls); one point: a dot
+  const W = g.canvas.width, H = g.canvas.height, n = st.length, X = i => st[i][0] * W, Y = i => st[i][1] * H;
+  if (n === 1) { g.beginPath(); g.arc(X(0), Y(0), g.lineWidth / 2, 0, 2 * Math.PI); g.fill(); return; }
+  const a = Math.max(0, from - 1), mx = i => (X(i) + X(i + 1)) / 2, my = i => (Y(i) + Y(i + 1)) / 2;
+  g.beginPath();
+  if (a) g.moveTo(mx(a - 1), my(a - 1)); else g.moveTo(X(0), Y(0));
+  for (let i = Math.max(1, a); i < n - 1; i++) g.quadraticCurveTo(X(i), Y(i), mx(i), my(i));
+  g.lineTo(X(n - 1), Y(n - 1));
   g.stroke();
 }
 function padDraw(c = $("#pad"), P = pad) {
@@ -3588,27 +3769,32 @@ function padOpen(open) {
 function bindDraw(c, P, onEnd) {
   // the canvas c draws the strokes of P ({strokes, cur, id}: Mots's pad, the HSK's) with one finger at a time; onEnd after
   // each stroke
+  let r = null, g = null;                          // the box and its pen, measured as a stroke begins (not at each move: slower)
   const at = e => {                                // [x, y] in fractions of the box; null if the box has no size (never a division by 0)
-    const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+    const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
     return Number.isFinite(x) && Number.isFinite(y) ? [x, y] : null;
   };
   c.addEventListener("pointerdown", e => {
     if (e.button > 0 || P.id !== null) return;     // a second finger (the thumb holding the phone) is left out
+    r = c.getBoundingClientRect();
     const p = at(e);
     if (!p) return;
     e.preventDefault();
     try { c.setPointerCapture(e.pointerId); } catch (x) {}   // (a pointer the browser no longer knows)
     P.id = e.pointerId; P.cur = [p]; P.strokes.push(P.cur);
-    padLine(padInk(c), P.cur, 0);
+    g = padInk(c); padLine(g, P.cur, 0);
   });
   c.addEventListener("pointermove", e => {
     if (e.pointerId !== P.id) return;
     const from = P.cur.length - 1;
-    for (const ev of (e.getCoalescedEvents && e.getCoalescedEvents().length ? e.getCoalescedEvents() : [e])) { const p = at(ev); if (p) P.cur.push(p); }
-    if (P.cur.length > from + 1) padLine(padInk(c), P.cur, from);   // only the new part of the line
+    for (const ev of (e.getCoalescedEvents && e.getCoalescedEvents().length ? e.getCoalescedEvents() : [e])) {
+      const p = at(ev), z = P.cur[P.cur.length - 1];
+      if (p && Math.hypot(p[0] - z[0], p[1] - z[1]) > 0.004) P.cur.push(p);   // (a finger at rest trembles: not a line)
+    }
+    if (P.cur.length > from + 1) padLine(g, P.cur, from);   // only the new part of the line
   });
   c.addEventListener("touchmove", e => e.preventDefault(), { passive: false });   // (Safari: the page never scrolls under the finger)
-  const end = e => { if (e.pointerId !== P.id) return; P.id = null; P.cur = null; onEnd(); };
+  const end = e => { if (e.pointerId !== P.id) return; P.id = null; P.cur = null; padDraw(c, P); onEnd(); };
   c.addEventListener("pointerup", end);
   c.addEventListener("lostpointercapture", end);
   c.addEventListener("pointercancel", e => {       // the touch taken by the system: not a stroke
@@ -4342,7 +4528,7 @@ function reloadState(raw) {
   try {
     const saved = JSON.parse(raw), s = normalizeState(saved), keep = state, look = cardLook(), before = { learn: keep.learn, test: keep.test };
     if (!("learnLog" in saved)) { s.learn = keep.learn; s.test = keep.test; s.learnLog = keep.learnLog; s.ended = keep.ended; }   // a version from before
-    s.hskLog = "hskLog" in saved ? fichesBack(s.hskLog, keep.hskLog) : keep.hskLog;
+    s.hskLog = "hskLog" in saved ? fichesBack(handBack(s.hskLog, keep.hskLog, keptCards(s, keep)), keep.hskLog) : keep.hskLog;
     if (s.hskRun) s.hskRun = fichesBack([s.hskRun], [keep.hskRun])[0];
     if (current === "hsk" && keep.hskRun) s.hskRun = keep.hskRun;   // the HSK exercise on screen here goes on as it is
     const over = x => !!x && !!x.start && s.ended.includes(x.start);
@@ -4494,8 +4680,9 @@ function mergeDocs(b, l, r) {
   // device: they stay over); a field missing from a document (a version from before it) counts as unchanged
   const field = (d, k, none) => (d && k in d ? d[k] : b && k in b ? b[k] : none);
   const ended = [...new Set([...field(l, "ended", []), ...field(r, "ended", [])])].sort((x, y) => y - x).slice(0, ENDED_MAX);
-  // the HSK results: a fiche (g) dropped by a version from before the fiches comes back from the other copies
-  const hsk = [b, l, r].map(d => field(d, "hskLog", {})), hall = hsk.flatMap(m => Object.values(m || {}));
+  // the HSK results: a fiche (g) dropped by a version from before the fiches comes back from the other copies, the results
+  // by hand dropped by a version from before them from the base
+  const hsk = [b, l, r].map((d, i) => { const m = field(d, "hskLog", {}); return i && b ? handBack(m, field(b, "hskLog", {}), keptCards(d, b)) : m; }), hall = hsk.flatMap(m => Object.values(m || {}));
   const run = (k, both) => {
     const z = field(b, k, null), x = field(l, k, null), y = field(r, k, null);
     const v = same(x, z) ? y : same(y, z) ? x : !x || !y ? x || y : both(x, y);   // dropped on one side, moved on on the other: it stays
@@ -5125,12 +5312,14 @@ const HSK_PARTS = {
   l3: { sec: 1, zh: "阅读 第三部分", nom: "Petit texte", d: "Lis le texte, puis réponds à la question.", n: 10, first: 61 },
   w1: { sec: 2, zh: "书写 第一部分", nom: "Ordre des mots", d: "Remets les mots dans l’ordre.", n: 5, first: 71 },
   w2: { sec: 2, zh: "书写 第二部分", nom: "Caractère d’après son pinyin", d: "Écris le caractère qui manque.", n: 5, first: 76 },
+  hand: { sec: 2, zh: "书写字", nom: "Caractères à la main", d: "", n: 0, first: 1 },   // HSK 4 (3.0): practised, not in the mock exam
 };
 const HSK_SECS = [{ nom: "Écoute", min: 0 }, { nom: "Lecture", min: 30 }, { nom: "Écriture", min: 15 }];
 const HSK_PRACTICE = 10, HSK_WAIT = 8000, HSK_PASS = 180, LETTERS = "ABCDEF";
 // pace: the factor of every wait (the tests shorten them); tok: the page or recording on screen (a callback of an older one
-// does nothing); heard: where the listening is; pad: the strokes of writing part 2
-const hsk = { pace: 1, tok: 0, timer: 0, clock: 0, heard: "", pad: { strokes: [], cur: null, id: null, seq: 0, top: [] } };
+// does nothing); heard: where the listening is; pad: the strokes of writing part 2 and of the characters by hand; redo: the
+// question whose character is written again under its correction, ghost: over its model
+const hsk = { pace: 1, tok: 0, timer: 0, clock: 0, heard: "", pad: { strokes: [], cur: null, id: null, seq: 0, top: [] }, redo: "", ghost: true };
 // exos/hsk3.json, its questions by id, its fiches of word order by id (in their order), the promise of its loading
 let HSK = null, HSK_BY = new Map(), HSK_FICHES = new Map(), hskLoading = null;
 function hskLoad() {
@@ -5197,6 +5386,39 @@ function w2Same(py, ch) {
   const others = [...shuffle([...near].filter(x => x !== ch)), ...shuffle([...far].filter(x => x !== ch && !near.has(x)))];
   return shuffle([ch, ...others.slice(0, 5)]);
 }
+/* by hand (HSK 4, 3.0): the characters the exam's syllabus (HSK 考试大纲, November 2025: 书写字) asks to write by hand, by
+   level; each drawn from memory in a sentence, the drawing compared with the character (judgeInk), not recognized */
+const HANDS = new Map([
+  ["h2", { nom: "HSK 1 et 2", lv: 2, chars: "爱八爸百半比边不茶打大地的点对多儿二分哥个工口国过还汉好和很后会几家间叫姐今男九可来了两六妈吗么没们名那你年七去人日三少上什生十时是书说四岁他她天同为文我五午习下小现写学要也一以有语月在长这中子女字作" }],
+  ["h3", { nom: "HSK 3", lv: 3, chars: "安把般板办饱报北被必变冰才参草层查差成城除处春答带单当灯典调定丢冬段而耳发法方放风复该干刚更共故瓜海合河护化换活或级急加假讲角饺节结借斤净久句卡渴刻空哭礼李力练凉马毛目南难努怕胖片平瓶其汽且轻秋求区全如伞山勺声实适收受树特挺图闻务物夏相香响向心信行须选牙言羊阳养业页音饮应用又于育咱张者直纸种重主助总" }],
+  ["h4", { nom: "HSK 4", lv: 4, chars: "巴保抱背标并部餐产厂晨程吹此村达刀导倒低掉度断队烦反份否父改敢各够挂观管广喊忽虎划基及计技际济寄建江将金京究举科克况困拉利例俩连联量另流论麻美民内农弄排牌篇品普强青取确任扔入社深省食使示式输熟术顺随台态谈汤堂讨套庭停通痛土推味温无误线象性兄许血压亚研验夜印永由油与原约云增章之支止指至志众专转装资组座" }],
+]);
+let handAll = null, handDeck = null;
+function handPool(g) {
+  // one question per character (g: those of a level): [{id: "hand:" + ch, ch, g, at: [[word, c], …]}], the words of the
+  // lists HSK 1 to 4 (3.0), of its level or below, whose sentence can hide it
+  if (!handAll || handDeck !== DECK) {
+    const by = new Map(), met = new Set();
+    for (const [g, H] of HANDS) for (const ch of H.chars) by.set(ch, { id: "hand:" + ch, ch, g, at: [] });
+    for (const L of LISTS) {
+      const m = /^hsk30-([1-4])$/.exec(L.id);
+      if (m) for (const w of L.words) if (!met.has(w.id) && w.e && w.ep && w.e.includes(w.h)) {
+        met.add(w.id);
+        [...w.h].forEach((ch, c) => { const q = by.get(ch); if (q && HANDS.get(q.g).lv >= +m[1] && w2Make(w, c)) q.at.push([w, c]); });
+      }
+    }
+    handAll = [...by.values()].filter(q => q.at.length); handDeck = DECK;
+  }
+  return handAll.filter(q => !g || q.g === g);
+}
+function handOrder(pool, seen) {
+  // the characters in the order to ask them: those missed the last time (the oldest first), five at most, then those never
+  // written, then the others missed, then those passed (the oldest first)
+  const when = new Map(), kind = v => shuffle(pool.filter(it => seen.get(it.id) === v)), old = (x, y) => when.get(y.id) - when.get(x.id);
+  state.hskLog.forEach((e, i) => [...e.ok, ...e.ko].forEach(q => { if (!when.has(q)) when.set(q, i); }));
+  const miss = kind(false).sort(old);
+  return [...miss.slice(0, 5), ...kind(undefined), ...miss.slice(5), ...kind(true).sort(old)];
+}
 let hskIdx = null, hskIdxDeck = null;
 function hskWord(h) {                              // the word h of the dictionary, one of the HSK 1-3 lists first
   if (!hskIdx || hskIdxDeck !== DECK) { hskIdx = wordIndex(); hskIdxDeck = DECK; }
@@ -5205,49 +5427,50 @@ function hskWord(h) {                              // the word h of the dictiona
 }
 
 /* the questions */
-function hskPool(k, g) {                           // the questions of part k (g: writing 1, those of the fiche g); a copy
-  return k === "w2" ? [...w2Chars()] : HSK && Array.isArray(HSK[k]) ? HSK[k].filter(it => it && it.id && (!g || it.g === g)) : [];
+function hskPool(k, g) {                           // the questions of part k (g: writing 1, those of the fiche g; by hand, of the level g); a copy
+  return k === "w2" ? [...w2Chars()] : k === "hand" ? handPool(g) : HSK && Array.isArray(HSK[k]) ? HSK[k].filter(it => it && it.id && (!g || it.g === g)) : [];
 }
 function hskQids(p) { return HSK_PARTS[p.k].group ? [0, 1, 2, 3, 4].map(j => p.id + "." + j) : [p.id]; }   // its questions (five for reading 1 and 2)
 // (w2: the word of the sentence is p.w; a page from before the questions by character has "w2:" + the word's id)
-function hskItem(p) { return p.k === "w2" ? w2Make(BYID.get(p.w || p.id.slice(3)), p.c) : HSK_BY.get(p.id) || null; }
+function hskItem(p) { return p.k === "w2" || p.k === "hand" ? w2Make(BYID.get(p.w || p.id.slice(3)), p.c) : HSK_BY.get(p.id) || null; }
 function hskSeen() {                               // question -> its last answer: true passed, false missed
   const m = new Map();
   for (const e of state.hskLog) { for (const q of e.ok) if (!m.has(q)) m.set(q, true); for (const q of e.ko) if (!m.has(q)) m.set(q, false); }
   return m;
 }
 function hskPage(k, it, used) {
-  // a question as asked: the order of its answers or blocks on screen (perm); w2: the word of the sentence (w), the place of
-  // the character in it (c), those offered (cands); used: the words of the sentences already in this set
+  // a question as asked: the order of its answers or blocks on screen (perm); w2, hand: the word of the sentence (w), the
+  // place of the character in it (c); w2: those offered (cands); used: the words of the sentences already in this set
   const p = { k, id: it.id }, ord = n => shuffle([...Array(n).keys()]);
   if (k === "e3" || k === "e4" || k === "l3") p.perm = ord(3);
   if (k === "l1") p.perm = ord(5);
   if (k === "l2") p.perm = ord(6);
   if (k === "w1") do p.perm = ord(it.blocs.length); while (p.perm.every((x, i) => x === i));
-  if (k === "w2") {
+  if (k === "w2" || k === "hand") {
     // a sentence at random, of a word not in this set yet (it would show an answer); none left: the character waits for
     // another set
     const at = it.at.filter(([w]) => !used || !used.has(w.id));
     if (!at.length) return null;
     const [w, c] = at[Math.floor(Math.random() * at.length)], m = w2Make(w, c);
     if (!m) return null;
-    p.w = w.id; p.c = c; p.cands = w2Same(m.py, m.ch);
+    p.w = w.id; p.c = c;
+    if (k === "w2") p.cands = w2Same(m.py, m.ch);
     if (used) used.add(w.id);
   }
   return p;
 }
 function hskPick(k, n, g) {
-  // n questions of part k (by fives for reading 1 and 2; g: of the fiche g): those never asked first, then those missed
-  // the last time
+  // n questions of part k (by fives for reading 1 and 2; g: of the fiche or level g): those never asked first, then those
+  // missed the last time (by hand: handOrder, then mixed)
   const seen = hskSeen(), want = HSK_PARTS[k].group ? Math.ceil(n / 5) : n, out = [], used = new Set();
   const rank = it => { const r = hskQids({ k, id: it.id }).map(q => seen.get(q)); return r.every(x => x === undefined) ? 0 : r.includes(false) ? 1 : 2; };
-  const pool = shuffle(hskPool(k, g)).map(it => [rank(it), it]).sort((a, b) => a[0] - b[0]);
-  for (const [, it] of pool) {
+  const pool = k === "hand" ? handOrder(hskPool(k, g), seen) : shuffle(hskPool(k, g)).map(it => [rank(it), it]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+  for (const it of pool) {
     const p = hskPage(k, it, used);
     if (p) out.push(p);
     if (out.length >= want) break;
   }
-  return out;
+  return k === "hand" ? shuffle(out) : out;
 }
 const hskBare = s => String(s || "").replace(/[。？！]$/, "");
 const hskEmpty = v => v === undefined || v === null || v === "" || (Array.isArray(v) && !v.length);
@@ -5258,7 +5481,7 @@ function hskRight(p, j, a) {                       // is a the right answer of q
   if (p.k === "l1") return a === j;
   if (p.k === "l2") return a === it.items[j].mot;
   if (p.k === "w1") return Array.isArray(a) && a.length === it.blocs.length && [it.zh, ...(it.alt || [])].some(s => hskBare(s) === a.map(i => it.blocs[i]).join(""));
-  if (p.k === "w2") return a === it.ch;
+  if (p.k === "w2" || p.k === "hand") return a === it.ch;
   return a === it.ans;
 }
 function hskTally(run, pages) {                    // the questions of pages passed and missed (no answer: missed)
@@ -5414,14 +5637,17 @@ function hskClock() {
   el.setAttribute("aria-label", frTypo(`Temps restant : ${plural(Math.ceil(s / 60), "minute", "minutes")}`));
 }
 
-/* writing part 2 by hand: the pad and the characters closest to the drawing */
-function hskPadBind() {
+/* writing part 2 by hand, the characters by hand: the pad; writing part 2: the characters closest to the drawing */
+const MZG = '<svg class="mzg" viewBox="0 0 10 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0L10 10M10 0L0 10"/></svg>';
+const hskPadHTML = (cls, under, side) => `<div class="drawpad hsk-draw${cls}"><div class="pad-box">${MZG}${under}<canvas id="hsk-pad" role="img" aria-label="Zone de dessin du caractère" tabindex="-1"></canvas></div><div class="pad-side"><p class="pad-hint" id="hsk-pad-hint" aria-live="polite"></p>${side}</div></div>`;
+const hskPadBtns = more => `<div class="pad-btns"><button type="button" class="btn small" data-hsk="undo">Annuler le trait</button><button type="button" class="btn small" data-hsk="erase">Effacer</button>${more || ""}</div>`;
+function hskPadBind(onEnd) {                       // onEnd: after each stroke, and when one is taken off
   const c = $("#hsk-pad");
-  hsk.pad = { strokes: [], cur: null, id: null, seq: 0, top: [] };
-  bindDraw(c, hsk.pad, hskGuess);
+  hsk.pad = { strokes: [], cur: null, id: null, seq: 0, top: [], end: onEnd };
+  bindDraw(c, hsk.pad, onEnd);
   if (shapesMissing) shapes = null;                // the packets missing before: again
   loadShapes();
-  padDraw(c, hsk.pad); hskGuess();
+  padDraw(c, hsk.pad); onEnd();
 }
 async function hskGuess() {
   const P = hsk.pad, seq = ++P.seq, hint = $("#hsk-pad-hint"), say = t => { if (hint.isConnected) hint.textContent = frTypo(t); };
@@ -5434,6 +5660,127 @@ async function hskGuess() {
   P.top = guessChars(S, P.strokes, 10);
   cands.innerHTML = P.top.map(ch => `<button type="button" data-a="${esc(ch)}" lang="zh-Hans">${esc(ch)}</button>`).join("");
   say("Touche le caractère que tu as écrit.");
+}
+
+/* by hand: the drawing judged, its correction, the sheets to print */
+function handHint() {
+  const n = hsk.pad.strokes.length, el = $("#hsk-pad-hint"), redo = hsk.redo && state.hskRun && state.hskRun.chk.includes(state.hskRun.i);
+  if (el) el.textContent = frTypo(n ? `${plural(n, "trait", "traits")}.` : redo && hsk.ghost ? "Repasse sur le modèle, puis cache-le et écris le caractère de mémoire." : "Écris le caractère de mémoire, puis touche « Vérifier ».");
+}
+function handInk(strokes, J) {
+  // a drawing kept in the exercise: its strokes as [x, y, x, y, …] in thousandths of the box, a point every 1.5 % at
+  // most, and how it was judged (judgeInk; nothing without its shape)
+  const s = strokes.map(st => {
+    const keep = [st[0]];
+    st.forEach((p, i) => { const z = keep[keep.length - 1]; if (i && (i === st.length - 1 || Math.hypot(p[0] - z[0], p[1] - z[1]) >= 0.015)) keep.push(p); });
+    return keep.flat().map(v => Math.round(v * 1000));
+  });
+  return { s, ...(J || {}) };
+}
+async function handCheck() {
+  const run = state.hskRun, i = run.i, p = run.pages[i], it = hskItem(p), P = hsk.pad;
+  if (!it) return;
+  if (!P.strokes.length) { toast("Écris d’abord le caractère (ou « Je ne sais pas »)."); return; }
+  if (!shapesReady) $("#hsk-pad-hint").textContent = "Chargement des formes des caractères…";
+  const S = await loadShapes();
+  if (state.hskRun !== run || run.i !== i || run.chk.includes(i) || P !== hsk.pad) return;   // (answered or left meanwhile)
+  const J = judgeInk(S, P.strokes, it.ch);
+  run.ink = { ...run.ink, [p.id]: handInk(P.strokes, J) };
+  run.ans[p.id] = J && J.ok ? it.ch : J && J.read !== it.ch ? J.read : "×";
+  run.chk.push(i);
+  hskSaved(); renderHskPage(false);
+}
+async function handAgain() {                       // under the correction, the character written again: judged, not counted
+  const p = state.hskRun.pages[state.hskRun.i], it = hskItem(p), P = hsk.pad;
+  if (!it || !P.strokes.length) return;
+  const J = judgeInk(await loadShapes(), P.strokes, it.ch), el = $("#hsk-pad-hint");
+  if (el && P === hsk.pad) el.textContent = frTypo(handSay(J, it.ch));
+}
+function handSay(J, ch) {                          // how a drawing was judged, in words
+  if (!J || !J.want) return "Forme du caractère indisponible pour l’instant (hors ligne ?) : compare toi-même avec le modèle.";
+  const n = J.n !== J.want ? ` ${plural(J.n, "trait", "traits")} au lieu de ${J.want}.` : ` ${plural(J.n, "trait", "traits")}.`;
+  if (J.ok) return "Bien reconnu." + n + (J.n < J.want ? " (Deux traits liés comptent pour un.)" : "") + (J.like ? ` Attention : très proche de « ${J.like} », compare les détails.` : "");
+  if (J.read !== ch) return `Ressemble ${J.close ? "un peu " : ""}plus à « ${J.read} »${J.close ? " : compare les détails" : ""}.` + n;
+  if (J.miss.length) return (J.miss.length > 1 ? "Des traits manquent" : J.want - J.n > 1 ? "Au moins un trait manque" : "Un trait manque") + ", en rouge sur le modèle." + n;
+  if (J.extra.length) return (J.extra.length > 1 ? "Des traits sont" : "Un trait est") + " de trop ou mal placé, en rouge sur ton dessin." + n;
+  return "Trop loin du modèle." + n;
+}
+function handCorrHTML(run, p, it) {
+  // the drawing beside the model (handFill puts it and its steps), what was seen, what to do
+  const K = (run.ink || {})[p.id], good = run.ans[p.id] === it.ch, live = !run.done, redo = live && hsk.redo === p.id;
+  const me = K ? `<figure class="hand-me"><svg viewBox="0 0 1000 1000" role="img" aria-label="Ton dessin"><rect class="tf" x="7" y="7" width="986" height="986"/><path class="tl" d="M0 500H1000M500 0V1000"/>` +
+    K.s.map((st, q) => `<polyline class="hand-ink${(K.extra || []).includes(q) ? " bad" : ""}" points="${st.length > 2 ? st.join(" ") : [...st, ...st].join(" ")}"/>`).join("") + `</svg><figcaption>Toi</figcaption></figure>` : "";
+  return `${K ? `<p class="hand-say">${esc(frTypo(handSay(K, it.ch)))}</p>` : ""}<div class="hand-cmp" data-ch="${esc(it.ch)}" data-miss="${K ? esc((K.miss || []).join(" ")) : ""}">${me}<div class="hand-model"></div></div>` +
+    (!live ? "" : `<div class="btnrow hand-btns">${K ? `<button type="button" class="btn small" data-hsk="count">${good ? "Compter faux" : "Compter juste"}</button>` : ""}<button type="button" class="btn small" data-hsk="redo" aria-expanded="${redo}">${K ? "Le réécrire" : "L’écrire"}</button></div>`) +
+    (redo ? hskPadHTML(" hand-draw", hsk.ghost ? `<svg class="pad-ghost" data-ghost="${esc(it.ch)}" viewBox="0 0 1024 1024" aria-hidden="true"></svg>` : "",
+      hskPadBtns(`<button type="button" class="btn small" data-hsk="ghost">${hsk.ghost ? "Cacher le modèle" : "Montrer le modèle"}</button><button type="button" class="btn small" data-hsk="recheck">Vérifier</button>`)) : "");
+}
+function handFill() {
+  for (const box of $$("#hsk-page .hand-cmp")) strokesOf(box.dataset.ch).then(d => {
+    if (!box.isConnected) return;
+    $(".hand-model", box).innerHTML = traitHTML(box.dataset.ch, d);
+    for (const i of box.dataset.miss.split(" ").filter(Boolean)) { const t = $$(".big .ta", box)[+i]; if (t) t.classList.add("miss"); }
+  });
+  const g = $("#hsk-page .pad-ghost");
+  if (g) strokesOf(g.dataset.ghost).then(d => { if (d && g.isConnected) g.innerHTML = `<g transform="scale(1,-1) translate(0,-900)">${d[0].map(o => `<path d="${o}"/>`).join("")}</g>`; });
+}
+function handHomeHTML(seen) {
+  const row = ([g, H]) => {
+    const S = hskStats("hand", g, seen);
+    return `<li><button type="button" class="hsk-part" data-part="hand" data-g="${g}"${S.n ? "" : " disabled"}><span class="m"><b>${esc(H.nom)}</b><small>${[...H.chars].length} caractères</small></span>` +
+      `<span class="r num">${hskScore(S.last)}<small>${S.n ? `${S.good} sur ${S.n} réussis` : listsReady ? "listes 3.0 absentes" : "listes en chargement"}</small></span></button></li>`;
+  };
+  return `<div class="section"><h2>HSK 4 (3.0) : écrire à la main</h2><p class="explain" style="margin:0 0 10px">${esc(frTypo("Les 400 caractères que le programme demande de savoir écrire à la main. Tu écris chacun de mémoire dans une phrase, et l’appli le compare au modèle, trait par trait. Les ratés reviennent dans les séries suivantes."))}</p>` +
+    `<ul class="hsk-parts">${[...HANDS].map(row).join("")}</ul><div class="btnrow"><button type="button" class="btn" data-part="hand"${handPool().length ? "" : " disabled"}>Tous mélangés</button><button type="button" class="btn" data-hsk="sheets"${handPool().length ? "" : " disabled"}>Feuilles à imprimer</button></div></div>`;
+}
+function handSheets() {
+  // the characters of the copybook sheets: those missed, or a level's (those not passed yet first), how many
+  const seen = hskSeen(), ko = handPool().filter(it => seen.get(it.id) === false);
+  const pick = { of: ko.length ? "ko" : "h4", n: 20 };
+  const list = () => {
+    const all = pick.of === "ko" ? ko : handPool(pick.of), rest = all.filter(it => seen.get(it.id) !== true);
+    return [...rest, ...all.filter(it => seen.get(it.id) === true)].slice(0, pick.n || Infinity);
+  };
+  const seg = (key, lbl, opts) => `<p class="field-l" id="lbl-ps-${key}">${esc(lbl)}</p><div class="seg opt" role="radiogroup" aria-labelledby="lbl-ps-${key}">${opts.map(([v, t, off]) => `<button type="button" role="radio" data-ps="${key}" data-v="${v}" aria-checked="${String(pick[key]) === String(v)}"${off ? " disabled" : ""}>${esc(t)}</button>`).join("")}</div>`;
+  openSheet("Feuilles à imprimer", "", body => {
+    const draw = () => {
+      const l = list(), n = Math.ceil(l.length / HAND_PAGE);
+      body.innerHTML = `<p class="explain" style="margin-top:0">${esc(frTypo("Des lignes de 田字格 pour t’entraîner au stylo : l’ordre des traits, le modèle, trois cases à repasser, puis des cases vides. Le plus simple est d’imprimer depuis l’ordinateur."))}</p>` +
+        seg("of", "Caractères", [["ko", `Ratés (${ko.length})`, !ko.length], ...[...HANDS].map(([g, H]) => [g, H.nom])]) +
+        seg("n", "Combien", [[10, "10"], [20, "20"], [50, "50"], [0, "Tous"]]) +
+        `<p class="hand-list" lang="zh-Hans">${l.map(it => esc(it.ch)).join(" ")}</p><div class="btnrow"><button type="button" class="btn primary" data-ps="go"${l.length ? "" : " disabled"}>${esc(frTypo(`Imprimer (${plural(n, "page", "pages")})`))}</button></div>`;
+    };
+    draw();
+    body.addEventListener("click", e => {
+      const b = e.target.closest("[data-ps]");
+      if (!b || b.disabled) return;
+      if (b.dataset.ps === "go") { handPrint(list()); return; }
+      pick[b.dataset.ps] = b.dataset.ps === "n" ? +b.dataset.v : b.dataset.v;
+      const at = [b.dataset.ps, b.dataset.v];
+      draw();
+      const f = $$("[data-ps]", body).find(x => x.dataset.ps === at[0] && x.dataset.v === at[1]); if (f) f.focus();
+    });
+  }, true);
+}
+const HAND_PAGE = 10, HAND_CELLS = 11;             // A4: characters on a page, cells on a line
+async function handPrint(list) {
+  // the sheets in #print (shown on paper only, @media print): per character its pinyin, a word, its steps, then a line of
+  // cells: the model, three to trace, the others empty
+  const data = await Promise.all(list.map(it => strokesOf(it.ch)));
+  if (data.every(d => !d)) { toast("Ordre des traits indisponible pour l’instant (hors ligne ?)."); return; }
+  const mi = state.settings.grid === "mi" ? "M0 0L1024 1024M1024 0L0 1024" : "", cross = state.settings.grid === "none" ? "" : `<path class="pl" d="M0 512H1024M512 0V1024${mi}"/>`;
+  const cell = (cls, inner) => `<svg class="${cls}" viewBox="0 0 1024 1024"><rect class="pf" x="6" y="6" width="1012" height="1012"/>${cross}${inner ? `<g transform="scale(1,-1) translate(0,-900)">${inner}</g>` : ""}</svg>`;
+  let el = $("#print");
+  if (!el) { el = document.createElement("div"); el.id = "print"; document.body.appendChild(el); }
+  el.innerHTML = list.map((it, i) => {
+    const [w, c] = it.at[0], m = w2Make(w, c), d = data[i], id = "ps" + i, all = k => (d ? d[0].map((_, q) => (q <= k ? `<use href="#${id}-${q}" class="${q === k ? "pn" : ""}"/>` : "")).join("") : "");
+    const full = d ? d[0].map((_, q) => `<use href="#${id}-${q}"/>`).join("") : "";
+    return `<div class="ps">${d ? `<svg width="0" height="0" style="position:absolute"><defs>${d[0].map((o, q) => `<path id="${id}-${q}" d="${o}"/>`).join("")}</defs></svg>` : ""}` +
+      `<div class="ps-h"><b>${esc(m ? m.py : "")}</b><span class="zh" lang="zh-Hans">${esc(w.h)}</span><span class="ps-w">${esc(frTypo(w.p + " : " + (senses(w.f)[0] || "")))}</span><span class="ps-steps">${d ? d[0].map((_, k) => `<svg viewBox="0 0 1024 1024"><g transform="scale(1,-1) translate(0,-900)">${all(k)}</g></svg>`).join("") : ""}</span></div>` +
+      `<div class="ps-row">${[...Array(HAND_CELLS).keys()].map(k => cell(k === 0 ? "" : "ghost", k < 4 ? full : "")).join("")}</div></div>`;
+  }).join("");
+  closeSheet();
+  setTimeout(() => window.print(), 60);            // (once the sheet is closed and the page laid out)
 }
 
 /* the view */
@@ -5455,9 +5802,10 @@ function renderHsk(fresh) {
   if (home) renderHskHome(); else if (run.done) renderHskEnd(); else renderHskPage(fresh);
 }
 function renderHskHome() {
+  // the characters by hand (HSK 4, 3.0), then the HSK 3 (2.0)
   const run = state.hskRun, seen = hskSeen(), today = dayNum(), exam = dayOfISO(state.settings.exam), left = exam !== null && exam >= today ? exam - today : null;
   const paused = !!run && run.kind === "exam" && !run.done;
-  let h = `<div class="section"><h2>HSK 3 (2.0)</h2><p class="explain" style="margin-top:0">${esc(frTypo("Les questions du HSK 3, partie par partie, sauf celles à images (écoute, partie 1). L’écoute passe par la voix de l’appareil : une voix d’homme et une de femme quand il en a deux." +
+  let h = handHomeHTML(seen) + `<div class="section"><h2>HSK 3 (2.0)</h2><p class="explain" style="margin-top:0">${esc(frTypo("Les questions du HSK 3, partie par partie, sauf celles à images (écoute, partie 1). L’écoute passe par la voix de l’appareil : une voix d’homme et une de femme quand il en a deux." +
     (left === null ? "" : left ? ` Examen le ${longDate(exam)} : dans ${plural(left, "jour", "jours")}.` : " L’examen, c’est aujourd’hui !")))}</p></div>`;
   h += `<div class="section"><h2>Examen blanc</h2><p class="explain" style="margin-top:0">${esc(frTypo("Les trois parties à la suite. Écoute : 30 questions, chaque enregistrement deux fois, puis 8 secondes pour répondre. Lecture : 30 questions en 30 minutes. Écriture : 10 questions en 15 minutes. Chaque partie est notée sur 100 ; il faut 180 points sur 300 pour réussir."))}</p>` +
     (paused ? `<p class="explain">${esc(frTypo(`Examen blanc en pause : ${HSK_SECS[run.sec].nom.toLowerCase()}, question ${hskNums(run, run.i)[0]}${run.left ? `, encore ${plural(Math.ceil(run.left / 60e3), "minute", "minutes")}` : ""}.`))}</p>` : "") +
@@ -5478,8 +5826,8 @@ function renderHskHome() {
   h += `<div class="section"><h2>Écriture, partie 2</h2><p class="explain" id="lbl-hskw" style="margin:0 0 10px">${esc(frTypo("À la main : tu dessines le caractère, comme sur le papier de l’examen. Au clavier : tu le choisis parmi des caractères qui se prononcent pareil, comme à l’examen sur ordinateur."))}</p>` +
     `<div class="seg opt" role="radiogroup" aria-labelledby="lbl-hskw">${[["main", "À la main"], ["clavier", "Au clavier"]].map(([v, t]) => `<button type="button" role="radio" data-hskw="${v}" aria-checked="${wm === v}">${t}</button>`).join("")}</div></div>`;
   if (state.hskLog.length) h += `<div class="section"><h2>Derniers résultats</h2><ul class="hsk-log">${state.hskLog.slice(0, 10).map(e => {
-    const sum = e.pts ? e.pts.reduce((a, b) => a + b, 0) : 0, f = HSK_FICHES.get(e.g);
-    return `<li><b>${esc(e.k === "exam" ? "Examen blanc" : HSK_PARTS[e.k].nom)}${f ? ` <span class="zh" lang="zh-Hans">${esc(f.tag)}</span>` : ""}</b><span class="num">${e.k === "exam" ? `${sum}/300` : hskScore(e)}</span>` +
+    const sum = e.pts ? e.pts.reduce((a, b) => a + b, 0) : 0, f = HSK_FICHES.get(e.g), H = e.k === "hand" && HANDS.get(e.g);
+    return `<li><b>${esc(e.k === "exam" ? "Examen blanc" : HSK_PARTS[e.k].nom + (H ? " · " + H.nom : ""))}${f ? ` <span class="zh" lang="zh-Hans">${esc(f.tag)}</span>` : ""}</b><span class="num">${e.k === "exam" ? `${sum}/300` : hskScore(e)}</span>` +
       `<small>${esc(frTypo(whenText(e.at) + (e.pts ? ` ; écoute ${e.pts[0]}, lecture ${e.pts[1]}, écriture ${e.pts[2]}${sum >= HSK_PASS ? " : réussi" : ""}` : "")))}</small></li>`;
   }).join("")}</ul></div>`;
   $("#hsk-home").innerHTML = h;
@@ -5487,13 +5835,14 @@ function renderHskHome() {
 function renderHskPage(fresh) {
   // fresh: a page just opened (its recording plays, the view goes to its top); else redrawn after an answer
   const run = state.hskRun, p = run.pages[run.i], it = hskItem(p), P = HSK_PARTS[p.k], exam = run.kind === "exam";
-  if (fresh) { hskQuiet(); hsk.heard = ""; }
+  if (fresh) { hskQuiet(); hsk.heard = ""; hsk.redo = ""; hsk.ghost = true; }
   $("#hsk-where").innerHTML = hskWhere(run);
   const stop = $("#hsk-stop"); stop.hidden = false; stop.textContent = exam ? "Pause" : "Arrêter";
   const a = document.activeElement, sig = b => JSON.stringify({ ...b.dataset }), focus = a && $("#hsk-page").contains(a) && a.tagName === "BUTTON" ? sig(a) : null;
   $("#hsk-page").innerHTML = (it ? hskQHTML(run, p, it) : `<p class="explain">${esc("Cette question n’existe plus.")}</p>`) + hskNavHTML(run, p, it);
   if (focus) { const b = $$("#hsk-page button").find(x => sig(x) === focus); if (b) b.focus(); }   // (the keyboard stays where it was)
-  if (it && p.k === "w2" && !run.chk.includes(run.i) && state.settings.hskWrite === "main") hskPadBind();
+  if (it && p.k === "w2" && !run.chk.includes(run.i) && state.settings.hskWrite === "main") hskPadBind(hskGuess);
+  if (it && p.k === "hand") { if (!run.chk.includes(run.i) || hsk.redo === p.id) hskPadBind(handHint); handFill(); }
   if (fresh) { $("#main").scrollTop = 0; if (it && P.sec === 0 && (exam || !run.chk.includes(run.i))) hskListen(p, it); }
   if (run.ends && !hsk.clock) hsk.clock = setInterval(hskClock, 1000);
   hskClock();
@@ -5532,9 +5881,14 @@ function hskQHTML(run, p, it) {
   if (k === "w2") {
     h += `<p class="hsk-w2" lang="zh-Hans">${esc(it.zh.slice(0, it.at))}<span class="hsk-hole"><span class="py">${pinyinHTML(it.py)}</span><span class="ch">${esc(chk ? it.ch : mine || "")}</span></span>${esc(it.zh.slice(it.at + 1))}</p>`;
     if (!chk) h += state.settings.hskWrite === "main"
-      ? `<div class="drawpad hsk-draw"><div class="pad-box"><svg class="mzg" viewBox="0 0 10 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0L10 10M10 0L0 10"/></svg><canvas id="hsk-pad" role="img" aria-label="Zone de dessin du caractère" tabindex="-1"></canvas></div>` +
-        `<div class="pad-side"><p class="pad-hint" id="hsk-pad-hint" aria-live="polite"></p><div class="cands" id="hsk-cands" role="group" aria-label="Caractères proposés"></div><div class="pad-btns"><button type="button" class="btn small" data-hsk="undo">Annuler le trait</button><button type="button" class="btn small" data-hsk="erase">Effacer</button></div></div></div>`
+      ? hskPadHTML("", "", `<div class="cands" id="hsk-cands" role="group" aria-label="Caractères proposés"></div>` + hskPadBtns())
       : `<div class="cands hsk-kb" role="group" aria-label="Caractères proposés">${(p.cands || [it.ch]).map(c => `<button type="button" data-a="${esc(c)}" lang="zh-Hans" aria-pressed="${mine === c}">${esc(c)}</button>`).join("")}</div>`;
+  }
+  if (k === "hand") {
+    // the sentence, the character hidden wherever it is; the word's pinyin and sense
+    const mask = t => esc(chk ? t : [...t].map(c => (c === it.ch ? "□" : c)).join("")), tones = state.settings.toneColors ? "tones" : "";
+    h += `<p class="hsk-w2" lang="zh-Hans">${mask(it.zh.slice(0, it.at))}<span class="hsk-hole"><span class="py">${pinyinHTML(it.py)}</span><span class="ch">${esc(chk ? it.ch : "")}</span></span>${mask(it.zh.slice(it.at + 1))}</p>`;
+    if (!chk) h += `<p class="hand-cue"><span class="${tones}">${pinyinHTML(it.w.p)}</span> <span class="hsk-fr">${esc(frTypo(senses(it.w.f).slice(0, 2).join(" ; ")))}</span></p>` + hskPadHTML(" hand-draw", "", hskPadBtns());
   }
   if (chk) {
     const qs = hskQids(p), good = qs.filter((q, j) => hskRight(p, j, run.ans[q])).length;
@@ -5549,8 +5903,8 @@ function hskNavHTML(run, p, it) {
   const exam = run.kind === "exam", i = run.i, P = HSK_PARTS[p.k];
   if (!exam) {
     if (run.chk.includes(i) || !it) return `<div class="btnrow"><button type="button" class="btn primary" data-hsk="next">${i === run.pages.length - 1 ? "Voir le résultat" : "Question suivante"}</button></div>`;
-    return `<div class="btnrow">${P.group || p.k === "w1" ? `<button type="button" class="btn primary" data-hsk="check">Vérifier</button>` : ""}` +
-      `${p.k === "w1" ? `<button type="button" class="btn" data-hsk="clear">Effacer</button>` : ""}${p.k === "w2" ? `<button type="button" class="btn" data-hsk="idk">Je ne sais pas</button>` : ""}` +
+    return `<div class="btnrow">${P.group || p.k === "w1" || p.k === "hand" ? `<button type="button" class="btn primary" data-hsk="check">Vérifier</button>` : ""}` +
+      `${p.k === "w1" ? `<button type="button" class="btn" data-hsk="clear">Effacer</button>` : ""}${p.k === "w2" || p.k === "hand" ? `<button type="button" class="btn" data-hsk="idk">Je ne sais pas</button>` : ""}` +
       `${HSK_FICHES.has(run.g) ? `<button type="button" class="btn" data-fiche="${esc(run.g)}">La fiche</button>` : ""}</div>`;
   }
   if (P.sec === 0) return `<div class="btnrow"><button type="button" class="btn" data-hsk="next">Question suivante</button></div>`;
@@ -5597,6 +5951,7 @@ function hskCorrHTML(run, p, it) {
   }
   if (p.k === "w2") return hskT({ zh: it.zh, py: it.w.ep, fr: it.w.ef }, z => esc(z.slice(0, it.at)) + `<mark>${esc(it.ch)}</mark>` + esc(z.slice(it.at + 1))) +
     (!hskEmpty(mine) && mine !== it.ch ? yours(`Ta réponse : ${mine}`) : "") + lbl("Le mot") + hskWordsHTML([it.w.h], it.w);
+  if (p.k === "hand") return handCorrHTML(run, p, it) + hskT({ zh: it.zh, py: it.w.ep, fr: it.w.ef }, z => esc(z.slice(0, it.at)) + `<mark>${esc(it.ch)}</mark>` + esc(z.slice(it.at + 1))) + lbl("Le mot") + hskWordsHTML([it.w.h], it.w);
   return "";
 }
 function hskGist(p, it) {                          // a few characters of a question, to find it in the list
@@ -5625,26 +5980,28 @@ function renderHskEnd() {
     return `<details class="hsk-miss"><summary>${hskNumText(hskNums(run, run.pages.indexOf(p)))}. ${esc(HSK_PARTS[p.k].nom)} <span class="zh" lang="zh-Hans">${esc(hskGist(p, it))}</span></summary>${hskCorrHTML(run, p, it)}</details>`;
   }).join("") : `<p class="explain">Aucune erreur.</p>`;
   const f = HSK_FICHES.get(run.g);
-  h += `<div class="btnrow">${exam ? "" : `<button type="button" class="btn primary" data-hsk="again">${f ? "Recommencer" : `Encore ${HSK_PRACTICE} questions`}</button>`}` +
+  h += `<div class="btnrow">${exam ? "" : `<button type="button" class="btn primary" data-hsk="again">${f ? "Recommencer" : `Encore ${HSK_PRACTICE} ${run.k === "hand" ? "caractères" : "questions"}`}</button>`}` +
     `${f ? `<button type="button" class="btn" data-fiche="${esc(f.id)}">La fiche</button>` : ""}<button type="button" class="btn${exam ? " primary" : ""}" data-hsk="home">Retour aux exercices</button></div>`;
   $("#hsk-page").innerHTML = h;
+  if (run.k === "hand") handFill();
 }
 
 /* word order: a fiche per rule ({id, tag, nom, schemas: [{slots: [[zh, role, 1 = the rule's]], zh, py, fr}], txt, ex,
    pieges: [{ko, zh, py, fr}]}), its sentences those of writing 1 with g = its id */
 const hskFr = s => zhWrap(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");   // a French text of a fiche (**bold**)
 function hskStats(k, g, seen = hskSeen()) {
-  // the questions of part k (g: the sentences of a fiche), those done, its last practice (g undefined: the part's own)
+  // the questions of part k (g: the sentences of a fiche, the characters of a level), those done, those passed the last
+  // time, its last practice (g undefined: the part's own)
   const qs = hskPool(k, g).flatMap(it => hskQids({ k, id: it.id }));
-  return { n: qs.length, done: qs.filter(q => seen.has(q)).length, last: state.hskLog.find(e => e.k === k && e.g === g) };
+  return { n: qs.length, done: qs.filter(q => seen.has(q)).length, good: qs.filter(q => seen.get(q)).length, last: state.hskLog.find(e => e.k === k && e.g === g) };
 }
 const hskScore = e => (e ? `${e.ok.length}/${e.ok.length + e.ko.length}` : "");
-function hskWhere(run) {                           // the top of an exercise: the fiche practised, else its part
-  const f = HSK_FICHES.get(run.g), exam = run.kind === "exam";
+function hskWhere(run) {                           // the top of an exercise: the fiche practised, else its part (and level)
+  const f = HSK_FICHES.get(run.g), exam = run.kind === "exam", H = run.k === "hand" && HANDS.get(run.g);
   if (f) return `<span class="zh" lang="zh-Hans">${esc(f.tag)}</span>${hskFr(f.nom)}`;
   if (exam && run.done) return esc("Examen blanc");
   const P = HSK_PARTS[run.done ? run.k : run.pages[run.i].k];
-  return `<span class="zh" lang="zh-Hans">${P.zh}</span>${esc(P.nom + (exam ? " · examen blanc" : ""))}`;
+  return `<span class="zh" lang="zh-Hans">${P.zh}</span>${esc(P.nom + (exam ? " · examen blanc" : H ? " · " + H.nom : ""))}`;
 }
 function hskFiche(id) {
   // the fiche in a sheet: its pattern, its rule, examples (heard), mistakes; « S’entraîner » (or, an exercise under way:
@@ -5707,18 +6064,27 @@ function hskAct(a, b) {
   else if (a === "drop") box("#hsk-confirm").innerHTML = `<div class="confirm"><p>${esc(frTypo("Abandonner l’examen blanc ? Ses réponses ne seront pas gardées."))}</p><div class="btnrow"><button type="button" class="btn danger" data-hsk="drop-yes">Abandonner</button><button type="button" class="btn" data-hsk="cancel">Garder l’examen blanc</button></div></div>`;
   else if (a === "drop-yes" || a === "home") { state.hskRun = null; save(); renderHsk(); }
   else if (a === "reload") renderHsk();
-  else if (a === "again") hskStart("part", run.k, HSK_FICHES.has(run.g) ? run.g : undefined);   // (a fiche gone since: the whole part)
+  else if (a === "again") hskStart("part", run.k, (run.k === "hand" ? HANDS : HSK_FICHES).has(run.g) ? run.g : undefined);   // (a fiche gone since: the whole part)
+  else if (a === "sheets") handSheets();
   else if (!p) return;
   else if (a === "stop") { if (run.kind === "exam") hskPause(); else hskFinish(); }
   else if (a === "next") hskGo(1);
   else if (a === "prev") hskGo(-1);
+  else if (a === "check" && p.k === "hand") handCheck();
+  else if (a === "count") {                        // by hand: the app's verdict overruled
+    const it = hskItem(p); if (!it) return;
+    run.ans[p.id] = run.ans[p.id] === it.ch ? "×" : it.ch; hskSaved(); renderHskPage(false);
+  }
+  else if (a === "redo") { hsk.redo = hsk.redo === p.id ? "" : p.id; hsk.ghost = true; renderHskPage(false); const c = $("#hsk-pad"); if (c) c.scrollIntoView({ block: "center", behavior: reducedMotion() ? "auto" : "smooth" }); }
+  else if (a === "ghost") { hsk.ghost = !hsk.ghost; renderHskPage(false); }
+  else if (a === "recheck") handAgain();
   else if (a === "check") { if (!run.chk.includes(run.i)) run.chk.push(run.i); hskSaved(); renderHskPage(false); }
   else if (a === "clear") { delete run.ans[p.id]; hskSaved(); renderHskPage(false); }
   else if (a === "idk") { run.ans[p.id] = ""; run.chk.push(run.i); hskSaved(); renderHskPage(false); }
   else if (a === "replay") hskListen(p, hskItem(p));
   else if (a === "undo" || a === "erase") {
     if (a === "undo") hsk.pad.strokes.pop(); else hsk.pad.strokes = [];
-    padDraw($("#hsk-pad"), hsk.pad); hskGuess();
+    padDraw($("#hsk-pad"), hsk.pad); hsk.pad.end();
   }
   else if (a === "secdone" || a === "secdone-yes") {
     const left = run.pages.filter(q => HSK_PARTS[q.k].sec === run.sec).flatMap(hskQids).filter(q => hskEmpty(run.ans[q])).length;
@@ -5747,7 +6113,8 @@ function bindHsk() {
     const b = e.target.closest("button");
     if (!b || b.disabled) return;
     const run = state.hskRun;
-    if (b.dataset.part) hskBegin("part", b.dataset.part);
+    if (b.dataset.part) hskBegin("part", b.dataset.part, b.dataset.g);
+    else if (b.dataset.trace !== undefined) traceTraits(b.closest(".trait"));
     else if (b.dataset.fiche) hskFiche(b.dataset.fiche);
     else if (b.dataset.hskw) { state.settings.hskWrite = b.dataset.hskw; save(); renderHskHome(); }
     else if (b.dataset.hsk) hskAct(b.dataset.hsk, b);
