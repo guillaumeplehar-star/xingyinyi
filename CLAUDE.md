@@ -21,13 +21,14 @@ compilation : `index.html` contient tout le HTML, le CSS et le JavaScript. C'est
 | `outils/decks.py` | `verifier` (renvois, mots définis deux fois…), `ajouter`, `completer` (pinyin automatique, demande pypinyin), `nouvelle-liste`. |
 | `exos/hsk3.json` | Exercices de l'onglet HSK, au format du HSK 3 (2.0) sans les images : parties `e2` (vrai ou faux), `e3`, `e4` (dialogues), `l1` (phrases qui vont ensemble, par 5), `l2` (mot à placer, 6 mots et 5 phrases), `l3` (petit texte), `w1` (ordre des mots ; `g` : la fiche de la phrase), `fiches` (ordre des mots, une par règle : `{id, tag, nom, schemas: [{slots: [[zh, rôle, 1 = la règle]], zh, py, fr}], txt, ex, pieges: [{ko, zh, py, fr}]}`) ; une question ou une fiche par ligne, chaque texte `{zh, py, fr}`. Questions originales, caractères HSK 1-3 seulement (plus 王). |
 | `outils/exos.py` | `verifier` (structure, caractères, réponses, blocs, phrases en double, fiches : rubriques, cinq phrases au moins, `g` connu), `ajouter <lot.txt>` (lot rédigé au format décrit en tête du fichier, `## w1 <fiche>` et `## fiche <id>` compris, une fiche de même id remplacée : pinyin ajouté par `pinyin_auto`, contrôle, écriture de `exos/hsk3.json`), `completer` (pinyin manquant). Relire le pinyin produit (noms propres, 觉 de 睡觉, mots coupés). |
+| `exos/oral4.json`, `outils/oral.py`, `outils/scenes.py` | Oral du HSK 4 (3.0) et conversations : `rep` (textes à redire), `img` (images, champ `svg`), `ask` (questions, `plan`, `m` la réponse modèle), `dia` (conversations : `s` la voix de l'autre, `tours` = ses répliques ou `{o: [{cue, r, then}]}`, ce que l'élève peut répondre et ce que l'autre dit à ce choix). `oral.py` : `verifier`, `ajouter <lot.txt>` (format en tête ; pinyin par `pinyin_auto` avec les mots des listes, `WORDS`, `PROPER`, `FIX` pour ses erreurs), `completer` ; caractères HSK 3.0 niveaux 1 à 4 seulement (plus `EXTRA`). `scenes.py` dessine les images (`SCENES`, `person`) et les écrit dans le fichier. |
 | `outils/hsk/` | Production des listes HSK 4-6 (2.0) et HSK 1-6 (3.0, programme 2026) : sources sous licence MIT, `inventaire.py`, `lots.py`, `revue.py`, `controle.py`, `assembler.py`, `consignes.md` (rédaction et relecture par agents), `LISEZMOI.md` ; `travail/` est ignoré par git. |
 | `outils/pinyin_auto.py`, `lexique_*.tsv`, `syllabes.txt`, `caracteres_hsk1-3.txt` | Pinyin automatique aux conventions des manuels ; liste des caractères HSK 1-3. |
 | `outils/version_appli.py` | À lancer après toute modification de l'appli (voir plus bas). |
 | `traits/`, `outils/traits.py` | Ordre des traits : `00.json`…`31.json` (caractère rangé par code % 32 → contours SVG des traits et lignes médianes, repère 1024 × 1024, y vers le haut, base à 900), `index.json` (version `v`), `ARPHICPL.TXT` (licence Arphic Public License, à garder telle quelle). Produits par `py outils\traits.py <graphics.txt>` depuis Make Me a Hanzi (github.com/skishore/makemeahanzi, fichier non gardé dans le dépôt) pour les caractères de `COVER`. |
 | `outils/cles.py` | Clés (部首) des caractères pour la recherche par clé : lit la base Unihan d'Unicode (`Unihan.zip` et `CJKRadicals.txt` de unicode.org, non gardés dans le dépôt ; licence Unicode) et réécrit la ligne `const CLES = …;` de `index.html` pour les caractères de `COVER` et de `decks/` ; le nombre de traits d'un caractère vient de `traits/` (Unihan compte 艹, 辶… comme les formes anciennes : 草 10 au lieu de 9), sinon traits de la clé + traits restants. Formes de côté (`FORMS` : 亻 pour 人…) et traits des formes simplifiées (`STROKES` : 艹 3, 辶 3, 阝 2…) fixés dans l'outil. |
 | `outils/sync/` | Serveur de synchronisation des appareils : `worker.mjs` (Cloudflare Worker + base D1 liée sous le nom `DB`, un document versionné par code, 409 sur une version dépassée, une copie par jour, 30 au plus), `serveur_local.mjs` (le même avec `node:sqlite`, pour les tests et pour essayer), `LISEZMOI.md` (adresses ; mise en place : `LISEZMOI.md` principal, section 7.4). |
-| `tests/` | Tests Playwright (`test_seance.py`, `test_seaux.py`, `test_listes.py`, `test_dico.py`, `test_affichage.py` (onglet Affichage), `test_dessin.py` (recherche en dessinant et par clé), `test_hsk.py` (onglet HSK, voix factice ; les caractères à la main sur les vraies listes de `decks/`), `test_sync.py` deux appareils et le serveur local, avec le test et l'apprentissage partagés, aides communes dans `commun.py`) et `test_serveur_sync.mjs` (le serveur seul, Node) ; `tests/donnees/decks` est une copie figée des listes d'origine, avec les anciens champs `mode`/`parJour` (ne pas la synchroniser avec `decks/` ni la modifier). |
+| `tests/` | Tests Playwright (`test_seance.py`, `test_seaux.py`, `test_listes.py`, `test_dico.py`, `test_affichage.py` (onglet Affichage), `test_dessin.py` (recherche en dessinant et par clé), `test_hsk.py` (onglet HSK, voix factice ; les caractères à la main sur les vraies listes de `decks/` ; l'oral avec un micro simulé par Chromium), `test_sync.py` deux appareils et le serveur local, avec le test et l'apprentissage partagés, aides communes dans `commun.py`) et `test_serveur_sync.mjs` (le serveur seul, Node) ; `tests/donnees/decks` est une copie figée des listes d'origine, avec les anciens champs `mode`/`parJour` (ne pas la synchroniser avec `decks/` ni la modifier). |
 | `LISEZMOI.md` | Guide de l'utilisateur, en français. À tenir à jour quand une fonction visible change. |
 
 ## Commandes (PowerShell : une commande par ligne, pas de `&&`)
@@ -40,11 +41,12 @@ py tests\test_listes.py                # listes du téléphone, publication GitH
 py tests\test_dico.py                  # dictionnaire : renvois, mot de plusieurs listes, Afficher, partage, publication
 py tests\test_affichage.py             # Affichage : thèmes, taille du texte, police, grille, pinyin en chiffres, tons, animations
 py tests\test_dessin.py                # Mots : caractère dessiné (reconnaissance sans ordre des traits ; vérification d'un dessin), au doigt et à la souris
-py tests\test_hsk.py                   # HSK : caractères à la main (HSK 4), chaque partie, fiches d'ordre des mots, examen blanc (pause, reprise, temps), synchronisation des résultats, hors ligne
+py tests\test_hsk.py                   # HSK : caractères à la main, oral et conversations (HSK 4), chaque partie, fiches d'ordre des mots, examen blanc (pause, reprise, temps), synchronisation des résultats, hors ligne
 py tests\test_sync.py                  # deux appareils synchronisés par le serveur local (demande Node 22.13 ou plus)
 node tests\test_serveur_sync.mjs       # le serveur de synchronisation seul
 node outils\sync\serveur_local.mjs     # le serveur de synchronisation sur http://localhost:8787
 py outils\decks.py verifier            # contrôle de decks/
+py outils\oral.py verifier             # contrôle de exos/oral4.json ; « ajouter <lot.txt> » pour des textes, questions, images ou conversations
 py outils\exos.py verifier             # contrôle de exos/hsk3.json ; « ajouter <lot.txt> » pour un nouveau lot de questions ou de fiches
 py outils\version_appli.py             # après une modification de index.html, sw.js, des icônes ou des polices
 py outils\traits.py <graphics.txt>     # refaire traits/ (ordre des traits), ARPHICPL.TXT à côté de graphics.txt
@@ -107,7 +109,7 @@ l'iPhone : Réglages › Appli › Vérifier. Le téléphone peut lui aussi écr
   dernier seau, `topBucket()` ; 1 à 9 délais), `evalSize` (mots par évaluation et par test « nouveau sens »,
   20, de 5 à 100), `learnSize` (mots par apprentissage, 20, de 5 à 50),
   `startFace`, `autoAudio`, `rate`, `toneColors`, `exDetails` (traduction de l'exemple ouverte d'office
-  sous la carte), `exOnForm` (phrase sur les faces : caractères sur 形, pinyin sur 音 ; le nom est resté), `exam`, `hskWrite`
+  sous la carte), `hskTalk` (conversations : `pas` à pas, d'une traite `suite`), `exOnForm` (phrase sur les faces : caractères sur 形, pinyin sur 音 ; le nom est resté), `exam`, `hskWrite`
   (HSK, écriture partie 2 : `main` dessinée, `clavier` choisie parmi des homophones) ; Affichage :
   `theme` (`auto`, `light` Cahier, `paper`, `sepia`, `contrast`, `dark` Tableau noir, `night`), `textSize` (`s`, `m`, `l`,
   `xl`), `zhFont` (`kai`, `hei`, `song`), `grid` (`tian`, `mi`, `none`), `pinyinNum`, `tonePalette` (`app`, `pleco`, `mdbg` ;
@@ -373,9 +375,20 @@ l'iPhone : Réglages › Appli › Vérifier. Le téléphone peut lui aussi écr
   `run.ink[question]` = `{s (traits en millièmes de la case), ok, n, want, read, miss, extra, like, close}` (`handInk`), gardés par
   `cleanHskRun` ; `handCorrHTML`/`handFill` (dessin et modèle `traitHTML`, traits manquants `.ta.miss`), « Compter juste »
   `count`, « Le réécrire » `redo` (`hsk.redo`, `hsk.ghost` : modèle pâle `.pad-ghost`, `recheck` juge sans compter) ;
-  `handBack` : un résultat `hand` qu'une version d'avant a retiré revient d'une autre copie (`mergeDocs`, `reloadState`),
-  sauf après « Tout effacer » (`keptCards`). Feuilles : `handSheets` (choix), `handPrint` (`#print`, montré par `@media print`
+  `handBack` : un résultat des exercices du HSK 4 (`HSK_NEW`) qu'une version d'avant a retiré revient d'une autre copie
+  (`mergeDocs`, `reloadState`), genre par genre, sauf après « Tout effacer » (`keptCards`). Feuilles : `handSheets` (choix), `handPrint` (`#print`, montré par `@media print`
   seulement, `HAND_PAGE` caractères par page A4, `HAND_CELLS` cases par ligne ; `window.print`).
+- **Oral et conversations** (HSK 4, 3.0 ; `oralHomeHTML`) : `ORAL` = `rep`, `img`, `ask`, `dia` (`exos/oral4.json`, chargé
+  par `hskLoad` avec l'autre ; `HSK_PARTS[k].set` : questions d'un exercice), `oral` (une suite `rep rep img ask ask`,
+  `oralMock`). Page en mémoire `oral` : `phase` (`listen`, `ready`, `prep`, `rec`, `saving`, `model`, `bilan`, `wait` après une
+  mise en veille ; conversation : `intro`, `them`, `you`), `takes` (question → `{url, sec}`, enregistrements en mémoire seulement,
+  `oralForget`), `log` et `at` (conversation) ; `oralOpen`/`oralGo` (une page s'ouvre), `oralTimer` (`ORAL_SEC`, `hsk.pace`),
+  `oralListen`, `oralSpeak`, `oralDone`, `diaNext`, `diaSay`, `diaSpeak`, `diaDone`, `diaOn`, `oralCut` (« Arrêter » montre ce qui
+  est dit), `oralStop` (appelé par `hskQuiet`). `mic` : un enregistrement à la fois (`MediaRecorder`, mp4 sur iPhone), niveau et
+  fin de parole par un `AnalyserNode` (`onQuiet` : 1,8 s de silence après de la voix ; `onIdle` : rien en 9 s, l'autre
+  redemande, `DIA_AGAIN`), libéré après chaque prise (sinon l'iPhone baisse le son). Jugement de l'élève : `run.ans[q]` 1 ou 0
+  (une conversation : `id.n`, n = le n-ième tour de l'élève, `diaTurns`), `run.g`/`hskLog[].g` = la conversation. Pas de
+  reconnaissance vocale (indisponible dans une appli installée sur iPhone, et la voix partirait chez Apple ou Google).
 - **Exercices HSK** (onglet `hsk`, `#view-hsk` : `#hsk-home`, `#hsk-run` avec `#hsk-where`, `#hsk-clock`, `#hsk-stop`,
   `#hsk-page`) : le HSK 3 (2.0) sans les images (écoute, partie 1). `HSK_PARTS` (par partie : section `sec` 0 écoute, 1
   lecture, 2 écriture, nom chinois et français, `n` questions à l'examen, `first` son premier numéro au HSK, `group` : cinq

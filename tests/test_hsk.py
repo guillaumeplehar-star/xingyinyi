@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Onglet HSK : les caractères à écrire à la main (HSK 4, 3.0), les parties du HSK 3 (2.0) sans les images, en exercice
+"""Onglet HSK : les caractères à écrire à la main et l'oral (HSK 4, 3.0 ; micro simulé), les parties du HSK 3 (2.0) sans les images, en exercice
 (corrigé à chaque question) et en examen blanc.
 
     py tests\\test_hsk.py
@@ -8,12 +8,15 @@ La voix est remplacée par une voix factice qui note ce qu'elle dit (deux voix :
 les attentes de l'examen blanc sont raccourcies (hsk.pace).
 """
 import json
+import math
 import os
 import shutil
+import struct
 import sys
+import wave
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from commun import check, fresh_copy, serve, new_page, wait_ready, shot, finish, nb, REPO  # noqa: E402
+from commun import check, fresh_copy, serve, new_page, wait_ready, shot, finish, nb, REPO, SORTIE  # noqa: E402
 from playwright.sync_api import sync_playwright  # noqa: E402
 
 VOICE = """
@@ -233,6 +236,236 @@ def by_hand(browser, errors):
     httpd.shutdown()
 
 
+def speech_wav(path):
+    """A voice for the fake microphone: 0.9 s of a tone, then 3.2 s of silence, again and again."""
+    rate = 16000
+    with wave.open(path, "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(rate)
+        tone = [int(9000 * math.sin(2 * math.pi * 220 * t / rate)) for t in range(int(rate * .9))]
+        w.writeframes(struct.pack("<%dh" % len(tone), *tone) + bytes(2 * int(rate * 3.2)))
+
+
+NO_MIC = "navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('no', 'NotAllowedError'));"
+TURN = """() => { const it = hskItem(state.hskRun.pages[0]), t = it.tours[oral.at]; return { phase: oral.phase, at: oral.at, opts: t && t.o ? t.o.length : 0,
+    me: oral.log.filter(x => x.me).length, them: oral.log.filter(x => x.them).map(x => x.them.zh) }; }"""
+
+
+def speaking(p, errors):
+    """HSK 4 (3.0): speaking and conversations, with a fake microphone (a tone, a silence)."""
+    wav = os.path.join(SORTIE, "voix.wav")
+    speech_wav(wav)
+    site = fresh_copy("site-hsk-oral")
+    httpd, url = serve(site)
+    browser = p.chromium.launch(args=["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", "--use-file-for-fake-audio-capture=" + wav])
+    ctx, page = new_page(browser, errors)
+    ctx.add_init_script(VOICE)
+    page.goto(url)
+    wait_ready(page)
+    print("HSK 4 (3.0): speaking")
+    sys.path.insert(0, os.path.join(REPO, "outils"))
+    import oral as tool
+    data = tool.load()
+    check(tool.problems(data) == [], "exos/oral4.json: no problem", tool.problems(data)[:3])
+    check(len(data["rep"]) >= 20 and len(data["img"]) >= 10 and len(data["ask"]) >= 20 and len(data["dia"]) >= 16, "texts, pictures, questions, conversations")
+    open_hsk(page)
+    home = nb(page.inner_text("#hsk-home"))
+    check("0 sur 20 réussis" in home and page.locator('.hsk-part[data-part="dia"]').count() == len(data["dia"]) and home.count("jamais faite") == len(data["dia"]),
+          "the home: the three parts of the test, the conversations")
+    no_overflow(page, "home, speaking")
+
+    page.click('.hsk-part[data-part="rep"]')
+    page.wait_for_selector('#hsk-page [data-hsk="o-speak"]')
+    it = page.evaluate("() => hskItem(state.hskRun.pages[0])")
+    said = page.evaluate("() => __said.map(x => x.text)")
+    check(said == [it["t"]["zh"]] and it["t"]["zh"][:8] not in page.inner_text("#hsk-page"), "a text heard, not shown", said)
+    page.click('[data-hsk="o-listen"]')
+    page.wait_for_function("() => __said.length === 2")
+    page.wait_for_selector('#hsk-page [data-hsk="o-speak"]')
+    page.click('[data-hsk="o-speak"]')
+    page.wait_for_selector("#oral-lv")
+    page.wait_for_function("() => parseFloat((document.querySelector('#oral-lv').style.transform.match(/[0-9.]+/) || [0])[0]) > 0.1", timeout=10000)
+    check(page.inner_text("#oral-t")[:2] == "0:" and int(page.inner_text("#oral-t")[2:]) >= 28, "forty seconds, the level of the voice", page.inner_text("#oral-t"))
+    page.click('[data-hsk="o-done"]')
+    page.wait_for_selector("#hsk-page .oral-rate")
+    take = page.evaluate("() => { const t = [...oral.takes.values()][0]; return [oral.takes.size, !!t && t.sec > 0.2 && t.url.startsWith('blob:'), mic.stream]; }")
+    check(take == [1, True, None], "recorded, the microphone released", take)
+    check(it["t"]["zh"] in page.inner_text("#hsk-page") and page.locator(".oral-mine").count() == 1, "then the text, and one's own voice")
+    page.click(".oral-mine")
+    page.wait_for_function("() => oral.audio && !oral.audio.error && document.querySelector('.oral-mine.playing')")
+    page.click('[data-hsk="o-rate"][data-v="0"]')
+    check(page.inner_text("#hsk-page .hsk-verdict") == "À refaire", "judged by the learner")
+    no_overflow(page, "a text said again")
+    page.click('[data-hsk="next"]')
+    page.wait_for_function("() => state.hskRun.i === 1 && document.querySelector('[data-hsk=\"o-speak\"]')")
+    page.click('[data-hsk="o-speak"]')
+    page.wait_for_selector("#oral-lv")
+    page.click('.tab[data-view="words"]')
+    page.wait_for_function("() => !mic.stream && !oral.tick")
+    check(True, "another view: the microphone and the time stop")
+    page.click('.tab[data-view="hsk"]')
+    page.wait_for_selector('#hsk-page [data-hsk="o-speak"]')
+    check(page.evaluate("() => oral.phase") == "ready", "back: the question again from its start")
+    page.click("#hsk-stop")
+    page.wait_for_selector("#hsk-page .hsk-score")
+    e = page.evaluate("() => state.hskLog[0]")
+    check(e["k"] == "rep" and e["ok"] == [] and len(e["ko"]) == 1 and "sur 1" in nb(page.inner_text(".hsk-score")), "the result kept", e)
+    page.click('[data-hsk="home"]')
+
+    page.click('.hsk-part[data-part="img"]')
+    page.wait_for_selector(".oral-img")
+    page.wait_for_function("() => document.querySelector('.oral-img').naturalWidth > 0")
+    check(page.inner_text("#oral-t") in ("3:00", "2:59", "2:58") and page.locator(".oral-ideas").count() == 0, "a picture, three minutes to prepare", page.inner_text("#oral-t"))
+    page.click('[data-hsk="o-ideas"]')
+    check(page.locator(".oral-ideas ol li").count() >= 3 and page.locator(".oral-ideas .hsk-wd").count() >= 5 and page.inner_text("#oral-t")[1] == ":", "Des idées: a plan and words, the time going on")
+    no_overflow(page, "a picture")
+    shot(page, "hsk-oral-image")
+    page.click("#hsk-stop")
+    page.wait_for_selector("#hsk-home .hsk-part")
+    page.click('.hsk-part[data-part="ask"]')
+    page.wait_for_selector(".oral-q")
+    q = page.evaluate("() => hskItem(state.hskRun.pages[0]).q")
+    check(q["zh"] in page.inner_text(".oral-q") and nb(q["fr"])[:8] not in nb(page.inner_text(".oral-q")) and page.inner_text("#oral-t").startswith("3:"), "a question, 3 min 30 to prepare")
+    page.click('[data-hsk="o-text"]')
+    check(nb(q["fr"])[:8] in nb(page.inner_text(".oral-q")), "its pinyin and translation on demand")
+    page.evaluate("() => { hsk.pace = 0.002; oralGo(); }")
+    page.wait_for_function("() => !oral.tick")
+    check(page.evaluate("() => oral.phase") == "prep", "a practice: the time up, the learner speaks when ready")
+    page.evaluate("() => { hsk.pace = 1; }")
+    page.click("#hsk-stop")
+    page.wait_for_selector("#hsk-home .hsk-part")
+
+    print("HSK 4 (3.0): conversations")
+    page.evaluate("() => { __said.length = 0; hsk.pace = 0.05; }")
+    page.click('.hsk-part[data-g="dia-hotel"]')
+    page.wait_for_selector('[data-hsk="o-dia"]')
+    d = page.evaluate("() => hskItem(state.hskRun.pages[0])")
+    check("réceptionniste" in page.inner_text("#hsk-page"), "who one is, what to do")
+    page.click('[data-hsk="o-dia"]')
+    page.wait_for_selector('[data-hsk="o-pick"]')
+    check(page.evaluate("() => __said.map(x => [x.text, x.voice])") == [[d["tours"][0]["zh"], "Tingting"]] and d["tours"][0]["zh"] not in page.inner_text("#hsk-page"),
+          "the other speaks first (a woman's voice), its text hidden")
+    page.click('[data-hsk="o-line"]')
+    check(d["tours"][0]["zh"] in page.inner_text("#hsk-page"), "Voir le texte")
+    check(page.locator('[data-hsk="o-pick"]').count() == 2, "two things to answer")
+    page.click('[data-hsk="o-pick"][data-n="1"]')
+    page.click('[data-hsk="o-turn"]')
+    page.wait_for_selector('[data-hsk="o-turndone"]')
+    page.wait_for_function("() => mic.stream")
+    page.wait_for_timeout(300)
+    page.click('[data-hsk="o-turndone"]')
+    page.wait_for_selector("#hsk-page .oral-rate")
+    opt = d["tours"][1]["o"][1]
+    check(opt["r"][0]["zh"] in page.inner_text("#hsk-page") and page.locator(".oral-mine").count() == 1, "the answer, beside its model")
+    page.click('[data-hsk="o-rate"][data-v="1"]')
+    page.wait_for_selector('[data-hsk="o-turn"]')
+    t = page.evaluate(TURN)
+    check(t["them"] == [d["tours"][0]["zh"], opt["then"][0]["zh"], d["tours"][2]["zh"]], "the other answers to that choice, then goes on", t)
+    turns = sum(1 for x in d["tours"] if x.get("o"))
+    for n in range(1, turns):
+        page.wait_for_function("() => oral.phase === 'you'")
+        if page.evaluate(TURN)["opts"] > 1:
+            page.click('[data-hsk="o-pick"][data-n="0"]')
+        page.click('[data-hsk="o-turn"]')
+        page.wait_for_selector('[data-hsk="o-turndone"]')
+        page.click('[data-hsk="o-turndone"]')
+        page.wait_for_selector("#hsk-page .oral-rate")
+        page.click('[data-hsk="o-rate"][data-v="%d"]' % (0 if n == 2 else 1))
+    page.wait_for_selector('[data-hsk="o-end"]')
+    check(d["tours"][-1]["zh"] in page.inner_text("#hsk-page") and page.locator(".oral-rate").count() == turns, "the end: the whole conversation, each answer judged")
+    no_overflow(page, "a conversation, the end")
+    shot(page, "hsk-conversation-fin")
+    page.click('[data-hsk="o-end"]')
+    page.wait_for_selector("#hsk-page .hsk-score")
+    e = page.evaluate("() => state.hskLog[0]")
+    check(e["k"] == "dia" and e["g"] == "dia-hotel" and len(e["ok"]) == turns - 1 and e["ko"] == ["dia-hotel.2"], "the result kept, turn by turn", e)
+    page.click('[data-hsk="home"]')
+    check("%d/%d" % (turns - 1, turns) in page.inner_text('.hsk-part[data-g="dia-hotel"]') and "À l’hôtel" in page.inner_text("#hsk-home .hsk-log"), "the home: its last result")
+
+    page.click('[data-talk="suite"]')
+    page.click('.hsk-part[data-g="dia-taxi"]')
+    page.wait_for_selector('[data-hsk="o-dia"]')
+    page.click('[data-hsk="o-dia"]')
+    page.wait_for_function("() => oral.log.filter(x => x.me).length >= 2", timeout=40000)
+    t = page.evaluate(TURN)
+    check(page.evaluate("() => oral.takes.size") >= 2 and len(t["them"]) >= 2 and page.evaluate("() => __said.slice(-1)[0].voice") == "Li-Mu",
+          "all at once: the microphone opens by itself, closes at the silence, the other goes on (a man's voice)", t)
+    page.click("#hsk-stop")
+    page.wait_for_selector('[data-hsk="o-end"]')
+    told = page.evaluate("() => oral.log.filter(x => x.me).length")
+    check(page.locator(".oral-rate").count() == told and page.evaluate("() => mic.stream") is None, "Arrêter: what was said so far, heard again")
+    page.click('[data-hsk="o-end"]')
+    page.wait_for_selector("#hsk-page .hsk-score")
+    e = page.evaluate("() => state.hskLog[0]")
+    check(len(e["ok"]) == told and len(e["ok"]) + len(e["ko"]) == page.evaluate("() => diaTurns(HSK_BY.get('dia-taxi')).length"), "the turns not said count as missed", e)
+    page.click('[data-hsk="home"]')
+    page.evaluate("() => { let n = 0; mic.keep = mic.start; mic.start = async (l, quiet, idle) => { n++; setTimeout(n === 1 ? idle : quiet, 60); return true; }; }")
+    page.click('.hsk-part[data-g="dia-medecin"]')
+    page.wait_for_selector('[data-hsk="o-dia"]')
+    page.click('[data-hsk="o-dia"]')
+    page.wait_for_function("() => oral.log.filter(x => x.me).length >= 2", timeout=15000)
+    t = page.evaluate(TURN)
+    check("没听清楚" in t["them"][1] and sum("没听清楚" in x for x in t["them"]) == 1, "nothing said: the other asks again, once", t)
+    page.evaluate("() => { mic.start = mic.keep; }")
+    page.click("#hsk-stop")
+    page.wait_for_selector('[data-hsk="o-end"]')
+    page.click('[data-hsk="o-end"]')
+    page.click('[data-hsk="home"]')
+    page.click('[data-talk="pas"]')
+
+    print("HSK 4 (3.0): mock speaking test")
+    page.evaluate("() => { hsk.pace = 0.004; __said.length = 0; }")
+    page.click('[data-part="oral"]')
+    page.wait_for_selector('[data-hsk="o-end"]', timeout=40000)
+    run = page.evaluate("() => state.hskRun.pages.map(p => p.k).join(' ')")
+    check(run == "rep rep img ask ask" and page.evaluate("() => oral.takes.size") == 5, "two texts, a picture, two questions, each recorded, with the exam's times", run)
+    check(page.evaluate("() => __said.length") == 2 and page.locator(".oral-item").count() == 5 and page.locator('.oral-rate .on[data-v="1"]').count() == 5, "each text heard once; all judged at the end")
+    page.locator(".oral-item").nth(3).locator('[data-v="0"]').click()
+    no_overflow(page, "mock speaking test, the end")
+    page.click('[data-hsk="o-end"]')
+    page.wait_for_selector("#hsk-page .hsk-score")
+    e = page.evaluate("() => state.hskLog[0]")
+    check(e["k"] == "oral" and len(e["ok"]) == 4 and len(e["ko"]) == 1 and e["ko"][0].startswith("ask-"), "its result kept", e)
+    page.click('[data-hsk="home"]')
+    check("Oral blanc" in page.inner_text("#hsk-home .hsk-log"), "the last results name it")
+    page.evaluate("() => { hsk.pace = 0.02; }")
+    page.click('[data-part="oral"]')
+    page.wait_for_function("() => state.hskRun.i === 2", timeout=20000)
+    page.click("#hsk-stop")
+    page.wait_for_selector('[data-hsk="o-end"]')
+    check(page.locator(".oral-item").count() == 2, "Arrêter: the two texts already said")
+    page.click('[data-hsk="o-end"]')
+    page.wait_for_selector("#hsk-page .hsk-score")
+
+    back = page.evaluate("""() => {
+        const e = k => ({ start: { hand: 41, rep: 43, dia: 45 }[k], at: 46, k, ...(k === 'dia' ? { g: 'dia-taxi' } : {}), ok: [k + ':x'], ko: [] });
+        state.hskLog = cleanHskLog([e('hand'), e('rep'), e('dia'), { start: 47, at: 48, k: 'exam', ok: ['e2-001'], ko: [], pts: [1, 2, 3] }]); state.cards = { a: { b: 1 } };
+        const base = docOf(state), only = (m, ks) => Object.fromEntries(Object.entries(m).filter(([, x]) => ks.includes(x.k)));
+        const old = { ...clone(base), hskLog: only(base.hskLog, ['hand', 'exam']) };   // a version from before the speaking
+        const m = mergeDocs(base, clone(base), old), s = normalizeState({ v: 2, sched: 1, settings: { delays: [1, 3], hskTalk: 'x' }, hskLog: [e('dia')] });
+        return [!!m.hskLog[41], !!m.hskLog[43], m.hskLog[45] && m.hskLog[45].g, s.settings.hskTalk, s.hskLog[0].g]; }""")
+    check(back == [True, True, "dia-taxi", "pas", "dia-taxi"], "results dropped by an older version come back, kind by kind", back)
+    ctx.close()
+
+    ctx, page = new_page(browser, errors)
+    ctx.add_init_script(VOICE + NO_MIC)
+    page.goto(url)
+    wait_ready(page)
+    open_hsk(page)
+    page.click('.hsk-part[data-part="rep"]')
+    page.wait_for_selector('#hsk-page [data-hsk="o-speak"]')
+    page.click('[data-hsk="o-speak"]')
+    page.wait_for_selector(".oral-nomic")
+    check("Micro refusé" in nb(page.inner_text(".oral-nomic")) and page.inner_text("#oral-t").startswith("0:"), "no microphone: said so, the time runs")
+    page.click('[data-hsk="o-done"]')
+    page.wait_for_selector("#hsk-page .oral-rate")
+    check(page.locator(".oral-mine").count() == 0, "then the model, without a recording")
+    ctx.close()
+    browser.close()
+    httpd.shutdown()
+
+
 def main():
     site = fresh_copy("site-hsk")
     httpd, url = serve(site)
@@ -240,6 +473,7 @@ def main():
     with sync_playwright() as p:
         browser = p.chromium.launch()
         by_hand(browser, errors)
+        speaking(p, errors)
         ctx, page = new_page(browser, errors)
         ctx.add_init_script(VOICE)
         page.goto(url)
@@ -256,10 +490,10 @@ def main():
         print("home")
         page.evaluate("() => { state.settings.exam = new Date((dayNum() + 10) * 864e5).toISOString().slice(0, 10); save(); }")
         open_hsk(page)
-        parts = page.locator('.hsk-part[data-part]:not([data-part="hand"])').count()
+        parts = page.evaluate("() => HSK_KEYS.filter(k => document.querySelector('.hsk-part[data-part=' + k + ']')).length")
         check(parts == 8, "eight parts (the listening without its pictures)", parts)
         check(page.locator(".hsk-part[data-fiche]").count() == len(fiches), "a row per fiche of word order", page.locator(".hsk-part[data-fiche]").count())
-        rows = nb(page.locator("#hsk-home .hsk-parts").nth(1).inner_text())
+        rows = nb(page.evaluate("() => document.querySelector('.hsk-part[data-part=e2]').closest('ul').innerText"))
         check("0 sur 30 faites" in rows and "Caractère d’après son pinyin" in rows, "each part with its questions done", rows[:200])
         check("Examen le" in nb(page.inner_text("#hsk-home")), "the exam's date and the days left", page.inner_text("#hsk-home")[:300])
         no_overflow(page, "home")

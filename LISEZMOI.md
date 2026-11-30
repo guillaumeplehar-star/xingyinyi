@@ -19,6 +19,7 @@ Ce que contient le dossier :
 | `decks/decks.json` | la liste des listes : nom, fichier, active ou non ; leur ordre est celui du premier tour |
 | `outils/decks.py` | vérifier une liste, ajouter un mot, compléter le pinyin |
 | `exos/hsk3.json`, `outils/exos.py` | les exercices au format du HSK 3 et les fiches sur l’ordre des mots (onglet HSK), et l’outil qui en ajoute |
+| `exos/oral4.json`, `outils/oral.py`, `outils/scenes.py` | l’oral du HSK 4 et les conversations (onglet HSK), l’outil qui en ajoute, les images |
 | `fonts/` | polices LXGW WenKai et Andika (licence libre, voir `fonts/OFL.txt`) |
 | `CLAUDE.md`, `tests/`, `outils/version_appli.py` | pour faire évoluer l’appli avec Claude Code (section 9) |
 
@@ -168,8 +169,8 @@ et télécharge une voix de bonne qualité.
   il sera fini à ton rythme, le rythme à tenir avant l’examen, le nombre de mots dans chaque seau
   et les révisions prévues sur la semaine. C’est aussi là que tu lances un **apprentissage**, une **évaluation**, un
   **test complet**, un test **nouveau sens** ou un **entraînement libre** (section 5).
-- **HSK** : les 400 caractères à savoir écrire à la main pour le HSK 4 (3.0), les questions du HSK 3,
-  partie par partie ou en examen blanc chronométré, et des fiches sur l’ordre des mots avec leurs
+- **HSK** : les 400 caractères à savoir écrire à la main pour le HSK 4 (3.0), son oral et des
+  conversations, les questions du HSK 3, partie par partie ou en examen blanc chronométré, et des fiches sur l’ordre des mots avec leurs
   phrases à remettre dans l’ordre (section 5, « Les exercices HSK »).
 - **Affichage** : le **thème** (Automatique, qui suit le mode clair ou sombre de l’appareil, Cahier, Papier blanc,
   Sépia, Contraste élevé, Tableau noir, Nuit ; un aperçu montre l’effet), la **taille du texte** (petit à très grand :
@@ -505,6 +506,33 @@ une case, avec le modèle en pâle à repasser ou caché, sans compter. **Je ne 
 le pinyin, un mot, l’ordre des traits, le modèle, trois cases à repasser et sept vides. Choisis les
 ratés ou un niveau (ceux que tu n’as pas encore réussis d’abord), puis combien. Le plus simple est
 d’imprimer depuis l’ordinateur (ou « Enregistrer au format PDF »).
+
+**HSK 4 (3.0) : oral** : les trois parties de l’examen, où tu parles vraiment. L’appli t’enregistre, puis
+tu te réécoutes (**Ma voix**) à côté d’un modèle (**Le modèle**) et tu juges toi-même : **Réussi** ou **À
+refaire**. Ta voix reste sur l’appareil, le temps de l’exercice ; sans micro, parle à voix haute, le
+temps passe quand même.
+
+| Partie | Ce que tu fais |
+|---|---|
+| 听后复述, redire un texte | tu entends un petit texte, tu le redis avec tes mots (40 secondes) |
+| 看图说话, décrire une image | 3 minutes pour préparer, 2 minutes pour parler |
+| 回答问题, répondre à une question | 3 min 30 pour préparer, 2 minutes pour parler |
+
+**Des idées** donne un plan (et des mots pour l’image), **Pinyin et traduction** aide à comprendre la
+question. **Oral blanc** enchaîne deux textes, une image et deux questions aux temps de l’examen
+(environ 20 minutes), sans aide ; tu juges tout à la fin. Les temps de préparation et de parole viennent
+d’un site de préparation : seuls le nombre de questions et les 20 minutes sont officiels.
+
+**Conversations** : 16 situations (hôtel, restaurant, taxi, médecin, logement, entretien…) où l’appli
+joue l’autre personne et te dit en français ce que tu dois répondre, souvent avec un choix qui change la
+suite. Le texte de l’autre est caché (**Voir le texte**). **Pas à pas** : après chaque réponse, tu
+compares avec des réponses possibles. **D’une traite** : comme une vraie conversation, le micro s’ouvre
+quand l’autre a fini et se ferme quand tu te tais ; si tu ne dis rien, l’autre te demande de répéter ; tu
+réécoutes tout à la fin. **Arrêter** montre ce que tu as déjà dit.
+
+Les textes, questions, images et conversations sont originaux, avec les caractères des niveaux 1 à 4.
+Pour en ajouter : un lot au format décrit en tête de `outils/oral.py`, puis
+`py outils\oral.py ajouter mon-lot.txt`.
 
 Le reste de l’onglet **HSK** reprend l’examen du HSK 3 (format 2.0) sans ses questions à images (écoute,
 partie 1). Ses huit parties :
