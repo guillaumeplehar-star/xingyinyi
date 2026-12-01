@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Onglet HSK : les caractères à écrire à la main et l'oral (HSK 4, 3.0 ; micro simulé), les parties du HSK 3 (2.0) sans les images, en exercice
+"""Onglet HSK : les caractères à écrire à la main, l'oral et l'atelier d'écriture (HSK 4, 3.0 ; micro simulé), les parties du HSK 3 (2.0) sans les images, en exercice
 (corrigé à chaque question) et en examen blanc.
 
     py tests\\test_hsk.py
@@ -466,6 +466,247 @@ def speaking(p, errors):
     httpd.shutdown()
 
 
+RIGHT = ["我想喝一点儿热水。", "下午我去公园，和朋友一起打球。", "星期二只有一节课。", "周二本来要开会。", "他老是很忙。", "他真是很聪明。", "我喜欢安静的工作环境。", "这是一个奇怪的问题。",
+         "谢谢你热情的帮助。", "吃饭得用筷子。", "他说的很好，我同意。", "一个月同学们都很忙。", "他不但没有生气，反而笑了。", "房租占的比重很大。", "他比我高很多。", "最重要的是很努力。", "这件事不有趣吗？",
+         "我们见面以后去吃饭。", "我八点三十分到，3.5公里。", "他是很好的老师。", "虽然很累，却很高兴。", "我认识小李，和他很熟。", "他高兴的时候喜欢唱歌。", "这个星期二本书都没看。"]
+FAULTS = {"我毕业了北京大学。": "毕业", "昨天我见面了老朋友。": "见面", "他帮忙我搬家。": "帮", "今天是很冷。": "是", "我有二个姐姐。": "两", "他比我很高。": "比", "我睡觉了八个小时。": "睡",
+          "他跑步得很快。": "跑步", "我感兴趣中国文化。": "感兴趣", "他高兴的说。": "地", "虽然很累，所以我很高兴。": "虽然", "我很忙,他不忙.": "ponctuation", "天气越来越很冷。": "越来越", "我一点儿累。": "有点儿",
+          "三个孩子们在玩儿。": "们", "我不有钱。": "没有", "他跑的很快。": "得", "他跟她结婚了她。": "结婚", "无论多忙，我休息。": "无论"}
+
+
+def writing(browser, errors):
+    """HSK 4 (3.0): the writing workshop (a sentence from a picture and a word, a text, a mock test, the method, the sheet)."""
+    site = fresh_copy("site-hsk-ecrit")
+    shutil.rmtree(os.path.join(site, "decks"))
+    shutil.copytree(os.path.join(REPO, "decks"), os.path.join(site, "decks"))
+    httpd, url = serve(site)
+    ctx, page = new_page(browser, errors)
+    ctx.add_init_script(VOICE)
+    ctx.add_init_script("window.__shared = []; window.__print = 0; window.print = () => { __print++; }; navigator.share = d => { __shared.push({ text: d.text, files: (d.files || []).length }); return window.__refuse ? Promise.reject(Object.assign(new Error('x'), { name: 'NotAllowedError' })) : Promise.resolve(); }; navigator.canShare = () => true;")
+    page.goto(url)
+    wait_ready(page)
+    print("HSK 4 (3.0): writing")
+    sys.path.insert(0, os.path.join(REPO, "outils"))
+    import ecrit as tool
+    import scenes_ecrit
+    data = tool.load()
+    check(tool.problems(data) == [], "exos/ecrit4.json: no problem", tool.problems(data)[:3])
+    check(len(data["phr"]) >= 40 and len(data["txt"]) >= 24 and len(data["guide"]) >= 9, "pictures, subjects, method")
+    check(all(it["svg"] == scenes_ecrit.svg(it["id"][4:]) for it in data["phr"]), "the pictures are those of the tool")
+    open_hsk(page)
+    home = nb(page.inner_text("#hsk-home"))
+    check("0 sur 40 réussis" in home and "0 sur 24 réussis" in home and "Écriture blanche" in home, "the home: the two parts of the test, the mock test")
+    no_overflow(page, "home, writing")
+
+    # the checks of a text typed: nothing said of the models nor of right sentences, the faults of the method found
+    said = page.evaluate("""([right, faults]) => ({
+        models: [...HSK.phr, ...HSK.txt].flatMap(it => [it.m.map(t => t.zh).join(''), ...it.m.map(t => t.zh), ...(it.tours || []).map(t => t.zh)]).concat(HSK.guide.flatMap(g => [...(g.ex || []), ...(g.pieges || [])].map(t => t.zh)))
+            .filter(s => wriFaults(s).length).map(s => [s, wriFaults(s)]),
+        others: [...HSK.rep.map(x => x.t.zh), ...HSK.img.concat(HSK.ask).flatMap(x => x.m.map(t => t.zh)), ...DECK.map(w => w.e)].filter(s => s && wriFaults(s).length).map(s => [s, wriFaults(s)]),
+        right: right.filter(s => wriFaults(s).length).map(s => [s, wriFaults(s)]),
+        faults: Object.entries(faults).filter(([s, w]) => !wriFaults(s).some(f => f[1].includes(w))).map(([s]) => [s, wriFaults(s)]),
+        pieges: HSK.guide.flatMap(g => g.pieges || []).filter(t => !wriFaults(t.ko).length).map(t => t.ko) })""", [RIGHT, FAULTS])
+    check(said["models"] == [], "no fault found in the models", said["models"][:4])
+    check(said["others"] == [], "nor in the sentences of the app (%s)" % "oral, examples", said["others"][:4])
+    check(said["right"] == [], "nor in right sentences that look like faults", said["right"])
+    check(said["faults"] == [], "the faults of learners are found", said["faults"])
+    check(said["pieges"] == ["我吃饭在饭馆。"], "the mistakes of the method too (but the place after the verb)", said["pieges"])
+    words = page.evaluate("""() => { const p = { k: 'phr' }, it = m => HSK.phr.find(x => x.mot === m), ok = (m, s) => wriCheck(p, it(m), s)[0][0];
+        return [ok('排队', '我排了半个小时的队。'), ok('散步', '我们散散步吧。'), ok('吃惊', '他吃了一惊。'), ok('地图', '我在地铁里看图书。'), ok('理发', '他去理发。'), ok('理发', '他去剪头。')]; }""")
+    check(words == ["ok", "ok", "ok", "ko", "ok", "ko"], "the word of the picture, split in two only when it can be", words)
+    grid = page.evaluate("""() => { const L = s => wriGrid([{ s }]).map(r => r.join('|')), x = '好'.repeat(17);
+        return { a: L('你好，我是他。'), b: L(x + '吗？是'), c: wriGrid([{ s: '王老师：', at: '<' }, { s: '你好！' }, { s: '李明', at: '>' }]).map(r => r.join('')), last: wriGrid([{ s: '李明', at: '>' }])[0].indexOf('李'),
+                 d: wriCells('2026年……好'), n: HSK.txt.every(it => wriGrid(wriParas(it.m)).every(r => r.length === 20 && !/^[，。！？：；、]/.test(r[0]))),
+                 own: wriOwn('小王：\\n你好！\\n小李').map(p => p.at) }; }""")
+    check(grid["a"] == ["||你|好|，|我|是|他|。" + "|" * 11], "the cells: two empty ones first", grid["a"])
+    check(grid["b"] == ["||" + "好|" * 17 + "吗？", "是" + "|" * 19], "a sign never begins a line: it shares the last cell", grid["b"])
+    check(grid["c"] == ["王老师：", "你好！", "李明"] and grid["last"] == 17 and grid["own"] == ["<", "", ">"], "a letter: the name at the edge, the signature at the right", grid)
+    check(grid["d"] == ["20", "26", "年", "…", "…", "好"], "two digits in a cell, …… in two", grid["d"])
+    check(grid["n"], "no sign begins a line, twenty cells a line, in every model")
+
+    # five sentences on paper
+    page.click('.hsk-part[data-part="phr"]')
+    page.wait_for_selector(".wri-mot")
+    it = page.evaluate("() => hskItem(state.hskRun.pages[0])")
+    body = page.inner_text("#hsk-page")
+    check(page.inner_text(".wri-mot") == it["mot"] and it["m"][0]["zh"] not in body and page.locator("#wri-txt").count() == 0 and "1 sur 5" in body, "a picture, a word, no model, no box: on paper")
+    check(page.evaluate("() => { const i = document.querySelector('.oral-img'); return i.complete && i.naturalWidth > 0; }"), "the picture is drawn")
+    page.wait_for_function("() => document.querySelector('#wri-t').textContent >= '0:01'")
+    page.click('[data-hsk="w-mot"]')
+    check(page.locator(".oral-ideas .hsk-wd").count() == 1, "the word explained")
+    page.click('.tab[data-view="words"]')
+    page.click('.tab[data-view="hsk"]')
+    check(page.inner_text("#wri-t") >= "0:01" and page.locator(".oral-ideas .hsk-wd").count() == 1, "another view and back: the time goes on, the help stays open")
+    page.click('#hsk-page [data-hsk="w-guide"]')
+    page.wait_for_selector(".wri-topic")
+    check(page.locator(".wri-topic").count() == len(data["guide"]) and page.locator(".wri-topic[open] .wri-grid i").count() >= 100, "the method, the first topic open with its cells")
+    no_overflow(page, "method")
+    shot(page, "hsk_ecrit_methode")
+    page.keyboard.press("Escape")
+    page.click('[data-hsk="w-done"]')
+    body = page.inner_text("#hsk-page")
+    check(all(t["zh"] in body for t in it["m"]) and page.locator(".wri-crit [role=checkbox]").count() == 4, "done: the model sentences, the points to check")
+    no_overflow(page, "sentence, correction")
+    shot(page, "hsk_ecrit_phrase")
+    page.click('.wri-crit [data-n="1"]')
+    page.click('[data-hsk="w-send"]')
+    check("photo" in page.inner_text("#toast") and page.evaluate("() => __shared.length") == 0, "nothing to send: said so")
+    png = os.path.join(SORTIE, "feuille.png")
+    page.screenshot(path=png)
+    page.set_input_files("#wri-file", png)
+    page.wait_for_selector(".wri-photo")
+    check(page.get_attribute('.wri-crit [data-n="1"]', "aria-checked") == "true", "a photo of the sheet; the point ticked stays")
+    page.click('[data-hsk="w-send"]')
+    sent = page.evaluate("() => __shared")
+    check(len(sent) == 1 and sent[0]["files"] == 1 and it["mot"] in sent[0]["text"] and "sur la photo" in sent[0]["text"], "handed over with the photo", sent)
+    page.evaluate("() => { window.__refuse = 1; document.querySelector('#toast').textContent = ''; }")
+    page.click('[data-hsk="w-send"]')
+    page.wait_for_function("() => /copi/i.test(document.querySelector('#toast').textContent)")
+    check(True, "a share refused: said so")
+    page.evaluate("() => { window.__refuse = 0; }")
+    page.click('[data-hsk="w-rate"][data-v="1"]')
+    check("2 sur 5" in page.inner_text("#hsk-page") and page.locator(".wri-photo").count() == 0, "judged: the next picture")
+    page.click('[data-hsk="w-done"]')
+    page.click('[data-hsk="w-rate"][data-v="0"]')
+    page.click("#hsk-stop")
+    page.wait_for_selector(".hsk-score")
+    log = page.evaluate("() => state.hskLog[0]")
+    check(log["k"] == "phr" and len(log["ok"]) == 1 and len(log["ko"]) == 1 and page.locator(".hsk-miss").count() == 1, "stopped after two: their result, the one to see again", log)
+    page.click('[data-hsk="home"]')
+
+    # typed in the app; kept after a reload; stopped: asked first
+    page.click('[data-pen="ecran"]')
+    page.click(".wri-list summary")
+    page.click('[data-part="txt"][data-g="txt-train"]')
+    page.wait_for_selector("#wri-txt")
+    mine = "去年夏天，我一个人坐火车去北京。那天路上堵车，我差点儿没赶上火车。我见面了一个朋友。"
+    page.fill("#wri-txt", mine)
+    check("37 caractères sur 80" in nb(page.inner_text("#wri-count")) and page.locator("#wri-check").count() == 0, "typed: counted, not judged yet", page.inner_text("#wri-count"))
+    page.click('[data-hsk="w-idees"]')
+    check("Des tournures" in page.inner_text("#hsk-page") and page.input_value("#wri-txt") == mine, "the ideas; the text stays")
+    no_overflow(page, "text, ideas")
+    page.click('[data-hsk="w-fr"]')
+    check("Raconte".lower() in page.inner_text(".wri-qfr").lower() and page.input_value("#wri-txt") == mine, "the question translated")
+    page.wait_for_function("() => (JSON.parse(localStorage['xingyinyi.v2']).hskRun.txt || {})['txt-train']")
+    page.reload()
+    wait_ready(page)
+    open_hsk(page)
+    check(page.input_value("#wri-txt") == mine, "a reload: the text is still there")
+    page.click("#hsk-stop")
+    page.wait_for_selector("#wri-confirm .confirm")
+    page.click('[data-hsk="w-go"]')
+    check(page.input_value("#wri-txt") == mine and page.locator("#wri-confirm .confirm").count() == 0, "« Arrêter » asks before a text is lost")
+    page.click('[data-hsk="w-done"]')
+    checks = nb(page.inner_text("#wri-check"))
+    check("il en manque 43" in checks and "见面 ne prend pas" in checks and page.locator("#wri-own-grid .wri-grid i").count() == 60, "the model shown: the text checked, in its cells", checks)
+    page.click('[data-hsk="w-send"]')
+    sent = page.evaluate("() => __shared[__shared.length - 1]")
+    check(mine in sent["text"] and sent["files"] == 0, "handed over with the text")
+    page.click('[data-hsk="w-grid"]')
+    check(page.locator(".oral-hear ~ .wri-grid i").count() == 120, "the model in its cells")
+    shot(page, "hsk_ecrit_texte")
+    no_overflow(page, "text, correction")
+    page.click('[data-hsk="w-grid"]')
+    check(page.locator(".oral-model mark").count() >= 2, "its linking words marked")
+    page.click('[data-hsk="w-rate"][data-v="0"]')
+    page.focus("details.hsk-miss summary")
+    page.keyboard.press("Enter")
+    check(page.locator(".hsk-score").count() == 0 and page.locator("details.hsk-miss[open]").count() == 1, "Entrée opens a fold, it does not leave the page")
+    page.click('[data-hsk="next"]')
+    page.wait_for_selector(".hsk-score")
+    log = page.evaluate("() => state.hskLog[0]")
+    check(log["k"] == "txt" and log["g"] == "txt-train" and log["ko"] == ["txt-train"], "the subject chosen is in the results", log)
+    model = page.evaluate("() => [...new Set(HSK_BY.get('txt-train').m.flatMap(t => [...t.zh]).filter(isHan))]")
+    page.click('#hsk-page [data-part="hand"]')
+    page.wait_for_selector("#hsk-pad")
+    run = page.evaluate("() => ({ k: state.hskRun.k, g: state.hskRun.g, chars: state.hskRun.pages.map(p => hskItem(p).ch) })")
+    check(run["k"] == "hand" and run["g"] == "txt-train" and len(run["chars"]) == 10 and all(c in model for c in run["chars"]) and "Un voyage en train" in page.inner_text("#hsk-where"), "the characters of the model, by hand", run)
+    page.click("#hsk-stop")
+    check(page.evaluate("() => [handPool().length, handPool('h4').length]") == [400, 150], "the 400 characters are still the 400")
+
+    # the mock test: five pictures and a text, 25 minutes
+    page.click('[data-pen="papier"]')
+    page.click('[data-part="ecr"]')
+    page.wait_for_selector(".hsk-sheet")
+    info = page.evaluate("() => ({ ks: state.hskRun.pages.map(p => p.k), min: Math.round((state.hskRun.ends - Date.now()) / 60e3), sheet: [...document.querySelectorAll('.hsk-sheet button')].map(b => b.textContent) })")
+    check(info["ks"] == ["phr"] * 5 + ["txt"] and info["min"] == 25 and info["sheet"] == ["65", "66", "67", "68", "69", "70"], "a mock test: 65 to 70, 25 minutes", info)
+    check(page.locator('#hsk-page :is([data-hsk="w-mot"], [data-hsk="w-idees"], [data-hsk="w-guide"])').count() == 0, "without help")
+    page.click('[data-go="5"]')
+    check("Question 70" in page.inner_text("#hsk-page") and page.locator('[data-hsk="next"]:not(:disabled)').count() == 0, "from a question to another")
+    no_overflow(page, "mock test")
+    page.click("#hsk-stop")
+    page.wait_for_selector("#hsk-sec-confirm .confirm")
+    check("24 minutes" in nb(page.inner_text("#hsk-sec-confirm")) and not page.evaluate("() => state.hskRun.shown"), "« Arrêter » asks before the copy is handed in")
+    page.click('[data-hsk="seccancel"]')
+    page.evaluate("() => { state.hskRun.ends = Date.now() - 1; hskClock(); }")
+    page.wait_for_selector(".wri-crit")
+    check(page.evaluate("() => state.hskRun.shown && state.hskRun.i === 0 && !state.hskRun.ends"), "the time is up: the copy is handed in, the models shown")
+    page.click("#hsk-stop")
+    page.wait_for_selector("#wri-confirm .confirm")
+    page.click('[data-hsk="w-go"]')
+    check(page.evaluate("() => !!state.hskRun && state.hskRun.shown"), "a copy not judged yet is not thrown away")
+    page.set_input_files("#wri-file", png)
+    page.wait_for_selector(".wri-photo")
+    page.click('[data-hsk="w-send"]')
+    sent = page.evaluate("() => __shared[__shared.length - 1].text")
+    check(all(n in sent for n in ("65. ", "69. ", "70. ")), "one photo, the six questions")
+    for k in range(6):
+        check(page.locator(".wri-photo").count() == 1, "the sheet beside question %d" % (65 + k))
+        page.click('[data-hsk="w-rate"][data-v="%d"]' % (k % 2))
+    page.wait_for_selector(".hsk-score")
+    log = page.evaluate("() => state.hskLog[0]")
+    check(log["k"] == "ecr" and len(log["ok"]) == 3 and len(log["ko"]) == 3, "its result", log)
+    page.click('[data-hsk="home"]')
+    check("Écriture blanche" in page.inner_text(".hsk-log"), "in the results")
+
+    # the sheet on paper; an old copy of the app; the exercise cleaned
+    page.evaluate("() => { document.querySelector('#toast').textContent = ''; }")
+    page.click('[data-hsk="w-print"]')
+    page.wait_for_function("() => __print === 1")
+    check(page.locator("#print .wp-l").count() == 5 and page.locator("#print .wp-r i").count() == 220, "the answer sheet to print")
+    page.wait_for_function("() => /ordinateur/.test(document.querySelector('#toast').textContent)", timeout=8000)
+    check(True, "better from the computer: said so")
+    page.emulate_media(media="print")
+    box = page.evaluate("() => { const r = document.querySelector('#print').getBoundingClientRect(), g = document.querySelector('.wp-r').getBoundingClientRect(); return [r.width > 0, getComputedStyle(document.querySelector('.app')).display]; }")
+    check(box == [True, "none"], "alone on the paper", box)
+    page.emulate_media(media="screen")
+    res = page.evaluate("""() => {
+        const run = x => cleanHskRun({ kind: 'part', k: 'txt', pages: [{ k: 'txt', id: 'txt-ami' }], ...x });
+        const a = run({ txt: { 'txt-ami': 'x'.repeat(3000), b: 3 }, shown: 1, crit: { 'txt-ami': [1, 'a'], z: [] }, g: 'txt-ami' });
+        const e = (k, start) => ({ start, at: start, k, ok: ['q'], ko: [] }), keep = { 41: e('phr', 41), 43: e('ecr', 43) };
+        return { n: a.txt['txt-ami'].length, keys: Object.keys(a.txt), shown: a.shown, crit: a.crit, g: a.g, none: [run({}).txt, run({}).crit, run({}).shown],
+                 back: Object.keys(handBack({ 7: e('hand', 7) }, keep, true)), pen: normalizeState({ v: 2, sched: 1, settings: { delays: [1], hskPen: 'x' } }).settings.hskPen, dev: 'hskPen' in docOf(state).settings }; }""")
+    check(res["n"] == 2000 and res["keys"] == ["txt-ami"] and res["shown"] is True and res["crit"] == {"txt-ami": [1]} and res["g"] == "txt-ami" and res["none"] == [{}, {}, False], "an exercise read again is cleaned", res)
+    check(res["back"] == ["7", "41", "43"] and res["pen"] == "papier" and not res["dev"], "the results survive an older version; paper or screen is each device's own", res)
+
+    # a file that did not arrive is asked for again; offline
+    page.evaluate("() => { HSK = null; const f = window.fetch; window.__gap = 1; window.fetch = (u, o) => (window.__gap && /ecrit4/.test(u) ? Promise.resolve(new Response('', { status: 404 })) : f(u, o)); }")
+    page.click('.tab[data-view="words"]')
+    open_hsk(page)
+    check(page.locator('.hsk-part[data-part="phr"]').is_disabled() and page.locator('.hsk-part[data-part="rep"]').is_enabled(), "the writing file missing: its exercises wait")
+    page.evaluate("() => { window.__gap = 0; }")
+    page.click('.tab[data-view="words"]')
+    open_hsk(page)
+    page.wait_for_selector('.hsk-part[data-part="phr"]:not(:disabled)')
+    check(True, "asked for again when the view opens")
+
+    # the computer
+    ctx2, wide = new_page(browser, errors, size=(960, 700), mobile=False)
+    ctx2.add_init_script(VOICE)
+    wide.goto(url)
+    wait_ready(wide)
+    open_hsk(wide)
+    wide.click('[data-hsk="w-guide"]')
+    wide.wait_for_selector(".wri-topic[open] .wri-grid")
+    wide.wait_for_timeout(400)
+    fit = wide.evaluate("() => [...document.querySelectorAll('.wri-grid i')].filter(i => i.textContent).every(i => { const r = document.createRange(); r.selectNodeContents(i.firstChild); return r.getBoundingClientRect().width <= i.clientWidth + 1; }) && document.querySelectorAll('.wri-grid .two small').length > 0")
+    check(fit, "every character fits in its cell, even two in one")
+    shot(wide, "hsk_ecrit_ordinateur")
+    ctx2.close()
+    ctx.close()
+    httpd.shutdown()
+
+
 def main():
     site = fresh_copy("site-hsk")
     httpd, url = serve(site)
@@ -474,6 +715,7 @@ def main():
         browser = p.chromium.launch()
         by_hand(browser, errors)
         speaking(p, errors)
+        writing(browser, errors)
         ctx, page = new_page(browser, errors)
         ctx.add_init_script(VOICE)
         page.goto(url)

@@ -20,6 +20,7 @@ Ce que contient le dossier :
 | `outils/decks.py` | vérifier une liste, ajouter un mot, compléter le pinyin |
 | `exos/hsk3.json`, `outils/exos.py` | les exercices au format du HSK 3 et les fiches sur l’ordre des mots (onglet HSK), et l’outil qui en ajoute |
 | `exos/oral4.json`, `outils/oral.py`, `outils/scenes.py` | l’oral du HSK 4 et les conversations (onglet HSK), l’outil qui en ajoute, les images |
+| `exos/ecrit4.json`, `outils/ecrit.py`, `outils/scenes_ecrit.py` | l’atelier d’écriture du HSK 4 (onglet HSK), l’outil qui y ajoute des phrases et des textes, les images |
 | `fonts/` | polices LXGW WenKai et Andika (licence libre, voir `fonts/OFL.txt`) |
 | `CLAUDE.md`, `tests/`, `outils/version_appli.py` | pour faire évoluer l’appli avec Claude Code (section 9) |
 
@@ -169,7 +170,7 @@ et télécharge une voix de bonne qualité.
   il sera fini à ton rythme, le rythme à tenir avant l’examen, le nombre de mots dans chaque seau
   et les révisions prévues sur la semaine. C’est aussi là que tu lances un **apprentissage**, une **évaluation**, un
   **test complet**, un test **nouveau sens** ou un **entraînement libre** (section 5).
-- **HSK** : les 400 caractères à savoir écrire à la main pour le HSK 4 (3.0), son oral et des
+- **HSK** : les 400 caractères à savoir écrire à la main pour le HSK 4 (3.0), un atelier d’écriture, l’oral et des
   conversations, les questions du HSK 3, partie par partie ou en examen blanc chronométré, et des fiches sur l’ordre des mots avec leurs
   phrases à remettre dans l’ordre (section 5, « Les exercices HSK »).
 - **Affichage** : le **thème** (Automatique, qui suit le mode clair ou sombre de l’appareil, Cahier, Papier blanc,
@@ -506,6 +507,35 @@ une case, avec le modèle en pâle à repasser ou caché, sans compter. **Je ne 
 le pinyin, un mot, l’ordre des traits, le modèle, trois cases à repasser et sept vides. Choisis les
 ratés ou un niveau (ceux que tu n’as pas encore réussis d’abord), puis combien. Le plus simple est
 d’imprimer depuis l’ordinateur (ou « Enregistrer au format PDF »).
+
+**HSK 4 (3.0) : écriture** : les deux parties de l’examen. Choisis **Sur papier** (comme à l’examen : l’appli
+donne le sujet et le temps, l’écran reste allumé) ou **Dans l’appli** (tu tapes, ou tu écris au doigt avec le clavier
+manuscrit de l’iPhone).
+
+| Partie | Ce que tu fais |
+|---|---|
+| 写作 第一部分 | une image et un mot : une phrase (40 images, cinq par série) |
+| 写作 第二部分 | un sujet : un texte d’au moins 80 caractères (24 sujets, au hasard ou **Choisir le sujet du texte**) |
+
+Pendant que tu écris : **Le mot** (pinyin et sens), **Des idées** (un plan, des mots, des tournures), **Pinyin et
+traduction** du sujet, **La méthode** (mise en page, commencer, raconter, expliquer, finir, fautes fréquentes).
+**J’ai fini** montre le modèle (**Dans les cases** : comme sur la feuille), l’emploi du mot, et des points à cocher ;
+tu juges : **Réussi** ou **À refaire**. Les ratés reviennent une fois que tout est fait. Après un texte,
+**Ses caractères à la main** fait écrire de mémoire ceux du modèle.
+
+Un texte tapé (ou **recopié** après coup) est vérifié : le mot demandé, la longueur, les mots de liaison, la
+ponctuation et des fautes fréquentes. L’appli ne voit que cela : une phrase sans remarque peut être fausse.
+**Faire corriger** passe ta **photo** ou ton texte à Claude par le menu de partage (ou copie la demande, à coller) :
+rien ne part sans toi, et la photo ne reste pas dans l’appli.
+
+**Écriture blanche** : cinq images et un texte, questions 65 à 70, 25 minutes, sans aide ; le temps continue si le
+téléphone s’éteint. **Rendre la copie** montre les modèles, question par question. **Feuille à imprimer** : cinq
+réponses lignées et une grille de 20 cases par ligne (depuis l’ordinateur de préférence). Le nombre de questions et
+les 25 minutes sont officiels ; les temps conseillés (2 minutes par phrase, 15 pour le texte) sont les miens, et la
+vraie feuille-réponse peut être différente.
+
+Les images, phrases et textes sont originaux, avec les caractères des niveaux 1 à 4. Pour en ajouter : un lot au
+format décrit en tête de `outils/ecrit.py`, puis `py outils\ecrit.py ajouter mon-lot.txt`.
 
 **HSK 4 (3.0) : oral** : les trois parties de l’examen, où tu parles vraiment. L’appli t’enregistre, puis
 tu te réécoutes (**Ma voix**) à côté d’un modèle (**Le modèle**) et tu juges toi-même : **Réussi** ou **À

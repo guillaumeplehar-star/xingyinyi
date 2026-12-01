@@ -42,6 +42,7 @@ Contrôles : caractères du HSK 3.0, niveaux 1 à 4, et du HSK 1 à 3 (2.0) seul
 conversation qui commence et finit par l'autre personne, pinyin et traductions présents, images dessinées.
 Sortie : une ligne par problème ; code 1 s'il y en a.
 """
+import importlib
 import io
 import json
 import os
@@ -76,30 +77,31 @@ FIX = [("数学不好", "bu hǎo", "bù hǎo"), ("得去", " de qù", " děi qù
        ("运动过", "yùndòng guò", "yùndòng guo"), ("喂，", "Wèi,", "Wéi,"), ("嗯，", "N,", "Ǹg,"), ("……", "… …", "…"), ("两千四", "liǎng qiānsì", "liǎngqiān sì")]
 
 
+def level_words():
+    """The words of the levels 1 to 4 (decks/)."""
+    lines = (line for name in LISTS for line in io.open(os.path.join(REPO, "decks", name + ".tsv"), encoding="utf-8"))
+    return {line.split("\t")[0].strip() for line in lines if line.strip() and not line.startswith(("#", "hanzi\t"))}
+
+
 def level_chars():
-    """The characters of the words of the levels 1 to 4 (decks/)."""
-    out = set(EXTRA)
-    for name in LISTS:
-        for line in io.open(os.path.join(REPO, "decks", name + ".tsv"), encoding="utf-8"):
-            if line.strip() and not line.startswith(("#", "hanzi\t")):
-                out |= set(c for c in line.split("\t")[0] if exos.HAN.match(c))
-    return out
+    """Their characters."""
+    return set(EXTRA) | {c for w in level_words() for c in w if exos.HAN.match(c)}
 
 
-def load():
-    data = json.load(io.open(FILE, encoding="utf-8")) if os.path.exists(FILE) else {"v": 1}
-    for k in PARTS:
+def load(path=FILE, parts=PARTS):
+    data = json.load(io.open(path, encoding="utf-8")) if os.path.exists(path) else {"v": 1}
+    for k in parts:
         data.setdefault(k, [])
     return data
 
 
-def dump(data):
+def dump(data, path=FILE, parts=PARTS):
     # one exercise per line: a change shows as one line in git
     lists = []
-    for k in PARTS:
+    for k in parts:
         rows = ["  " + json.dumps(it, ensure_ascii=False, separators=(",", ":")) for it in data[k]]
         lists.append(' "%s": [' % k + ("\n" + ",\n".join(rows) + "\n " if rows else "") + "]")
-    io.open(FILE, "w", encoding="utf-8", newline="\n").write('{"v": %d,\n' % data.get("v", 1) + ",\n".join(lists) + "\n}\n")
+    io.open(path, "w", encoding="utf-8", newline="\n").write('{"v": %d,\n' % data.get("v", 1) + ",\n".join(lists) + "\n}\n")
 
 
 def texts(it):
@@ -231,107 +233,107 @@ def read_batch(path):
     return [(c["part"], c["it"]) for c in out]
 
 
-def problems(data):
-    chars, out, seen = level_chars(), [], set()
+def walk(data, parts, out):
+    """Every exercise of data, with its part and bad(message); what every one needs is checked: its id, the characters of its
+    texts (ko: a mistake shown) and of its words, the pinyin and the translations."""
+    chars, seen = level_chars(), set()
 
-    def bad(it, msg):
-        out.append("%s : %s" % (it.get("id", "?"), msg))
-    for part in PARTS:
+    def odd(s):
+        return "".join(sorted({c for c in s if exos.HAN.match(c) and c not in chars}))
+    for part in parts:
         for it in data[part]:
             iid = it.get("id", "")
+
+            def bad(msg, iid=iid):
+                out.append("%s : %s" % (iid or "?", msg))
             if not iid.startswith(part + "-") or iid in seen:
-                bad(it, "identifiant manquant, en double ou d'une autre partie")
+                bad("identifiant manquant, en double ou d'une autre partie")
             seen.add(iid)
             for t in texts(it):
-                odd = "".join(sorted({c for c in t["zh"] if exos.HAN.match(c) and c not in chars}))
-                if odd:
-                    bad(it, "caractères hors des niveaux 1 à 4 : %s (%s)" % (odd, t["zh"]))
+                if odd(t["zh"] + t.get("ko", "")):
+                    bad("caractères hors des niveaux 1 à 4 : %s (%s)" % (odd(t["zh"] + t.get("ko", "")), t["zh"]))
                 if not t.get("fr"):
-                    bad(it, "traduction manquante : %s" % t["zh"])
+                    bad("traduction manquante : %s" % t["zh"])
                 if not t.get("py"):
-                    bad(it, "pinyin manquant : %s" % t["zh"])
-            if part == "rep" and not it.get("t"):
-                bad(it, "texte manquant")
-            if part in ("ask", "img") and (len(it.get("plan", [])) < 3 or len(it.get("m", [])) < 5):
-                bad(it, "il faut un plan (trois idées) et une réponse modèle (cinq phrases)")
-            if part == "ask" and not it.get("q"):
-                bad(it, "question manquante")
-            if part == "img":
-                if not it.get("nom") or not it.get("mots"):
-                    bad(it, "« nom » ou « mots » manque")
-                odd = "".join(sorted({c for c in "".join(it.get("mots", [])) if c not in chars}))
-                if odd:
-                    bad(it, "mots hors des niveaux 1 à 4 : %s" % odd)
-                if not it.get("svg"):
-                    bad(it, "image pas encore dessinée (py outils\\scenes.py)")
-            if part == "dia":
-                tours = it.get("tours", [])
-                for k in ("nom", "zh", "qui", "but"):
-                    if not it.get(k):
-                        bad(it, "« %s » manque" % k)
-                if not tours or "o" in tours[0] or "o" in tours[-1]:
-                    bad(it, "la conversation commence et finit par l'autre personne")
-                if sum(1 for t in tours if "o" in t) < 5:
-                    bad(it, "il faut au moins cinq réponses de l'élève")
-                for t in tours:
-                    for o in t.get("o", []):
-                        if not o.get("cue") or not o.get("r"):
-                            bad(it, "un choix sans consigne ou sans réponse possible")
+                    bad("pinyin manquant : %s" % t["zh"])
+            if odd("".join(it.get("mots", []))):
+                bad("mots hors des niveaux 1 à 4 : %s" % odd("".join(it["mots"])))
+            yield part, it, bad
+
+
+def problems(data):
+    out = []
+    for part, it, bad in walk(data, PARTS, out):
+        if part == "rep" and not it.get("t"):
+            bad("texte manquant")
+        if part in ("ask", "img") and (len(it.get("plan", [])) < 3 or len(it.get("m", [])) < 5):
+            bad("il faut un plan (trois idées) et une réponse modèle (cinq phrases)")
+        if part == "ask" and not it.get("q"):
+            bad("question manquante")
+        if part == "img":
+            if not it.get("nom") or not it.get("mots"):
+                bad("« nom » ou « mots » manque")
+            if not it.get("svg"):
+                bad("image pas encore dessinée (py outils\\scenes.py)")
+        if part == "dia":
+            tours = it.get("tours", [])
+            for k in ("nom", "zh", "qui", "but"):
+                if not it.get(k):
+                    bad("« %s » manque" % k)
+            if not tours or "o" in tours[0] or "o" in tours[-1]:
+                bad("la conversation commence et finit par l'autre personne")
+            if sum(1 for t in tours if "o" in t) < 5:
+                bad("il faut au moins cinq réponses de l'élève")
+            for t in tours:
+                for o in t.get("o", []):
+                    if not o.get("cue") or not o.get("r"):
+                        bad("un choix sans consigne ou sans réponse possible")
     return out
 
 
-def cmd_verifier():
-    data = load()
-    out = problems(data)
-    for line in out:
-        print(line)
-    print("%s : %s ; %s" % (os.path.relpath(FILE, REPO), ", ".join("%s %d" % (k, len(data[k])) for k in PARTS),
-                            "aucun problème" if not out else "%d problème(s)" % len(out)))
-    return 1 if out else 0
+def cli(T, args, part, scenes_tool):
+    """The commands of a tool T (its FILE, PARTS, load, dump, read_batch, fill, problems, __doc__); part: the one with pictures,
+    drawn by the module scenes_tool."""
+    data = T.load()
 
-
-def cmd_ajouter(path):
-    import scenes
-    data, lex, n = load(), lexicon(), 0
-    for part, it in read_batch(path):
-        if part in ("rep", "ask"):
-            nums = [int(x["id"][4:]) for x in data[part]]
-            it = {"id": "%s-%03d" % (part, max(nums, default=0) + 1), **it}
-        fill(it, lex)
-        if part == "img" and it["id"][4:] in scenes.SCENES:
-            it["svg"] = scenes.svg(it["id"][4:])
-        at = next((i for i, x in enumerate(data[part]) if x["id"] == it["id"]), None)
-        if at is None:
-            data[part].append(it)
-        else:
-            data[part][at] = it
-        n += 1
-    out = problems(data)
-    for line in out:
-        print(line)
-    if out:
-        print("rien n'est écrit : corrige le lot, puis relance")
-        return 1
-    dump(data)
-    print("%s : %d exercice(s) ajouté(s) ou remplacé(s)" % (os.path.relpath(FILE, REPO), n))
-    return 0
-
-
-def cmd_completer():
-    data, lex = load(), lexicon()
-    n = sum(fill(it, lex) for k in PARTS for it in data[k])
-    dump(data)
-    print("pinyin rempli : %d texte(s)" % n)
-    return cmd_verifier()
+    def show(end):
+        out = T.problems(data)
+        for line in out:
+            print(line)
+        print(end if end and not out else "%s : %s ; %s" % (os.path.relpath(T.FILE, REPO), ", ".join("%s %d" % (k, len(data[k])) for k in T.PARTS),
+                                                            "aucun problème" if not out else "%d problème(s)" % len(out)))
+        return out
+    if args == ["verifier"]:
+        return 1 if show("") else 0
+    if args == ["completer"]:
+        lex = lexicon()
+        n = sum(T.fill(it, lex) for k in T.PARTS for it in data[k])
+        T.dump(data)
+        print("pinyin rempli : %d texte(s)" % n)
+        return 1 if show("") else 0
+    if args[:1] == ["ajouter"] and len(args) == 2:
+        scenes = importlib.import_module(scenes_tool)
+        lex, n = lexicon(), 0
+        for k, it in T.read_batch(args[1]):
+            if "id" not in it:                      # (numbered)
+                it = {"id": "%s-%03d" % (k, max([int(x["id"][len(k) + 1:]) for x in data[k]], default=0) + 1), **it}
+            T.fill(it, lex)
+            if k == part and it["id"][len(k) + 1:] in scenes.SCENES:
+                it["svg"] = scenes.svg(it["id"][len(k) + 1:])
+            at = next((i for i, x in enumerate(data[k]) if x["id"] == it["id"]), None)
+            if at is None:
+                data[k].append(it)
+            else:
+                data[k][at] = it
+            n += 1
+        if show("%s : %d bloc(s) ajouté(s) ou remplacé(s)" % (os.path.relpath(T.FILE, REPO), n)):
+            print("rien n'est écrit : corrige le lot, puis relance")
+            return 1
+        T.dump(data)
+        return 0
+    print(T.__doc__)
+    return 2
 
 
 if __name__ == "__main__":
-    args = sys.argv[1:]
-    if args == ["verifier"]:
-        sys.exit(cmd_verifier())
-    if args[:1] == ["ajouter"] and len(args) == 2:
-        sys.exit(cmd_ajouter(args[1]))
-    if args == ["completer"]:
-        sys.exit(cmd_completer())
-    print(__doc__)
-    sys.exit(2)
+    sys.exit(cli(sys.modules[__name__], sys.argv[1:], "img", "scenes"))

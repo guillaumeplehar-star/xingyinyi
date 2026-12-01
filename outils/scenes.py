@@ -7,8 +7,8 @@
 Une scène fait 320 × 220 ; une personne se place par ses hanches et ses articulations (person). Pour une nouvelle image :
 une fonction de plus dans SCENES, sous le nom donné après « ## img » dans le lot (outils/oral.py).
 """
+import importlib
 import io
-import json
 import os
 import random
 import sys
@@ -333,28 +333,30 @@ def supermarche():
 SCENES = {f.__name__: f for f in (anniversaire, pluie, cuisine, gare, parc, bureau, hopital, demenagement, restaurant, supermarche)}
 
 
-def svg(name):
-    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220">%s</svg>' % SCENES[name]()
+def svg(name, scenes=None):
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220">%s</svg>' % (scenes or SCENES)[name]()
 
 
-def main(args):
+def main(args, doc=__doc__, scenes=SCENES, tool="oral", part="img"):
+    """scenes: the pictures of the exercises part of the tool (also outils/scenes_ecrit.py)."""
     if args[:1] == ["voir"] and len(args) == 2:
         os.makedirs(args[1], exist_ok=True)
-        for name in SCENES:
-            io.open(os.path.join(args[1], name + ".svg"), "w", encoding="utf-8").write(svg(name))
-        print("%d images dans %s" % (len(SCENES), args[1]))
+        for name in scenes:
+            io.open(os.path.join(args[1], name + ".svg"), "w", encoding="utf-8").write(svg(name, scenes))
+        print("%d images dans %s" % (len(scenes), args[1]))
         return 0
     if args:
-        print(__doc__)
+        print(doc)
         return 2
     sys.path.insert(0, HERE)
-    import oral
-    data = oral.load()
-    for it in data["img"]:
-        if it["id"][4:] in SCENES:
-            it["svg"] = svg(it["id"][4:])
-    oral.dump(data)
-    print("images : %d" % sum(1 for it in data["img"] if it.get("svg")))
+    T = importlib.import_module(tool)
+    data = T.load()
+    for it in data[part]:
+        name = it["id"][len(part) + 1:]
+        if name in scenes:
+            it["svg"] = svg(name, scenes)
+    T.dump(data)
+    print("images : %d" % sum(1 for it in data[part] if it.get("svg")))
     return 0
 
 
