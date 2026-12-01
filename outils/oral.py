@@ -291,9 +291,9 @@ def problems(data):
     return out
 
 
-def cli(T, args, part, scenes_tool):
+def cli(T, args, part=None, scenes_tool=None):
     """The commands of a tool T (its FILE, PARTS, load, dump, read_batch, fill, problems, __doc__); part: the one with pictures,
-    drawn by the module scenes_tool."""
+    drawn by the module scenes_tool (none: no picture)."""
     data = T.load()
 
     def show(end):
@@ -312,10 +312,13 @@ def cli(T, args, part, scenes_tool):
         print("pinyin rempli : %d texte(s)" % n)
         return 1 if show("") else 0
     if args[:1] == ["ajouter"] and len(args) == 2:
-        scenes = importlib.import_module(scenes_tool)
+        scenes = importlib.import_module(scenes_tool) if scenes_tool else None
         lex, n = lexicon(), 0
         for k, it in T.read_batch(args[1]):
-            if "id" not in it:                      # (numbered)
+            old = next((x for x in data[k] if "id" not in it and hasattr(T, "same") and T.same(x, it)), None)
+            if old:
+                it = {"id": old["id"], **it}
+            elif "id" not in it:                    # (numbered)
                 it = {"id": "%s-%03d" % (k, max([int(x["id"][len(k) + 1:]) for x in data[k]], default=0) + 1), **it}
             T.fill(it, lex)
             if k == part and it["id"][len(k) + 1:] in scenes.SCENES:

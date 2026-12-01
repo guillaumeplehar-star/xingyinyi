@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Onglet HSK : les caractères à écrire à la main, l'oral et l'atelier d'écriture (HSK 4, 3.0 ; micro simulé), les parties du HSK 3 (2.0) sans les images, en exercice
+"""Onglet HSK : les caractères à écrire à la main, l'oral, l'atelier d'écriture et les fiches de grammaire (HSK 4, 3.0 ; micro simulé), les parties du HSK 3 (2.0) sans les images, en exercice
 (corrigé à chaque question) et en examen blanc.
 
     py tests\\test_hsk.py
@@ -286,6 +286,7 @@ def speaking(p, errors):
     page.click('[data-hsk="o-speak"]')
     page.wait_for_selector("#oral-lv")
     page.wait_for_function("() => parseFloat((document.querySelector('#oral-lv').style.transform.match(/[0-9.]+/) || [0])[0]) > 0.1", timeout=10000)
+    page.wait_for_timeout(600)                     # (a recording long enough to be checked)
     check(page.inner_text("#oral-t")[:2] == "0:" and int(page.inner_text("#oral-t")[2:]) >= 28, "forty seconds, the level of the voice", page.inner_text("#oral-t"))
     page.click('[data-hsk="o-done"]')
     page.wait_for_selector("#hsk-page .oral-rate")
@@ -571,7 +572,7 @@ def writing(browser, errors):
     page.click("#hsk-stop")
     page.wait_for_selector(".hsk-score")
     log = page.evaluate("() => state.hskLog[0]")
-    check(log["k"] == "phr" and len(log["ok"]) == 1 and len(log["ko"]) == 1 and page.locator(".hsk-miss").count() == 1, "stopped after two: their result, the one to see again", log)
+    check(log["k"] == "phr" and len(log["ok"]) == 1 and len(log["ko"]) == 1 and page.locator("#hsk-page .hsk-miss").count() == 1, "stopped after two: their result, the one to see again", log)
     page.click('[data-hsk="home"]')
 
     # typed in the app; kept after a reload; stopped: asked first
@@ -609,9 +610,10 @@ def writing(browser, errors):
     page.click('[data-hsk="w-grid"]')
     check(page.locator(".oral-model mark").count() >= 2, "its linking words marked")
     page.click('[data-hsk="w-rate"][data-v="0"]')
-    page.focus("details.hsk-miss summary")
+    page.focus("#hsk-page details.hsk-miss summary")
+    check(page.evaluate("() => document.activeElement.tagName") == "SUMMARY", "the fold has the focus")
     page.keyboard.press("Enter")
-    check(page.locator(".hsk-score").count() == 0 and page.locator("details.hsk-miss[open]").count() == 1, "Entrée opens a fold, it does not leave the page")
+    check(page.locator(".hsk-score").count() == 0 and page.locator("#hsk-page details.hsk-miss[open]").count() == 1, "Entrée opens a fold, it does not leave the page")
     page.click('[data-hsk="next"]')
     page.wait_for_selector(".hsk-score")
     log = page.evaluate("() => state.hskLog[0]")
@@ -707,6 +709,135 @@ def writing(browser, errors):
     httpd.shutdown()
 
 
+def grammar(browser, errors):
+    """HSK 4 (3.0): the fiches of grammar (word to choose, sentence in order or translated, every rule mixed)."""
+    site = fresh_copy("site-hsk-gram")
+    httpd, url = serve(site)
+    ctx, page = new_page(browser, errors)
+    ctx.add_init_script(VOICE)
+    page.goto(url)
+    wait_ready(page)
+    print("HSK 4 (3.0): grammar")
+    sys.path.insert(0, os.path.join(REPO, "outils"))
+    import gram as tool
+    data = tool.load()
+    check(tool.problems(data) == [], "exos/gram4.json: no problem, every point of the syllabus in a fiche", tool.problems(data)[:3])
+    check(len(tool.POINTS) >= 160 and len(set(tool.POINTS)) == len(tool.POINTS), "the points of the syllabus", len(tool.POINTS))
+    check(all(len(it["opts"]) == 4 for it in data["gq"]), "four words to choose among")
+    open_hsk(page)
+    home = nb(page.inner_text("#hsk-home"))
+    check("%d fiches" % len(data["gram"]) in home and page.locator(".gram-group").count() == len(tool.GROUPS) and "Relier deux idées 0 sur 11 fiches" in home.replace("\n", " "), "the home: the groups of fiches")
+    check(page.locator('.gram-group [data-fiche]').count() == len(data["gram"]) and page.locator('.hsk-part[data-fiche]').count() == len(data["gram"]) + len(DATA["fiches"]), "every fiche in a group, those of word order apart")
+    no_overflow(page, "home, grammar")
+    wide = page.evaluate("""() => { const out = []; for (const f of HSK_FICHES.values()) if (f.k === 'gram') { hskFiche(f.id); const b = document.querySelector('.panel') || document.querySelector('#sheet');
+        if (b.scrollWidth > b.clientWidth + 1) out.push(f.id); closeSheet(); } return out; }""")
+    check(wide == [], "no fiche too wide for a phone", wide)
+
+    # a fiche, then its questions
+    page.click(".gram-group summary >> nth=0")
+    page.click('[data-fiche="gram-jishi"]')
+    page.wait_for_selector(".fiche-schema")
+    body = nb(page.inner_text("#sheet"))
+    check("即使" in body and "8 phrases à compléter ou à construire" in body and page.locator(".fiche-trap").count() == 2, "the fiche: its pattern, its mistakes, its questions")
+    shot(page, "hsk_gram_fiche")
+    page.click("[data-fgo]")
+    page.wait_for_selector("#hsk-page .hsk-opt")
+    run = page.evaluate("() => ({ k: state.hskRun.k, g: state.hskRun.g, ks: state.hskRun.pages.map(p => p.k), gs: state.hskRun.pages.every(p => hskItem(p).g === 'gram-jishi') })")
+    check(run["k"] == "gram" and run["g"] == "gram-jishi" and run["ks"] == ["gq"] * 4 + ["gs"] * 4 and run["gs"], "its eight questions: words to choose, then sentences", run)
+    c = page.evaluate(CUR)
+    text = page.inner_text("#hsk-page")
+    check(c["it"]["zh"] not in text and c["it"]["fr"].split(" ")[0] in text and page.locator(".hsk-opt").count() == 4, "the word hidden, the French that guides")
+    wrong = [o for o in c["perm"] if o != 0][0]
+    page.keyboard.press("abcd"[c["perm"].index(wrong)])
+    page.wait_for_selector(".hsk-verdict.ko")
+    text = page.inner_text("#hsk-page")
+    check(c["it"]["zh"] in text and c["it"]["opts"][wrong] in page.inner_text(".hsk-yours") and page.locator('.hsk-corr [data-fiche="gram-jishi"]').count() == 1, "wrong (by its letter): the sentence, the word chosen, the rule")
+    check(text.count(c["it"]["fr"]) == 1, "the French once")
+    page.click('[data-hsk="o-say"]')
+    page.wait_for_function("() => __said.length > 0")
+    check(page.evaluate("() => __said[__said.length - 1].text") == c["it"]["zh"], "the sentence heard")
+    for _ in range(3):
+        page.click('[data-hsk="next"]')
+        page.click('#hsk-page .hsk-opt[data-a="0"]')
+    page.click('[data-hsk="next"]')
+    c = page.evaluate(CUR)
+    check(c["k"] == "gs" and page.locator(".hsk-pool .bloc").count() == len(c["it"]["blocs"]) and c["it"]["fr"] in nb(page.inner_text("#hsk-page")), "a sentence to put in order")
+    put_blocs(page, bloc_order(c["it"]["blocs"], c["it"]["zh"]))
+    page.click('[data-hsk="check"]')
+    check(page.inner_text(".hsk-verdict") == "Juste", "in order: right")
+    page.click('[data-hsk="next"]')
+    put_blocs(page, list(range(len(page.evaluate(CUR)["it"]["blocs"])))[::-1])
+    page.click('[data-hsk="check"]')
+    check(page.inner_text(".hsk-verdict") == "Raté", "backwards: wrong")
+    page.reload()
+    wait_ready(page)
+    open_hsk(page)
+    page.wait_for_selector(".hsk-verdict")
+    check(page.evaluate("() => state.hskRun.chk.length") == 6 and page.locator(".hsk-verdict.ko").count() == 1, "a reload: the exercise goes on")
+    page.click("#hsk-stop")
+    page.wait_for_selector(".hsk-score")
+    log = page.evaluate("() => state.hskLog[0]")
+    check(log["k"] == "gram" and log["g"] == "gram-jishi" and len(log["ok"]) == 4 and len(log["ko"]) == 2, "its result", log)
+    page.click('#hsk-page > .btnrow [data-fiche="gram-jishi"]')
+    page.wait_for_selector(".fiche-schema")
+    page.keyboard.press("Escape")
+    page.click('[data-hsk="home"]')
+    home = nb(page.inner_text("#hsk-home")).replace("\n", " ")
+    check("Relier deux idées 1 sur 11 fiches" in home and "即使" in page.inner_text(".hsk-log"), "counted in its group, in the results")
+
+    # every right order is accepted; a right word is never among the wrong ones
+    res = page.evaluate("""() => {
+        const seg = (it, s) => { const bare = hskBare(s), out = []; const go = (rest, left) => { if (!rest) return !left.length; for (const b of left) if (rest.startsWith(it.blocs[b])) { out.push(b); if (go(rest.slice(it.blocs[b].length), left.filter(x => x !== b))) return true; out.pop(); } return false; }; return go(bare, it.blocs.map((_, i) => i)) ? out : null; };
+        const bad = [];
+        for (const it of HSK.gs) for (const s of [it.zh, ...(it.alt || [])]) { const a = seg(it, s); if (!a || !hskRight({ k: 'gs', id: it.id }, 0, a)) bad.push(s); }
+        const twice = HSK.gq.filter(it => it.opts.slice(1).some(o => HSK.gq.some(x => x !== it && x.zh === it.zh.slice(0, it.at) + o + it.zh.slice(it.at + it.mot.length)))).map(it => it.zh);
+        return { bad, twice }; }""")
+    check(res["bad"] == [], "every right order can be made of the blocks", res["bad"][:4])
+    check(res["twice"] == [], "no wrong word makes another sentence of the fiches", res["twice"])
+
+    # translated, every rule mixed
+    page.click('[data-gram="trad"]')
+    page.click('.hsk-part[data-part="gram"], [data-part="gram"]')
+    page.wait_for_selector("#hsk-page .hsk-opt")
+    run = page.evaluate("() => ({ ks: state.hskRun.pages.map(p => p.k + (p.m || '')), gs: new Set(state.hskRun.pages.map(p => hskItem(p).g)).size, g: state.hskRun.g, seen: state.hskRun.pages.some(p => [...state.hskLog[0].ok, ...state.hskLog[0].ko].includes(p.id)) })")
+    check(run["ks"] == ["gq"] * 5 + ["gstrad"] * 5 and run["gs"] > 3 and run["g"] is None and not run["seen"], "every rule mixed: ten questions never done, those to translate too", run)
+    check(page.locator('#hsk-page [data-fiche]').count() == 0, "no fiche to look at before the answer")
+    for _ in range(5):
+        page.click('#hsk-page .hsk-opt[data-a="0"]')
+        page.click('[data-hsk="next"]')
+    c = page.evaluate(CUR)
+    text = nb(page.inner_text("#hsk-page"))
+    check(c["it"]["fr"] in text and c["it"]["zh"] not in text and page.locator(".hsk-pool").count() == 0, "a sentence to translate: the French alone")
+    page.click('[data-hsk="g-hint"]')
+    check(page.locator(".hsk-pool span.bloc").count() == len(c["it"]["blocs"]), "its words on demand")
+    page.click('[data-hsk="g-show"]')
+    check(c["it"]["zh"] in page.inner_text("#hsk-page"), "then the sentence")
+    page.reload()
+    wait_ready(page)
+    open_hsk(page)
+    page.wait_for_selector('[data-hsk="g-rate"]')
+    check(page.locator('[data-hsk="g-rate"]').count() == 2, "a reload: still there to be judged")
+    page.click('[data-hsk="g-rate"][data-v="1"]')
+    check("Question 7" in page.inner_text("#hsk-page") and page.locator('[data-hsk="g-rate"]').count() == 0, "judged: the next one, hidden again")
+    for k in range(4):
+        page.click('[data-hsk="g-show"]')
+        page.click('[data-hsk="g-rate"][data-v="%d"]' % (k % 2))
+    page.wait_for_selector(".hsk-score")
+    log = page.evaluate("() => state.hskLog[0]")
+    check(log["k"] == "gram" and "g" not in log and len(log["ok"]) == 8 and len(log["ko"]) == 2, "its result", log)
+    no_overflow(page, "grammar, results")
+    page.click('[data-hsk="home"]')
+    check("8/10 la dernière fois" in nb(page.inner_text("#hsk-home")), "the last time, in the home")
+    res = page.evaluate("""() => {
+        const e = (k, start, g) => ({ start, at: start, k, g, ok: ['q'], ko: [] });
+        const L = cleanHskLog([e('gram', 5, 'gram-ji'), e('gq', 6, 'x')]), run = cleanHskRun({ kind: 'part', k: 'gram', g: 'gram-ji', pages: [{ k: 'gs', id: 'gs-001', m: 'trad', perm: [1, 0] }, { k: 'gs', id: 'gs-002', m: 'x' }] });
+        return { log: L.map(x => [x.k, x.g || null]), run: [run.g, run.pages[0].m, run.pages[1].m || null], set: normalizeState({ v: 2, sched: 1, settings: { delays: [1], hskGram: 'x' } }).settings.hskGram, doc: docOf(state).settings.hskGram,
+                 back: Object.keys(handBack({ 7: e('phr', 7) }, { 41: e('gram', 41) }, true)) }; }""")
+    check(res["log"] == [["gq", None], ["gram", "gram-ji"]] and res["run"] == ["gram-ji", "trad", None] and res["set"] == "ordre" and res["doc"] == "trad" and res["back"] == ["7", "41"], "results and exercise cleaned; the choice is shared", res)
+    ctx.close()
+    httpd.shutdown()
+
+
 def main():
     site = fresh_copy("site-hsk")
     httpd, url = serve(site)
@@ -716,6 +847,7 @@ def main():
         by_hand(browser, errors)
         speaking(p, errors)
         writing(browser, errors)
+        grammar(browser, errors)
         ctx, page = new_page(browser, errors)
         ctx.add_init_script(VOICE)
         page.goto(url)
@@ -734,7 +866,7 @@ def main():
         open_hsk(page)
         parts = page.evaluate("() => HSK_KEYS.filter(k => document.querySelector('.hsk-part[data-part=' + k + ']')).length")
         check(parts == 8, "eight parts (the listening without its pictures)", parts)
-        check(page.locator(".hsk-part[data-fiche]").count() == len(fiches), "a row per fiche of word order", page.locator(".hsk-part[data-fiche]").count())
+        check(page.locator(".hsk-part[data-fiche]:not([data-fiche^=gram-])").count() == len(fiches), "a row per fiche of word order", page.locator(".hsk-part[data-fiche]").count())
         rows = nb(page.evaluate("() => document.querySelector('.hsk-part[data-part=e2]').closest('ul').innerText"))
         check("0 sur 30 faites" in rows and "Caractère d’après son pinyin" in rows, "each part with its questions done", rows[:200])
         check("Examen le" in nb(page.inner_text("#hsk-home")), "the exam's date and the days left", page.inner_text("#hsk-home")[:300])
