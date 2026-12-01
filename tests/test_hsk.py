@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Onglet HSK : les caractères à écrire à la main, l'oral, l'atelier d'écriture et les fiches de grammaire (HSK 4, 3.0 ; micro simulé), les parties du HSK 3 (2.0) sans les images, en exercice
+"""Onglet HSK : les caractères à écrire à la main, l'oral, l'atelier d'écriture, les fiches de grammaire, l'écoute et la lecture (HSK 4, 3.0 ; micro simulé), les parties du HSK 3 (2.0) sans les images, en exercice
 (corrigé à chaque question) et en examen blanc.
 
     py tests\\test_hsk.py
@@ -13,6 +13,7 @@ import os
 import shutil
 import struct
 import sys
+import tempfile
 import wave
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -32,6 +33,23 @@ window.__said = [];
 CUR = """() => { const r = state.hskRun, p = r.pages[r.i], it = hskItem(p);
   return { k: p.k, id: p.id, perm: p.perm || null, cands: p.cands || null, it, i: r.i, sec: r.sec, chk: r.chk.includes(r.i) }; }"""
 DATA = json.load(open(os.path.join(REPO, "exos", "hsk3.json"), encoding="utf-8"))
+# the themes where the text of a selector is under 4.5 : 1 on the page or around it
+CONTRAST = """(sel) => {
+  const root = document.documentElement, was = root.getAttribute('data-theme'), low = [], d = document.body.appendChild(document.createElement('div'));
+  const lum = c => { const v = c.match(/[\\d.]+/g).slice(0, 3).map(x => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+  for (const t of LOOK.themes.slice(1)) {
+    root.setAttribute('data-theme', t);
+    for (const el of document.querySelectorAll(sel)) for (const k of ['--page', '--bg']) {
+      d.style.background = `var(${k})`;
+      const a = lum(getComputedStyle(el).color), b = lum(getComputedStyle(d).backgroundColor), r = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+      if (r < 4.5) low.push([t, k, +r.toFixed(2)]);
+    }
+  }
+  d.remove(); if (was === null) root.removeAttribute('data-theme'); else root.setAttribute('data-theme', was);
+  return low; }"""
+# said at once, then a whole wait to answer
+PACE = "() => Object.defineProperty(hsk, 'pace', { configurable: true, get: () => (hsk.heard.startsWith('À toi') ? 1 : 0.002), set() {} })"
+NOPACE = "() => Object.defineProperty(hsk, 'pace', { configurable: true, writable: true, value: 1 })"
 
 
 def draw(page, cdp, strokes):
@@ -793,6 +811,16 @@ def grammar(browser, errors):
         const twice = HSK.gq.filter(it => it.opts.slice(1).some(o => HSK.gq.some(x => x !== it && x.zh === it.zh.slice(0, it.at) + o + it.zh.slice(it.at + it.mot.length)))).map(it => it.zh);
         return { bad, twice }; }""")
     check(res["bad"] == [], "every right order can be made of the blocks", res["bad"][:4])
+    # (the subject before or after the conjunction, in the first part or the second, the time or the topic first)
+    others = ["她即使很累，也坚持锻炼。", "即使生气了，你也不要大声说话。", "他无论遇到什么问题，都很冷静。", "既然有事，你就先走吧。", "你既然有事，就先走吧。", "他由于工作太忙，很久没回老家了。",
+              "你要是不想去，就告诉我。", "要是不想去，你就告诉我。", "我要是有时间，就去学钢琴。", "要是有时间，我就去学钢琴。", "找不到钥匙，于是我给妻子打了电话。", "他甚至累得不想说话。",
+              "不是我不想帮你，而是没有办法。", "没睡好，加上感冒了，所以他特别累。", "他由于生病，不得不请假。", "我三天没睡好，困死了。", "来不及告诉我，她就走了。", "你现在还来得及报名。",
+              "这件事我从来没听说过。", "走了以后，她再也没回来过。", "对他的表现大家十分满意。", "跑完步，他一脸都是汗。", "不明白的话，你问老师就是了。", "究竟是谁做的这件事？", "我去年去了北京两趟。"]
+    refused = page.evaluate("""(l) => l.filter(s => !HSK.gs.some(it => {
+        const perms = a => (a.length < 2 ? [a] : a.flatMap((x, i) => perms([...a.slice(0, i), ...a.slice(i + 1)]).map(r => [x, ...r])));
+        const a = [...hskBare(s)].sort().join('') === [...it.blocs.join('')].sort().join('') ? perms(it.blocs.map((_, i) => i)).find(o => o.map(i => it.blocs[i]).join('') === hskBare(s)) : null;
+        return a && hskRight({ k: 'gs', id: it.id }, 0, a); }))""", others)
+    check(refused == [], "the other right orders of a sentence are right too", refused)
     check(res["twice"] == [], "no wrong word makes another sentence of the fiches", res["twice"])
 
     # translated, every rule mixed
@@ -838,6 +866,347 @@ def grammar(browser, errors):
     httpd.shutdown()
 
 
+def lexicon():
+    """The lexicon of the automatic pinyin: each syllable is a reading of its character (no 严格 yang2 e2)."""
+    print("the lexicon of the automatic pinyin")
+    sys.path.insert(0, os.path.join(REPO, "outils"))
+    import exos as tool
+    import oral
+    from pypinyin import pinyin, Style
+    flat = lambda x: "".join(c for c in x.strip().lower() if not c.isdigit()).replace("ü", "v").replace("u:", "v")  # noqa: E731
+    bad = []
+    for w, syls in tool.lexicon().items():
+        for ch, x in zip(w, syls):
+            if ch not in "儿嗯" and flat(x) not in {flat(r) for r in pinyin(ch, style=Style.TONE3, heteronym=True)[0]}:
+                bad.append((w, syls))
+                break
+    check(bad == [], "each syllable is a reading of its character", bad[:5])
+    with open(os.path.join(REPO, "outils", "syllabes.txt"), encoding="utf-8") as fh:
+        syl = set(fh.read().split())
+    got = [oral.numeric(p, 2, syl) for p in ("yángé", "zérèn", "gèrén", "nǚ'ér", "fāng'àn", "rènao")]
+    check(got == [["yan2", "ge2"], ["ze2", "ren4"], ["ge4", "ren2"], ["nv3", "er2"], ["fang1", "an4"], ["re4", "nao5"]], "a syllable inside a word never begins by a, o, e", got)
+
+
+def listening_reading(browser, errors):
+    """HSK 4 (3.0): listening and reading, part by part, then their mock exam (its pause, its score)."""
+    site = fresh_copy("site-hsk-exam4")
+    httpd, url = serve(site)
+    ctx, page = new_page(browser, errors)
+    ctx.add_init_script(VOICE)
+    page.goto(url)
+    wait_ready(page)
+    print("HSK 4 (3.0): listening and reading")
+    sys.path.insert(0, os.path.join(REPO, "outils"))
+    import exam4 as tool
+    data = tool.load()
+    check(tool.problems(data) == [], "exos/exam4.json: no problem", tool.problems(data)[:3])
+    PARTS = ["t1", "t2", "t3", "t4", "r1", "r2", "r3", "r4", "r5"]
+    open_hsk(page)
+    home = page.locator('.section:has([data-part="t1"])')
+    check(home.locator(".hsk-part").count() == 9 and [b.get_attribute("data-part") for b in home.locator(".hsk-part").all()] == PARTS, "nine parts, in the exam's order")
+    row = nb(page.inner_text('.hsk-part[data-part="t4"]'))
+    check("0 sur %d faites" % sum(len(it["qs"]) for it in data["t4"]) in row, "each with its questions, not its texts", row)
+    no_overflow(page, "home, HSK 4")
+
+    def line_of(it):                                  # what is said of a page
+        return "".join(d["zh"] for d in it["dia"]) if "dia" in it else it["t"]["zh"]
+
+    for name, lot in (("a line without its speaker", "## t1\n你好。 | a\n女：你好。 | b\n问：怎么了？ | c\n> 好 = a ; 不好 = b ; 大 = c ; 小 = d\n"),
+                      ("a text to fill on two lines", "## r5\n我（很好），你（不好），他（也好）。 | a\n天（很热）。 | b\n"),
+                      ("two words in a sentence", "## r1\nmots : 打扰 推迟 幽默 至少 味道\n对不起，（打扰）您（至少）。 | a\n"),
+                      ("answers twice", "## r3\n天气很好。 | a\n★ 天气： | b\n> 好 = a ; 不好 = b ; 大 = c ; 小 = d\n> 好 = a ; 多 = b ; 大 = c ; 小 = d\n")):
+        path = os.path.join(tempfile.mkdtemp(), "lot.txt")
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write(lot)
+        try:
+            tool.read_batch(path)
+            said = "read"
+        except ValueError as e:
+            said = str(e)
+        check("ligne " in said, "a batch refused, its line named: " + name, said)
+    bad = json.loads(json.dumps(data))
+    bad["r3"][0]["txt"]["zh"] = "你穿红色的更适合。"
+    check(any("适合" in x for x in tool.problems(bad)), "适合 without what it suits is refused")
+
+    print("HSK 4: listening")
+    start_part(page, "t1")
+    res = page.evaluate("() => { hskListen(state.hskRun.pages[0], hskItem(state.hskRun.pages[0])); const was = hsk.heard; document.querySelector('#hsk-page .hsk-opt').click(); return [was, hsk.heard, document.querySelector('#hsk-heard').textContent]; }")
+    check(res == ["Écoute…", "", ""], "answered while it plays: the recording stops, its label too", res)
+    page.click("#hsk-stop")
+    page.click('[data-hsk="home"]')
+    page.evaluate("() => { __said.length = 0; }")
+    start_part(page, "t2")
+    c = page.evaluate(CUR)
+    page.wait_for_function("() => __said.length >= 5")
+    said = page.evaluate("() => __said")
+    check([x["text"] for x in said[:5]] == [d["zh"] for d in c["it"]["dia"]] + ["问：" + c["it"]["q"]["zh"]] and said[0]["voice"] == ("Li-Mu" if c["it"]["dia"][0]["s"] == "男" else "Tingting"), "four lines, then the question, each with its voice")
+    check(page.locator(".hsk-opt").count() == 4 and sorted(c["perm"]) == [0, 1, 2, 3] and c["it"]["q"]["zh"] not in page.inner_text("#hsk-page"), "four answers, the question heard only")
+    wrong = next(o for o in c["perm"] if o != c["it"]["ans"])
+    page.keyboard.press("abcd"[c["perm"].index(wrong)])
+    page.wait_for_selector(".hsk-corr")
+    corr = page.inner_text(".hsk-corr")
+    check("Raté" in corr and all(d["zh"] in corr for d in c["it"]["dia"]) and all(o["zh"] in corr for o in c["it"]["opts"]) and c["it"]["q"]["zh"] in corr, "corrected at once: the dialogue, the question, the answers")
+    page.click("#hsk-stop")
+    page.click('[data-hsk="home"]')
+    page.evaluate("() => { __said.length = 0; }")
+    start_part(page, "t3")
+    c = page.evaluate(CUR)
+    page.wait_for_function("() => __said.length && __said[__said.length - 1].text.startsWith('问：')")
+    said = page.evaluate("() => __said")
+    check("".join(x["text"] for x in said[:-1]) == c["it"]["t"]["zh"] and said[-1]["text"] == "问：" + c["it"]["q"]["zh"] and max(len(x["text"]) for x in said) <= 60, "a text said a sentence at a time, then its question", [x["text"] for x in said])
+    check(len({x["voice"] for x in said[:-1]}) == 1 and said[0]["voice"] == ("Li-Mu" if c["it"]["s"] == "男" else "Tingting"), "in its voice")
+    right_single(page, c)
+    check("Juste" in page.inner_text(".hsk-corr") and c["it"]["t"]["zh"] in page.inner_text(".hsk-corr"), "right")
+    page.click("#hsk-stop")
+    page.click('[data-hsk="home"]')
+    page.evaluate("() => { __said.length = 0; }")
+    start_part(page, "t4")
+    run = page.evaluate("() => state.hskRun.pages.map(p => hskQids(p).length)")
+    check(sum(run) >= 10 and sum(run[:-1]) < 10, "ten questions or a little more, whole texts", run)
+    c = page.evaluate(CUR)
+    n = len(c["it"]["qs"])
+    page.wait_for_function("(n) => __said.filter(x => x.text.startsWith('问：')).length === n", arg=n)
+    check(page.locator(".hsk-mq").count() == n and page.locator(".hsk-opt").count() == 4 * n and c["it"]["qs"][0]["q"]["zh"] not in page.inner_text("#hsk-page"), "every question heard, their answers on the page")
+    check(nb(page.inner_text("#hsk-page .hsk-n")).startswith("Questions 1 à %d sur %d" % (n, sum(run))), "numbered by question", page.inner_text("#hsk-page .hsk-n"))
+    page.click('.hsk-opt[data-q="0"][data-a="0"]')
+    check(page.locator(".hsk-corr").count() == 0, "not corrected before the whole page")
+    page.keyboard.press("abcd"[c["perm"][4:8].index(1)])   # by letter: the first question without an answer
+    ans = page.evaluate("() => state.hskRun.ans")
+    check(ans == {c["id"] + ".0": 0, c["id"] + ".1": 1}, "an answer per question (the second by its letter)", ans)
+    page.click('[data-hsk="check"]')
+    page.wait_for_selector(".hsk-corr")
+    corr = page.inner_text(".hsk-corr")
+    check(("1 sur %d" % n) in nb(corr) and c["it"]["t"]["zh"] in corr and all(q["q"]["zh"] in corr for q in c["it"]["qs"]), "checked together: the text, every question")
+    check(page.locator('.hsk-opt.ok').count() == n and page.locator(".hsk-opt.ko").count() == 1, "the right answers, the wrong one")
+    no_overflow(page, "t4")
+    shot(page, "hsk4-ecoute-texte")
+    page.click("#hsk-stop")
+    log = page.evaluate("() => state.hskLog[0]")
+    check(log["k"] == "t4" and log["ok"] == [c["id"] + ".0"] and len(log["ko"]) == n - 1, "its result, by question", log)
+    page.click('[data-hsk="home"]')
+
+    print("HSK 4: reading")
+    for k in ("r1", "r2"):
+        start_part(page, k)
+        c = page.evaluate(CUR)
+        it = c["it"]
+        check(page.locator(".hsk-bank.words > span").count() == 5 and page.locator(".hsk-letters").count() == 5 and (page.locator(".hsk-gq br").count() == 5) == (k == "r2"), k + ": five words, five sentences or dialogues")
+        for j, x in enumerate(it["items"]):
+            page.click('.hsk-letters [data-q="%d"][data-a="%s"]' % (j, x["mot"] if j != 1 else it["items"][0]["mot"]))
+        ans = page.evaluate("() => state.hskRun.ans")
+        check(c["id"] + ".0" not in ans and ans[c["id"] + ".1"] == it["items"][0]["mot"], "a word goes to one place only")
+        page.click('[data-hsk="check"]')
+        check("3 sur 5" in nb(page.inner_text(".hsk-corr")) and page.locator(".hsk-corr mark").count() == 5, "checked together")
+        no_overflow(page, k)
+        page.click("#hsk-stop")
+        page.click('[data-hsk="home"]')
+    start_part(page, "r3")
+    c = page.evaluate(CUR)
+    text = page.inner_text("#hsk-page")
+    check(c["it"]["txt"]["zh"] in text and "★" + c["it"]["q"]["zh"] in text.replace("★ ", "★") and page.locator(".hsk-opt").count() == 4, "r3: a text, a question, four answers")
+    right_single(page, c)
+    check("Juste" in page.inner_text(".hsk-corr"), "right")
+    page.click("#hsk-stop")
+    page.click('[data-hsk="home"]')
+    start_part(page, "r4")
+    c = page.evaluate(CUR)
+    text = page.inner_text("#hsk-page")
+    check(c["it"]["txt"]["zh"] in text and all(q["q"]["zh"] in text for q in c["it"]["qs"]), "r4: the text and every question")
+    page.click('.hsk-opt[data-q="1"][data-a="2"]')
+    page.click('.hsk-opt[data-q="1"][data-a="0"]')       # another answer
+    check(page.evaluate("() => Object.entries(state.hskRun.ans)") == [[c["id"] + ".1", 0]], "an answer changed")
+    page.click('[data-hsk="check"]')
+    check(("1 sur %d" % len(c["it"]["qs"])) in nb(page.inner_text(".hsk-corr")), "a question left out is missed")
+    no_overflow(page, "r4")
+    check(page.evaluate(CONTRAST, "#hsk-page .hsk-mq .num") == [], "the numbers of the questions can be read in every theme", page.evaluate(CONTRAST, "#hsk-page .hsk-mq .num"))
+    shot(page, "hsk4-lecture-texte")
+    page.click("#hsk-stop")
+    page.click('[data-hsk="home"]')
+    start_part(page, "r5")
+    c = page.evaluate(CUR)
+    it, n = c["it"], len(c["it"]["parts"])
+    body = page.inner_text("#hsk-page .hsk-text")
+    low = page.evaluate(CONTRAST, "#hsk-page .hsk-blank .num, #hsk-page .hsk-gq .num")
+    check(low == [], "those of the holes too", low)
+    check(page.locator(".hsk-text .hsk-blank").count() == n and not any(x in body for x in it["parts"]) and page.locator(".hsk-bank li").count() == n, "r5: the text with its holes, the sentences to place")
+    page.click('.hsk-letters [data-q="0"][data-a="1"]')
+    check(it["parts"][1] in page.inner_text("#hsk-page .hsk-text") and page.locator(".hsk-bank .used").count() == 1, "a sentence placed shows in the text")
+    page.click('.hsk-letters [data-q="1"][data-a="1"]')
+    check(page.evaluate("() => Object.entries(state.hskRun.ans)") == [[c["id"] + ".1", 1]], "then moved")
+    page.click('.hsk-letters [data-q="0"][data-a="2"]')
+    page.click('[data-hsk="check"]')
+    corr = page.inner_text(".hsk-corr")
+    check(("1 sur %d" % n) in nb(corr) and page.locator(".hsk-corr mark").count() == n and it["parts"][2] in page.inner_text(".hsk-yours"), "checked: the whole text, the sentences marked, the one put wrong")
+    no_overflow(page, "r5")
+    shot(page, "hsk4-lecture-phrases")
+    page.click("#hsk-stop")
+    miss = page.inner_text("#hsk-page .hsk-miss summary")
+    check(miss.startswith("1–%d." % n) and it["zh"][:8] in miss, "in the list to see again", miss)
+    page.click('[data-hsk="home"]')
+
+    # every question: an answer is right, the others are not
+    res = page.evaluate("""() => { const bad = [];
+        for (const k of HSK_PARTS.ex4.mock) for (const it of HSK[k]) {
+            const p = hskPage(k, it), ids = hskQids(p);
+            ids.forEach((q, j) => {
+                const all = it.items ? it.mots : it.parts ? it.parts.map((_, x) => x) : hskPerm(p, it, j);
+                if (all.length < 3 || all.filter(a => hskRight(p, j, a)).length !== 1) bad.push(q);
+            });
+            const d = document.createElement('div'), run = { kind: 'part', k, pages: [p], ans: {}, i: 0, chk: [0] };
+            d.innerHTML = hskQHTML(run, p, it); if (/undefined|NaN|\\[object/.test(d.textContent)) bad.push('text ' + it.id);
+        } return bad; }""")
+    check(res == [], "every question has one right answer on screen, every correction is whole", res[:5])
+    res = page.evaluate("""() => { const X = Array.from({ length: 30 }, () => HSK_PARTS.ex4.mock.map(k => hskPick(k, HSK_PARTS[k].n, undefined, HSK_PARTS[k].sizes).flatMap(hskQids).length).join());
+        return [...new Set(X)]; }""")
+    check(res == ["7,7,5,13,5,5,8,7,7"], "the mock exam: 64 questions, as many per part as in the exam", res)
+
+    print("HSK 4: the mock exam")
+    page.evaluate("() => { hsk.pace = 0.002; __said.length = 0; }")
+    page.click('#hsk-home [data-hsk="exam4"]')
+    page.wait_for_selector("#hsk-page .hsk-n")
+    run = page.evaluate("() => ({ kind: state.hskRun.kind, k: state.hskRun.k, ks: state.hskRun.pages.map(p => p.k).join(' '), q: state.hskRun.pages.flatMap(hskQids).length })")
+    check(run["kind"] == "exam" and run["k"] == "ex4" and run["q"] == 64 and run["ks"].startswith("t1 " * 7 + "t2 " * 7 + "t3 " * 5 + "t4 " * 6 + "r1 r2 " + "r3 " * 8 + "r4 r4 r4 r5 r5"), "64 questions in the order of the exam", run)
+    check("examen blanc" in nb(page.inner_text("#hsk-where")) and nb(page.inner_text("#hsk-page .hsk-n")) == "Question 1", "numbered from 1")
+    c = page.evaluate(CUR)
+    right_single(page, c)
+    check(page.locator(".hsk-corr").count() == 0 and page.locator('[data-hsk="replay"]').count() == 0, "no correction, no replay")
+    page.wait_for_function("() => state.hskRun.i === 1", timeout=10000)
+    texts = [x["text"] for x in page.evaluate("() => __said")][:3]
+    check(texts == [d["zh"] for d in c["it"]["dia"]] + ["问：" + c["it"]["q"]["zh"]], "the recording once, then the next question by itself", texts)
+    # a text with several questions: the text, a question, time to answer, the next one; then the exam pauses there
+    page.evaluate("() => { hskQuiet(); hsk.pace = 0.02; __said.length = 0; state.hskRun.i = state.hskRun.pages.findIndex(p => p.k === 't4'); renderHsk(true); }")
+    page.wait_for_function("() => hsk.heard.startsWith('À toi')")
+    c = page.evaluate(CUR)
+    asked = [x["text"] for x in page.evaluate("() => __said") if x["text"].startswith("问：")]
+    check(len(asked) == 1 and nb(page.inner_text("#hsk-page .hsk-n")) == "Questions 20 à 21", "the text and its first question, then time to answer", asked)
+    page.wait_for_function("() => __said.filter(x => x.text.startsWith('问：')).length === 2")
+    check(page.evaluate("() => state.hskRun.pages[state.hskRun.i].id") == c["id"], "its second question on the same page")
+    page.wait_for_function("(id) => state.hskRun.pages[state.hskRun.i].id !== id", arg=c["id"])
+    page.evaluate("() => { hsk.pace = 1; }")
+    page.click("#hsk-stop")
+    page.wait_for_selector("#hsk-home .hsk-part")
+    box = nb(page.locator('.section:has([data-part="t1"])').inner_text())
+    check("Examen blanc en pause : écoute, question 22" in box and page.locator('[data-hsk="exam4"]').count() == 0 and page.locator('[data-hsk="resume"]').count() == 1 and page.locator('[data-hsk="exam"]').count() == 1, "paused, in its section", box[:400])
+    page.reload()
+    wait_ready(page)
+    open_hsk(page)
+    page.click('[data-hsk="exam"]')
+    check("sera abandonné" in page.inner_text("#hsk-confirm"), "another mock exam asks first")
+    page.click('#hsk-confirm [data-hsk="cancel"]')
+    page.click('[data-hsk="resume"]')
+    check(nb(page.inner_text("#hsk-page .hsk-n")).startswith("Questions 22"), "taken up where it was")
+    # the reading: timed, free, every answer right but one
+    page.evaluate("() => hskNextSec()")
+    page.wait_for_selector("#hsk-clock:not([hidden])")
+    check(page.inner_text("#hsk-clock")[:2] in ("30", "29") and nb(page.inner_text("#hsk-page .hsk-n")) == "Questions 33 à 37", "the reading: 30 minutes, from 33", page.inner_text("#hsk-clock"))
+    check(page.locator(".hsk-sheet button").all_inner_texts() == ["33–37", "38–42"] + [str(x) for x in range(43, 51)] + ["51–52", "53–54", "55–57", "58–60", "61–64"], "the sheet, as in the exam", page.locator(".hsk-sheet button").all_inner_texts())
+    while True:
+        c = page.evaluate(CUR)
+        it = c["it"]
+        if "items" in it:
+            for j, x in enumerate(it["items"]):
+                page.click('.hsk-letters [data-q="%d"][data-a="%s"]' % (j, x["mot"]))
+        elif "parts" in it:
+            for j in range(len(it["parts"])):
+                page.click('.hsk-letters [data-q="%d"][data-a="%d"]' % (j, j))
+        elif "qs" in it:
+            for j in range(len(it["qs"])):
+                page.click('.hsk-opt[data-q="%d"][data-a="0"]' % j)
+        elif c["perm"] and page.evaluate("() => hskNums(state.hskRun, state.hskRun.i)[0]") == 43:
+            wrong_single(page, c)
+        else:
+            right_single(page, c)
+        if page.locator('[data-hsk="next"]:not(:disabled)').count() == 0:
+            break
+        page.click('[data-hsk="next"]')
+    no_overflow(page, "exam 4, reading")
+    shot(page, "hsk4-examen")
+    check(page.locator(".hsk-sheet .fait").count() == 15 and page.inner_text('[data-hsk="secdone"]') == "Finir l’examen", "every question answered; the reading is the last section")
+    page.click('[data-hsk="secdone"]')
+    page.wait_for_selector(".hsk-score")
+    end = nb(page.inner_text("#hsk-page"))
+    log = page.evaluate("() => state.hskLog[0]")
+    check(log["k"] == "ex4" and log["pts"] == [3, 97] and len(log["ok"]) == 32 and len(log["ko"]) == 32, "its result: a section over 100 each", log)
+    check("sur 200" in end and "Réussi" not in end and "Écriture" not in end and "l’écriture blanche" in end and page.locator("table.dt tr").count() == 3, "the end: two sections, no pass mark")
+    shot(page, "hsk4-examen-fin")
+    page.click('[data-hsk="home"]')
+    res = nb(page.inner_text(".hsk-log li >> nth=0"))
+    check("Examen blanc HSK 4" in res and "100/200" in res and "écoute 3, lecture 97" in res, "in the results", res)
+    page.reload()
+    wait_ready(page)
+    check(page.evaluate("() => state.hskLog[0]")["pts"] == [3, 97], "kept")
+    # a text with several questions: « Question suivante » and the keyboard go with the question asked
+    open_hsk(page)
+    page.evaluate(PACE)
+    page.evaluate("() => { hskStart('exam', 'ex4'); hskQuiet(); __said.length = 0; state.hskRun.i = state.hskRun.pages.findIndex(p => p.k === 't4'); renderHsk(true); }")
+    page.wait_for_function("() => hsk.heard === 'À toi de répondre à la question 20…'")
+    c = page.evaluate(CUR)
+    page.click('#hsk-page [data-hsk="next"]')
+    page.wait_for_function("() => hsk.heard === 'À toi de répondre à la question 21…'")
+    asked = [x["text"] for x in page.evaluate("() => __said") if x["text"].startswith("问：")]
+    check(page.evaluate(CUR)["id"] == c["id"] and asked == ["问：" + q["q"]["zh"] for q in c["it"]["qs"]], "« Question suivante »: the next question of the text, not the next page", asked)
+    page.keyboard.press("b")
+    ans = page.evaluate("() => state.hskRun.ans")
+    check(ans == {c["id"] + ".1": c["perm"][5]}, "a letter answers the question asked, the one before left out", ans)
+    page.keyboard.press("c")
+    check(page.evaluate("() => state.hskRun.ans") == {c["id"] + ".1": c["perm"][6]}, "then another answer to it")
+    # a pause (and a reload): taken up there, what was heard is not said again
+    page.click("#hsk-stop")
+    page.reload()
+    wait_ready(page)
+    open_hsk(page)
+    page.evaluate(PACE)
+    page.click('[data-hsk="resume"]')
+    page.wait_for_function("() => hsk.heard === 'À toi de répondre à la question 21…'")
+    check(page.evaluate("() => __said.length") == 0 and page.evaluate(CUR)["id"] == c["id"], "after a pause: time to answer, nothing said again", page.evaluate("() => __said"))
+    page.click('#hsk-page [data-hsk="next"]')
+    check(page.evaluate(CUR)["id"] != c["id"] and nb(page.inner_text("#hsk-page .hsk-n")).startswith("Questions 22"), "after its last question: the next page")
+    page.evaluate(NOPACE)
+    page.evaluate("() => { state.hskRun.step = null; __said.length = 0; renderHsk(true); }")
+    page.wait_for_function("() => __said.length === 2")
+    before = [x["text"] for x in page.evaluate("() => __said")]
+    page.click("#hsk-stop")
+    page.evaluate("() => { __said.length = 0; }")
+    page.click('[data-hsk="resume"]')
+    page.wait_for_function("() => __said.length === 1")
+    check(page.evaluate("() => __said[0].text") == before[1], "paused in the middle of a text: from the sentence cut", before)
+    page.click("#hsk-stop")
+    check(page.evaluate("() => { const c = cleanHskRun({ ...state.hskRun, step: [3, -1, 2] }), d = cleanHskRun({ ...state.hskRun, step: ['x'] }); return [c.step, 'step' in d, cleanHskRun(state.hskRun).step.length]; }") == [[3, 0, 2], False, 3], "read again: where it is, cleaned")
+    # its questions do not arrive: the exam waits, nothing is lost
+    page.evaluate("() => { HSK = null; const f = window.fetch; window.__gap = 1; window.fetch = (u, o) => (window.__gap && /exam4/.test(u) ? Promise.resolve(new Response('', { status: 404 })) : f(u, o)); }")
+    page.click('.tab[data-view="words"]')
+    open_hsk(page)
+    box = page.locator('.section:has([data-part="t1"])')
+    check(box.locator('[data-hsk="resume"]').is_disabled() and "ne sont pas arrivées" in nb(box.inner_text()) and box.locator('[data-hsk="drop"]').is_enabled(), "exam4.json missing: the exam cannot be taken up, it waits", nb(box.inner_text())[:300])
+    res = page.evaluate("() => { const r = state.hskRun; r.pause = false; r.sec = 1; r.ends = Date.now() - 5; renderHsk(true); return [state.hskRun === r, r.pause, r.left > 0, Object.keys(r.ans).length]; }")
+    check(res == [True, True, True, 1], "nor its time run out: its answers are kept", res)
+    page.evaluate("() => { window.__gap = 0; }")
+    page.click('.tab[data-view="words"]')
+    open_hsk(page)
+    page.wait_for_selector('[data-hsk="resume"]:not(:disabled)')
+    check(True, "its questions there again: it can be taken up")
+    # a page whose question is gone
+    res = page.evaluate("""() => Object.fromEntries(['t4', 'r1', 'r4', 'r5', 'l1', 'l2'].map(k => [k, HSK[k].map(it => {
+        const p = hskPage(k, it), n = hskQids(p).length; HSK_BY.delete(it.id); const m = hskQids(p).length; HSK_BY.set(it.id, it); return n === m; }).every(Boolean)]))""")
+    check(all(res.values()), "a question gone: its page still counts as many", res)
+    page.evaluate("() => { hskStart('exam', 'ex4'); hskNextSec(); HSK_BY.delete(state.hskRun.pages[state.hskRun.pages.length - 1].id); renderHskPage(false); }")
+    page.click('#hsk-page [data-hsk="secdone"]')
+    check("28 questions sont" in nb(page.inner_text("#hsk-sec-confirm")), "only those that can be answered are left", nb(page.inner_text("#hsk-sec-confirm")))
+    page.evaluate("() => { state.hskRun = null; HSK = null; renderHsk(); }")
+    page.wait_for_selector("#hsk-home .hsk-part")
+    # the time up in the reading: the exam is over
+    page.evaluate("() => { hskStart('exam', 'ex4'); hskNextSec(); state.hskRun.ans = { x: 1 }; state.hskRun.ends = Date.now() - 5; hskClock(); }")
+    page.wait_for_selector(".hsk-score")
+    check("l’examen est fini" in page.inner_text("#toast"), "time up: the exam is over")
+    # no voice: the text instead
+    page.click('[data-hsk="home"]')
+    page.evaluate("() => { tts.ok = false; hskStart('part', 't4'); }")
+    c = page.evaluate(CUR)
+    check(c["it"]["t"]["zh"] in page.inner_text("#hsk-page .hsk-text") and c["it"]["qs"][1]["q"]["zh"] in page.inner_text("#hsk-page .hsk-text"), "without a voice: the text and its questions")
+    ctx.close()
+    httpd.shutdown()
+
+
 def main():
     site = fresh_copy("site-hsk")
     httpd, url = serve(site)
@@ -848,6 +1217,8 @@ def main():
         speaking(p, errors)
         writing(browser, errors)
         grammar(browser, errors)
+        lexicon()
+        listening_reading(browser, errors)
         ctx, page = new_page(browser, errors)
         ctx.add_init_script(VOICE)
         page.goto(url)

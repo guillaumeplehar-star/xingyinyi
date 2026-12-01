@@ -136,7 +136,7 @@ def numeric(py, count, syllables):
             best = {0: []}
             for i in range(len(plain)):
                 for j in range(i + 1, min(len(plain), i + 6) + 1):
-                    if i in best and (plain[i:j] in syllables or (plain[i:j] == "r" and i)) and (j not in best or len(best[i]) + 1 < len(best[j])):
+                    if i in best and ((plain[i:j] in syllables and not (i and plain[i] in "aoe")) or (plain[i:j] == "r" and i)) and (j not in best or len(best[i]) + 1 < len(best[j])):
                         best[j] = best[i] + [(i, j)]
             for k, (i, j) in enumerate(best.get(len(plain), [])):
                 out.append((" " if w and not p and not k else "") + plain[i:j] + str(max(tones[i:j]) or 5))
@@ -252,6 +252,8 @@ def walk(data, parts, out):
             for t in texts(it):
                 if odd(t["zh"] + t.get("ko", "")):
                     bad("caractères hors des niveaux 1 à 4 : %s (%s)" % (odd(t["zh"] + t.get("ko", "")), t["zh"]))
+                if re.search("适合[。，！？]", t["zh"]):
+                    bad("适合 veut un complément (sinon 合适) : %s" % t["zh"])
                 if not t.get("fr"):
                     bad("traduction manquante : %s" % t["zh"])
                 if not t.get("py"):

@@ -21,8 +21,11 @@ fiche de même id remplace l'ancienne ; ses questions s'ajoutent (une question d
     ## gq jishi                             (le mot juste entre （ ）, puis les mots faux ; la traduction guide le choix)
     （即使）你不说，我也知道。 | Même si tu ne le dis pas, je le sais. | 因为 既然 为了
 
-    ## gs jishi                             (les blocs dans le bon ordre ; « ou » : un autre ordre juste)
+    ## gs jishi                             (les blocs dans le bon ordre ; « ou » : un autre ordre juste, tous ceux qui existent :
+                                            sujet avant ou après la conjonction, dans la première ou la seconde partie, moment
+                                            avant ou après le sujet, thème en tête)
     即使 / 很累， / 她 / 也 / 坚持锻炼。 | Même fatiguée, elle continue à faire du sport.
+    ou 她即使很累，也坚持锻炼。
 
 Contrôles : caractères du HSK 3.0, niveaux 1 à 4, rubriques, quatre questions de chaque sorte au moins par fiche, un seul mot
 juste, blocs qui redonnent la phrase, pinyin et traductions, et tous les points de grammaire du programme du HSK 4 (POINTS)
