@@ -2055,10 +2055,110 @@ def run_sens(browser, errors, scheme):
     httpd.shutdown()
 
 
+ORDER = """() => ({ rows: [...document.querySelectorAll('#list-order .set b')].map(b => b.textContent),
+  small: [...document.querySelectorAll('#list-order .set small')].map(s => s.textContent),
+  off: [...document.querySelectorAll('#list-order [data-lo]')].filter(b => b.disabled).map(b => b.dataset.lo + ':' + b.dataset.l),
+  reset: !!document.querySelector('#list-order [data-lo="reset"]'), text: document.querySelector('#new-order').textContent,
+  lists: LISTS.map(L => L.id), order: state.settings.listOrder, line: lineOf(dayNum()),
+  focus: document.activeElement && document.activeElement.dataset.lo ? document.activeElement.dataset.lo + ':' + document.activeElement.dataset.l : null,
+  toast: document.querySelector('#toast').textContent })"""
+
+
+def run_order(browser, errors, scheme):
+    """Réglages › Listes: the order of the first pass changed with ↑ and ↓, kept, shared, and back to the files' order."""
+    print("== %s, ordre des listes" % scheme)
+    S = scheme + ": order: "
+    site = test_site("site-ordre-" + scheme)
+    httpd, url = serve(site)
+    ctx, page = new_page(browser, errors, scheme)
+    page.goto(url)
+    wait_ready(page)
+    X = ["extra:" + h for h, _, _ in EXTRA]
+    page.click('.tab[data-view="settings"]')
+    o = page.evaluate(ORDER)
+    check(o["rows"] == [] and "Le premier tour parcourt la liste Perso" in nb(o["text"]), S + "one list in the line: no order to choose", o)
+    page.click('.switch[data-deck="extra"]')
+    page.wait_for_timeout(200)
+    o = page.evaluate(ORDER)
+    check(o["rows"] == ["1. Perso", "2. Extra"] and [nb(x) for x in o["small"]] == ["6 mots à voir", "4 mots à voir"] and o["line"] == W + X
+          and o["off"] == ["up:perso", "down:extra"] and not o["reset"] and "dans l’ordre ci-dessous" in o["text"],
+          S + "two lists in the line, in the files' order (first ↑ and last ↓ off)", o)
+    page.click('#list-order [data-lo="up"][data-l="extra"]')
+    page.wait_for_timeout(200)
+    o = page.evaluate(ORDER)
+    q = page.evaluate("() => [study.cur, ...study.queue]")
+    check(o["rows"] == ["1. Extra", "2. Perso"] and o["line"] == X + W and o["lists"] == ["tel", "extra", "perso", "hsk1"] and o["order"] == o["lists"]
+          and o["reset"] and nb(o["toast"]) == "Extra passe avant Perso" and o["focus"] == "down:extra",
+          S + "↑: Extra first, in the line and in LISTS; the focus stays on the list (its ↓)", o)
+    check(q[0] == W[0] and q[1:] == X + W[1:], S + "the card on screen stays, the line behind it follows the new order", q)
+    page.click('.tab[data-view="words"]')
+    page.wait_for_timeout(200)
+    tabs = page.evaluate("() => [...document.querySelectorAll('#wdeck [data-deck]')].map(b => b.dataset.deck)")
+    check(tabs[:3] == ["all", "extra", "perso"], S + "the tabs of Mots in the same order", tabs)
+    page.reload()
+    wait_ready(page)
+    page.click('.tab[data-view="settings"]')
+    o = page.evaluate(ORDER)
+    check(o["rows"] == ["1. Extra", "2. Perso"] and o["line"] == X + W, S + "the order kept after a reload", o)
+    shot(page, "ordre-listes-" + scheme)
+    page.click('#list-order [data-lo="down"][data-l="extra"]')
+    page.wait_for_timeout(200)
+    o = page.evaluate(ORDER)
+    check(o["rows"] == ["1. Perso", "2. Extra"] and o["line"] == W + X and o["focus"] == "up:extra" and o["order"] == ["tel", "perso", "extra", "hsk1"]
+          and not o["reset"], S + "↓: back down, the focus on its ↑; the files' order again: nothing to reset", o)
+    page.click('#list-order [data-lo="up"][data-l="extra"]')
+    page.click('.switch[data-deck="hsk1"]')
+    page.wait_for_timeout(200)
+    o = page.evaluate(ORDER)
+    check(o["rows"] == ["1. Extra", "2. Perso", "3. HSK 1"] and o["line"][:10] == X + W, S + "a list put in the line takes its place in the order", o)
+    page.click('#list-order [data-lo="up"][data-l="hsk1"]')
+    page.wait_for_timeout(200)
+    o = page.evaluate(ORDER)
+    check(o["rows"] == ["1. Extra", "2. HSK 1", "3. Perso"] and o["line"][:4] == X and o["line"][-6:] == W, S + "↑ on the third list", o)
+    page.click('.switch[data-deck="hsk1"]')
+    page.click('.switch[data-deck="perso"]')
+    page.wait_for_timeout(200)
+    o = page.evaluate(ORDER)
+    check(o["rows"] == [] and "Le premier tour parcourt la liste Extra" in nb(o["text"]) and o["lists"] == ["tel", "extra", "hsk1", "perso"],
+          S + "lists out of the line keep their place in the order", o)
+    page.click('.switch[data-deck="perso"]')
+    page.wait_for_timeout(200)
+    page.click('#list-order [data-lo="reset"]')
+    page.wait_for_timeout(200)
+    o = page.evaluate(ORDER)
+    check(o["rows"] == ["1. Perso", "2. Extra"] and o["order"] == [] and o["lists"] == ["tel", "perso", "extra", "hsk1"] and not o["reset"]
+          and nb(o["toast"]) == "Ordre des fichiers rétabli" and o["focus"] == "down:perso", S + "back to the files' order", o)
+    r = page.evaluate("""() => {
+      const ids = (ls, order) => inOrder(ls.map(id => ({ id })), order).map(L => L.id);
+      const n = normalizeState({ v: 2, sched: 1, settings: { delays: [1], listOrder: ['a', 3, 'a', null, 'b'] } }).settings.listOrder;
+      const d = normalizeState({ v: 2, sched: 1, settings: { delays: [1] } }).settings.listOrder;
+      const base = docOf(state), mine = clone(base), theirs = clone(base);
+      theirs.settings.listOrder = ['extra', 'perso'];
+      const both = clone(base); both.settings.listOrder = ['perso', 'extra'];
+      return { known: ids(['tel', 'perso', 'extra', 'hsk1'], ['hsk1', 'extra']), phone: ids(['p-new', 'tel', 'perso', 'extra'], ['tel', 'extra', 'perso']),
+        file: ids(['tel', 'perso', 'new', 'extra'], ['tel', 'extra', 'perso']), none: ids(['a', 'b'], []), n, d, fresh: d !== DEFAULTS.listOrder && DEFAULTS.listOrder.length === 0,
+        shared: 'listOrder' in base.settings, theirs: mergeDocs(base, mine, theirs).settings.listOrder, mine: mergeDocs(base, both, theirs).settings.listOrder,
+        apply: (stateFromDoc(theirs, state), stateFromDoc(theirs, state).settings.listOrder) };
+    }""")
+    check(r["known"] == ["tel", "perso", "hsk1", "extra"] and r["phone"] == ["p-new", "tel", "extra", "perso"] and r["file"] == ["tel", "extra", "perso", "new"]
+          and r["none"] == ["a", "b"], S + "inOrder: a list the order does not know comes after the one before it in the files", r)
+    check(r["n"] == ["a", "b"] and r["d"] == [] and r["fresh"], S + "normalizeState cleans the order (DEFAULTS untouched)", r)
+    check(r["shared"] and r["theirs"] == ["extra", "perso"] and r["mine"] == ["perso", "extra"] and r["apply"] == ["extra", "perso"],
+          S + "the order is shared by the devices (changed on one side: that side; on both: this device's)", r)
+    page.evaluate("() => { const doc = docOf(state); doc.settings.listOrder = ['extra', 'perso']; applyDoc(doc); }")
+    page.wait_for_timeout(200)
+    o = page.evaluate(ORDER)
+    check(o["rows"] == ["1. Extra", "2. Perso"] and o["line"] == X + W, S + "an order come from another device: the line and Réglages follow", o)
+    ctx.close()
+    httpd.shutdown()
+
+
 def main():
     errors = []
     with sync_playwright() as p:
         browser = p.chromium.launch()
+        for scheme in ("light", "dark"):
+            run_order(browser, errors, scheme)
         for scheme in ("light", "dark"):
             run(browser, errors, scheme)
         for scheme in ("light", "dark"):

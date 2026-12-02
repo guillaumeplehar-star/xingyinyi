@@ -16,7 +16,7 @@ Ce que contient le dossier :
 |---|---|
 | `index.html`, `sw.js`, `manifest.webmanifest`, icônes | l’appli |
 | `decks/` | les listes de mots : c’est là que tu ajoutes et corriges des mots |
-| `decks/decks.json` | la liste des listes : nom, fichier, active ou non ; leur ordre est celui du premier tour |
+| `decks/decks.json` | la liste des listes : nom, fichier, active ou non ; leur ordre est celui du premier tour, tant que tu ne le changes pas dans Réglages › Listes |
 | `outils/decks.py` | vérifier une liste, ajouter un mot, compléter le pinyin |
 | `exos/hsk3.json`, `outils/exos.py` | les exercices au format du HSK 3 et les fiches sur l’ordre des mots (onglet HSK), et l’outil qui en ajoute |
 | `exos/oral4.json`, `outils/oral.py`, `outils/scenes.py` | l’oral du HSK 4 et les conversations (onglet HSK), l’outil qui en ajoute, les images |
@@ -186,13 +186,20 @@ et télécharge une voix de bonne qualité.
   compacte et la police restent propres à chaque appareil ; le reste suit la synchronisation (section 7.3). Une police
   absente de l’appareil ne peut pas être choisie (Song n’existe pas sur l’iPhone).
 - **Réglages** : les listes rangées en HSK 2.0, HSK 3.0 et Mes listes ; pour chaque liste, **Réviser** (elle entre dans la file) et **Afficher** (ses mots
-  apparaissent dans Mots › Toutes) ; seaux et délais, nombre de mots par apprentissage et par évaluation, date de l’examen,
+  apparaissent dans Mots › Toutes) et l’ordre du premier tour (↑ et ↓) ; seaux et délais, nombre de mots par apprentissage et par évaluation, date de l’examen,
   publication sur GitHub, voix, mise à jour de l’appli (Appli › Vérifier), sauvegarde.
 
 Le premier tour suit l’ordre des listes actives : d’abord celles créées sur le téléphone (dont
 « Ajoutés ici »), puis Perso, HSK 3, HSK 2 et HSK 1, dans l’ordre de `decks/decks.json`. Dans
 chaque liste, les mots arrivent dans l’ordre des lignes du fichier (pour les listes HSK : du plus
 fréquent au plus rare). Un mot de deux listes actives ne passe qu’une fois, avec la première.
+
+**Changer l’ordre des listes** : dans Réglages › Listes, « Ordre du premier tour » numérote les listes de la
+file et dit combien de mots chacune a encore à voir ; ↑ et ↓ font monter ou descendre une liste. La file
+suit tout de suite (la carte à l’écran reste), et Mots et Progrès rangent les listes de la même façon. L’ordre
+suit la synchronisation ; « Revenir à l’ordre des fichiers » reprend celui de `decks.json`. Une liste
+coupée garde sa place pour le jour où tu la remets dans la file, et une nouvelle liste se range après
+sa voisine dans les fichiers (une liste créée sur le téléphone, en tête).
 
 
 ## 3. Ajouter ou corriger des mots depuis l’ordinateur
@@ -288,7 +295,8 @@ le téléphone et prend le pas sur la liste. Reporte-la dans le fichier pour la 
   HSK, elles, ne changent pas ; Perso et les listes du dépôt qui ne sont pas HSK peuvent aussi
   recevoir des mots depuis le téléphone (en attente de publication).
 
-Les listes du téléphone passent en tête du premier tour. Tant qu’elles ne sont pas publiées,
+Les listes du téléphone passent en tête du premier tour (sauf si tu changes l’ordre dans Réglages ›
+Listes). Tant qu’elles ne sont pas publiées,
 elles n’existent que sur ce téléphone.
 
 ### Publier depuis le téléphone, sans l’ordinateur
@@ -392,7 +400,8 @@ Quand la file est vide, l’écran « File terminée » indique combien de m
 **Pour te concentrer sur le HSK 3** : dans Réglages › Listes, coupe **Réviser** pour HSK 1 et HSK 2. Sinon le
 premier tour passe aussi par leurs 301 mots avant que les révisions commencent. Tu pourras les
 réactiver plus tard : leurs mots entreront alors dans le premier tour, devant les révisions,
-jusqu’à ce qu’ils soient tous passés.
+jusqu’à ce qu’ils soient tous passés. Pour seulement passer le HSK 3 d’abord, garde les trois listes et
+monte-la en tête (Réglages › Listes › Ordre du premier tour, ↑).
 
 ### Changer les délais et le nombre de seaux
 
@@ -735,7 +744,8 @@ dans `decks/decks.json` :
 | `fixe` | `true` pour une liste que le téléphone ne modifie pas (les listes HSK) ; ses mots restent corrigeables |
 | `dictionnaire` | `true` pour un fichier de mots qui ne sont dans aucune liste (`mots.tsv`) |
 
-L’ordre des listes dans `decks.json` est l’ordre du premier tour (après les listes du téléphone).
+L’ordre des listes dans `decks.json` est l’ordre du premier tour (après les listes du téléphone),
+tant que tu ne l’as pas changé dans Réglages › Listes.
 Les champs `mode` et `parJour` des anciennes versions (listes de rappel, mots par jour) ne servent
 plus : un ancien fichier peut les garder, l’appli les ignore et `verifier` te signale que tu peux
 les enlever. Un mot n’est défini qu’une fois (dans la première liste qui le contient) ; les autres
@@ -786,7 +796,7 @@ maintenant** force l’échange.
 
 Ce qui passe d’un appareil à l’autre : la progression de chaque mot, l’historique de Progrès, le
 test complet et l’apprentissage en cours ou en pause, les apprentissages terminés, les
-mots, listes et corrections créés sur un appareil, les réglages (listes actives, seaux, nombres de
+mots, listes et corrections créés sur un appareil, les réglages (listes actives et leur ordre, seaux, nombres de
 mots, date de l’examen, grille, pinyin et couleurs des tons…). Restent propres à chaque appareil : la voix
 (prononciation automatique, vitesse), le thème, la taille du texte, la police, les animations, la liste compacte et le jeton GitHub.
 
@@ -890,7 +900,7 @@ prévient les téléphones qu’une nouvelle version existe.
 - **Le téléphone ne voit pas les nouveaux mots** : l’onglet Actions du dépôt doit montrer une
   publication terminée (coche verte). Ensuite Réglages › Chercher une mise à jour des listes ;
   le message indique un éventuel fichier introuvable. Vérifie aussi que la liste est active et
-  rappelle-toi que le premier tour suit l’ordre des listes, puis celui des lignes.
+  rappelle-toi que le premier tour suit l’ordre des listes (Réglages › Listes), puis celui des lignes.
 - **Les révisions ne commencent pas** : le premier tour n’est pas fini (Progrès indique combien
   de mots il reste à voir). Désactive les listes que tu ne veux pas parcourir maintenant, HSK 1
   et HSK 2 par exemple (section 5).

@@ -234,12 +234,13 @@ def main():
               outs: [...document.querySelectorAll('#bucket-settings output')].map(o => o.textContent),
               bk: [...document.querySelectorAll('#bucket-btns [data-bk]')].map(b => b.dataset.bk),
               order: document.querySelector('#new-order').textContent,
+              rows: [...document.querySelectorAll('#list-order .set b')].map(b => b.textContent),
               ev: document.querySelector('#eval-val').textContent,
             })""")
             check(se["old"] == 0, "%s: no daily quota nor 优 button left" % scheme, se["old"])
             check(se["steppers"] == 6 and [nb(o) for o in se["outs"]] == DELAYS_OUT and se["bk"] == ["add", "remove"] and se["ev"] == "20",
                   "%s: buckets settings (6 delays, add / remove)" % scheme, se)
-            check("HSK 3, puis HSK 2, puis HSK 1" in se["order"], "%s: first pass order explained" % scheme, se["order"])
+            check("ordre ci-dessous" in se["order"] and se["rows"] == ["1. HSK 3", "2. HSK 2", "3. HSK 1"], "%s: first pass order shown" % scheme, se)
 
             if scheme == "light":
                 print("== new card from the header and from an empty search")

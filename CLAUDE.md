@@ -116,7 +116,8 @@ l'iPhone : Réglages › Appli › Vérifier. Le téléphone peut lui aussi écr
   20, de 5 à 100), `learnSize` (mots par apprentissage, 20, de 5 à 50),
   `startFace`, `autoAudio`, `rate`, `toneColors`, `exDetails` (traduction de l'exemple ouverte d'office
   sous la carte), `hskTalk` (conversations : `pas` à pas, d'une traite `suite`), `hskGram` (HSK 4, grammaire : `ordre` remettre dans l'ordre, `trad` traduire), `hskPen` (HSK 4, écriture : `papier`, `ecran` ; propre à l'appareil), `hskBook` (HSK 4, examen sur papier : le cahier `papier` imprimé ou à l'`ecran` ; propre à l'appareil), `exOnForm` (phrase sur les faces : caractères sur 形, pinyin sur 音 ; le nom est resté), `exam`, `hskWrite`
-  (HSK, écriture partie 2 : `main` dessinée, `clavier` choisie parmi des homophones) ; Affichage :
+  (HSK, écriture partie 2 : `main` dessinée, `clavier` choisie parmi des homophones), `listOrder` (ids des listes dans l'ordre
+  choisi dans Réglages › Listes, `[]` : celui des fichiers ; partagé par la synchronisation ; `inOrder`) ; Affichage :
   `theme` (`auto`, `light` Cahier, `paper`, `sepia`, `contrast`, `dark` Tableau noir, `night`), `textSize` (`s`, `m`, `l`,
   `xl`), `zhFont` (`kai`, `hei`, `song`), `grid` (`tian`, `mi`, `none`), `pinyinNum`, `tonePalette` (`app`, `pleco`, `mdbg` ;
   « Aucune » = `toneColors` faux), `motion` (`auto`, `full`, `reduce`), `compact` ; `normalizeState` remet une valeur inconnue
@@ -173,7 +174,9 @@ l'iPhone : Réglages › Appli › Vérifier. Le téléphone peut lui aussi écr
   Entrée de decks.json : `{id, nom, fichier, actif, afficher, fixe, dictionnaire}` (`afficher` vrai par défaut ;
   `fixe` : liste HSK, le téléphone ne la change pas ; `dictionnaire` : fichier de mots sans liste, pas dans `LISTS`) ;
   les anciens champs `mode` et `parJour` sont ignorés. `rebuildDeck` : `DEFS` (définitions d'origine, `original`),
-  `DECK` (dictionnaire, corrections appliquées), `LISTS` (listes du téléphone puis `BASE` : ordre du premier tour),
+  `DECK` (dictionnaire, corrections appliquées), `LISTS` (listes du téléphone puis `BASE`, ou l'ordre de `settings.listOrder` :
+  `inOrder`, une liste qu'il ne connaît pas se range après sa voisine dans les fichiers, `filesOrder` ; ordre du premier tour,
+  des onglets de Mots, de Progrès, de `w.lists`),
   `L.words` (objets de `DECK`, sans doublon), `L.fileIds` (ids du fichier seul), `w.lists`, `BYID`, `LISTBYID`,
   `FIXED`. `resolveRef` (un mot d'une liste figée d'abord), `refText` (renvoi le plus court qui ne peut désigner aucun
   autre mot du dictionnaire, mots du téléphone compris : caractères seuls, puis avec le pinyin, sinon l'id), `pyKey` (lecture, accents
@@ -286,7 +289,9 @@ l'iPhone : Réglages › Appli › Vérifier. Le téléphone peut lui aussi écr
   px du `<style>` sont écrites `calc(Npx * var(--tz,1))` (`max(16px, …)` pour les champs), sauf l'en-tête et le menu ;
   `fit()` et `fitSlip` multiplient leurs tailles de départ par le facteur. Grille : `cellsHTML` met dans chaque case un
   `svg.mzg` (diagonales du 米字格). Réglages (`renderSettings`) :
-  `#new-order`, `#deck-settings` (`.switch[data-deck]`), seaux `#bucket-settings`
+  `#new-order`, `#list-order` (« Ordre du premier tour » : `orderLists` les listes de la file, `orderHTML`, boutons
+  `data-lo` = `up`/`down` (`data-l` la liste : `moveList`, le focus reste sur la liste) et `reset`), `#deck-settings`
+  (`.switch[data-deck]`), seaux `#bucket-settings`
   (`bucketRowsHTML`, `button[data-delay][data-b]`, `stepDelay` sur `DELAY_STEPS`) et
   `#bucket-btns` (`bucketBtnsHTML`, `data-bk` = `add`/`remove`/`reset`), `#eval-minus`/`#eval-plus`.
   Mots (`renderWords`, `renderDeckTabs`) : onglet `all` « Toutes » (mots des listes affichées, une fois chacun, puis
@@ -572,7 +577,7 @@ l'iPhone : Réglages › Appli › Vérifier. Le téléphone peut lui aussi écr
 1. `py tests\test_seance.py` (dont l'écran d'ordinateur, 1366 × 768), `py tests\test_seaux.py`, `py tests\test_listes.py`, `py tests\test_dico.py`, `py tests\test_affichage.py`, `py tests\test_dessin.py`, `py tests\test_hsk.py` et, si la
    synchronisation change, `py tests\test_sync.py` et `node tests\test_serveur_sync.mjs` ; ajoute un test
    pour toute nouvelle fonction. Tout changement du planning (seaux, file, évaluation, migration)
-   passe par `tests/test_seaux.py`.
+   passe par `tests/test_seaux.py` (l'ordre des listes aussi : `run_order`).
 2. Regarde le résultat : captures dans `tests/sortie/captures`, ou `py -m http.server 8000` avec les
    outils de développement du navigateur en mode iPhone (390 × 844), en clair et en sombre.
 3. Si le format des cartes ou du planning change encore : incrémente `SCHED` et écris la migration
@@ -581,4 +586,4 @@ l'iPhone : Réglages › Appli › Vérifier. Le téléphone peut lui aussi écr
 
 ## Idées en attente
 
-- Ordre des listes (donc du premier tour) modifiable depuis le téléphone.
+Aucune pour l'instant.
