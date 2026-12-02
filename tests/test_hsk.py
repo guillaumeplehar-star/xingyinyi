@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Onglet HSK : les caractères à écrire à la main, l'oral, l'atelier d'écriture, les fiches de grammaire, l'écoute et la lecture (HSK 4, 3.0 ; micro simulé), les parties du HSK 3 (2.0) sans les images, en exercice
+"""Onglet HSK : les caractères à écrire à la main, l'oral, l'atelier d'écriture, les fiches de grammaire, l'écoute et la lecture, l'examen sur papier (HSK 4, 3.0 ; micro simulé), les parties du HSK 3 (2.0) sans les images, en exercice
 (corrigé à chaque question) et en examen blanc.
 
     py tests\\test_hsk.py
@@ -33,6 +33,9 @@ window.__said = [];
 CUR = """() => { const r = state.hskRun, p = r.pages[r.i], it = hskItem(p);
   return { k: p.k, id: p.id, perm: p.perm || null, cands: p.cands || null, it, i: r.i, sec: r.sec, chk: r.chk.includes(r.i) }; }"""
 DATA = json.load(open(os.path.join(REPO, "exos", "hsk3.json"), encoding="utf-8"))
+# the exercises of the papers kept (exam on paper): in no practice before
+EXAM4 = json.load(open(os.path.join(REPO, "exos", "exam4.json"), encoding="utf-8"))
+KEPT = {i for S in EXAM4["sujet"] if S.get("garde") for k, v in S.items() if isinstance(v, list) for i in v}
 # the themes where the text of a selector is under 4.5 : 1 on the page or around it
 CONTRAST = """(sel) => {
   const root = document.documentElement, was = root.getAttribute('data-theme'), low = [], d = document.body.appendChild(document.createElement('div'));
@@ -289,7 +292,7 @@ def speaking(p, errors):
     check(len(data["rep"]) >= 20 and len(data["img"]) >= 10 and len(data["ask"]) >= 20 and len(data["dia"]) >= 16, "texts, pictures, questions, conversations")
     open_hsk(page)
     home = nb(page.inner_text("#hsk-home"))
-    check("0 sur 20 réussis" in home and page.locator('.hsk-part[data-part="dia"]').count() == len(data["dia"]) and home.count("jamais faite") == len(data["dia"]),
+    check("0 sur %d réussis" % sum(x["id"] not in KEPT for x in data["rep"]) in home and page.locator('.hsk-part[data-part="dia"]').count() == len(data["dia"]) and home.count("jamais faite") == len(data["dia"]),
           "the home: the three parts of the test, the conversations")
     no_overflow(page, "home, speaking")
 
@@ -514,7 +517,7 @@ def writing(browser, errors):
     check(all(it["svg"] == scenes_ecrit.svg(it["id"][4:]) for it in data["phr"]), "the pictures are those of the tool")
     open_hsk(page)
     home = nb(page.inner_text("#hsk-home"))
-    check("0 sur 40 réussis" in home and "0 sur 24 réussis" in home and "Écriture blanche" in home, "the home: the two parts of the test, the mock test")
+    check(all("0 sur %d réussis" % sum(x["id"] not in KEPT for x in data[k]) in home for k in ("phr", "txt")) and "Écriture blanche" in home, "the home: the two parts of the test, the mock test")
     no_overflow(page, "home, writing")
 
     # the checks of a text typed: nothing said of the models nor of right sentences, the faults of the method found
@@ -905,7 +908,7 @@ def listening_reading(browser, errors):
     home = page.locator('.section:has([data-part="t1"])')
     check(home.locator(".hsk-part").count() == 9 and [b.get_attribute("data-part") for b in home.locator(".hsk-part").all()] == PARTS, "nine parts, in the exam's order")
     row = nb(page.inner_text('.hsk-part[data-part="t4"]'))
-    check("0 sur %d faites" % sum(len(it["qs"]) for it in data["t4"]) in row, "each with its questions, not its texts", row)
+    check("0 sur %d faites" % sum(len(it["qs"]) for it in data["t4"] if it["id"] not in KEPT) in row, "each with its questions, not its texts", row)
     no_overflow(page, "home, HSK 4")
 
     def line_of(it):                                  # what is said of a page
@@ -1207,6 +1210,256 @@ def listening_reading(browser, errors):
     httpd.shutdown()
 
 
+def paper(browser, errors):
+    """HSK 4 (3.0): the exam on paper (the papers, the booklet and the sheet printed, its phases, the answers copied, its result)."""
+    site = fresh_copy("site-hsk-papier")
+    httpd, url = serve(site)
+    ctx, page = new_page(browser, errors)
+    ctx.add_init_script(VOICE)
+    page.goto(url)
+    wait_ready(page)
+    print("HSK 4 (3.0): the exam on paper")
+    sys.path.insert(0, os.path.join(REPO, "outils"))
+    import exam4 as tool
+    data = tool.load()
+    check(len(data["sujet"]) == 4 and sum(S.get("garde", 0) for S in data["sujet"]) == 2, "four papers, two kept")
+    twice = json.loads(json.dumps(data))
+    twice["sujet"][1]["r3"][0] = twice["sujet"][0]["r3"][0]
+    twice["sujet"][2]["t4"].pop()
+    bad = tool.problems(twice)
+    check(any("déjà dans" in x for x in bad) and any("t4" in x and "au lieu de" in x for x in bad), "an exercise in two papers, a question missing: refused", bad[:3])
+    open_hsk(page)
+    get = "() => papers().map(S => ({ id: S.id, code: papCode(papOf(S.id)), pages: papPages(papOf(S.id)) }))"
+    first = page.evaluate(get)
+    check(all(sum(page.evaluate("(p) => hskQids(p).length", x) for x in S["pages"]) == 64 for S in first) and len({S["code"] for S in first}) == 4, "64 questions each, a code each", [S["code"] for S in first])
+    lets = [p["perm"].index(0) for S in first for p in S["pages"] if p["k"] in ("t1", "t2", "t3", "r3")]
+    check(all(lets.count(n) >= len(lets) / 8 for n in range(4)), "the right answer at every letter", [lets.count(n) for n in range(4)])
+    page.reload()
+    wait_ready(page)
+    open_hsk(page)
+    check(page.evaluate(get) == first, "always the same, its code too")
+
+    # the papers kept: in no practice
+    res = page.evaluate("""() => { const kept = papHeld(), seen = new Set();
+        for (let i = 0; i < 40; i++) for (const k of [...HSK_PARTS.ex4.mock, 'phr', 'txt', 'rep', 'img', 'ask']) for (const p of hskPick(k, HSK_PARTS[k].n, undefined, HSK_PARTS[k].sizes)) seen.add(p.id);
+        for (const k of [...HSK_PARTS.ex4.mock, 'phr', 'txt', 'rep', 'img', 'ask']) for (const it of hskPool(k)) seen.add(it.id);
+        return { n: kept.size, met: [...seen].filter(x => kept.has(x)), open: [...seen].length }; }""")
+    check(res["n"] == len(KEPT) and res["met"] == [], "the questions of the papers kept are in no practice", res)
+    check(page.locator(".wri-list [data-part='txt']").count() == sum(t["id"] not in KEPT for t in json.load(open(os.path.join(REPO, "exos", "ecrit4.json"), encoding="utf-8"))["txt"]), "nor in the list of subjects")
+    home = page.locator('.section:has([data-suj="sujet-1"])')
+    text = nb(home.inner_text())
+    check(home.locator("[data-suj]").count() == 4 and "sujets 3 et 4 sont gardés" in text and text.count("Gardé") == 2 and text.count("jamais passé") == 4, "the home: four papers", text[:500])
+    no_overflow(page, "home, papers")
+
+    # printed
+    page.evaluate("() => { window.__prints = 0; window.print = () => { window.__prints++; }; }")
+    page.click('[data-suj="sujet-2"]')
+    page.wait_for_selector("#pap-seg .seg")
+    sheet = nb(page.inner_text("#sheet-body"))
+    code = next(S["code"] for S in first if S["id"] == "sujet-2")
+    check(code in sheet and "Commencer l’écoute" in sheet, "a paper: its code, what to print, begin")
+    page.click('[data-pp="cahier"]')
+    page.wait_for_function("() => __prints === 1")
+    S2 = next(S for S in data["sujet"] if S["id"] == "sujet-2")
+    by = {x["id"]: x for k in tool.PARTS for x in data[k]}
+    pr = page.evaluate("() => ({ n: [...document.querySelectorAll('#print [data-n]')].map(x => +x.dataset.n), text: document.querySelector('#print').textContent, pics: document.querySelectorAll('#print .pb-pic svg').length })")
+    check(pr["n"] == [n for n in range(1, 71) if not 58 <= n <= 64] and all("（%d）" % n in pr["text"] for n in range(58, 65)) and pr["pics"] == 5, "the booklet: the questions 1 to 70, five pictures", pr["n"])
+    heard = [d["zh"] for k in ("t1", "t2") for i in S2[k] for d in by[i]["dia"]] + [by[i]["t"]["zh"] for k in ("t3", "t4") for i in S2[k]] + [q["q"]["zh"] for i in S2["t4"] for q in by[i]["qs"]]
+    check(not any(h in pr["text"] for h in heard) and all(by[i]["txt"]["zh"] in pr["text"] for i in S2["r3"] + S2["r4"]) and "Code" in pr["text"] and code in pr["text"], "what is heard is not printed, what is read is; its code")
+    ok = page.evaluate("""() => { const S = papOf('sujet-2'), bad = []; papPages(S).forEach((p, i) => { const it = HSK_BY.get(p.id), ns = hskNums({ kind: 'exam', k: 'pap', pages: papPages(S) }, i);
+        if (it.opts || it.qs) ns.forEach((n, j) => { const li = [...document.querySelectorAll(`#print .pb-q[data-n="${n}"] .pb-o .zh`)].map(x => x.textContent), x = hskAsk(it, j); if (li.join() !== [0, 1, 2, 3].map(l => x.opts[papVal(p, it, j, l)].zh).join()) bad.push(n); });
+        if (it.items) { const bank = [...document.querySelectorAll('#print .pb-bank')].find(b => b.textContent.includes(it.mots[0])); if ([...bank.querySelectorAll('.zh')].map(x => x.textContent).join() !== [0, 1, 2, 3, 4].map(l => papVal(p, it, 0, l)).join()) bad.push(p.id); } });
+        return bad; }""")
+    check(ok == [], "the letters printed are those the app corrects", ok)
+    page.click('[data-pp="feuille"]')
+    page.wait_for_function("() => __prints === 2")
+    pa = page.evaluate("() => [...document.querySelectorAll('#print .pa-q')].map(x => [x.querySelector('b').textContent, x.querySelectorAll('i').length])")
+    sizes = [len(by[i]["parts"]) for i in S2["r5"]]
+    check([int(a) for a, _ in pa] == list(range(1, 65)) and [n for _, n in pa] == [4] * 32 + [5] * 10 + [4] * 15 + [sizes[0]] * sizes[0] + [sizes[1]] * sizes[1] and page.locator("#print .wp-r i").count() == 220, "the answer sheet: 64 lines of letters, then the writing", pa[-9:])
+    page.emulate_media(media="print")
+    check(page.locator("#print .pa").is_visible() and not page.locator("#view-hsk").is_visible(), "alone on the paper")
+    page.emulate_media(media="screen")
+
+    # the listening, the booklet on the screen
+    page.click('[data-book="ecran"]')
+    check(page.evaluate("() => [state.settings.hskBook, 'hskBook' in docOf(state).settings]") == ["ecran", False], "the booklet on the screen: this device's own choice")
+    page.evaluate(PACE)
+    page.evaluate("() => { __said.length = 0; }")
+    page.click("[data-pgo]")
+    page.wait_for_function("() => hsk.heard === 'À toi de répondre…'")
+    said = [x["text"] for x in page.evaluate("() => __said")]
+    d1 = by[S2["t1"][0]]
+    check("三十二题" in said[0] and said[2:] == ["第1题。"] + [d["zh"] for d in d1["dia"]] + ["问：" + d1["q"]["zh"]], "announced, then the first recording, once", said)
+    check(page.locator(".pap-book .pb-g.on").count() == 1 and page.locator(".pap-book .pb-g.on [data-n='1']").count() == 1 and page.locator(".pap-book [data-n]").count() == 32 and nb(page.inner_text(".pap-now")) == "Question 1 sur 32", "the booklet on the screen, the question marked")
+    check(page.locator('#hsk-page [data-hsk="next"], #hsk-page [data-hsk="p-go"], #hsk-page [data-a]').count() == 0, "nothing to answer, nothing to skip")
+    no_overflow(page, "on paper, listening")
+    shot(page, "hsk4-papier-ecoute")
+    page.evaluate("() => { hskQuiet(); state.hskRun.i = state.hskRun.pages.findIndex(p => p.k === 't4'); __said.length = 0; renderHsk(true); }")
+    page.wait_for_function("() => hsk.heard === 'À toi de répondre à la question 20…'")
+    said = [x["text"] for x in page.evaluate("() => __said")]
+    check(said[0] == "第20到21题。" and said[-1] == "第20题：" + by[S2["t4"][0]]["qs"][0]["q"]["zh"], "a text with two questions: their numbers said", said)
+    page.evaluate("() => hskPause(true)")                 # the screen goes off
+    check(page.evaluate("() => state.hskRun.pause") and "en pause : sujet 2, écoute, question 20" in nb(page.inner_text("#hsk-home")), "the screen off while it listens: it waits")
+    page.reload()
+    wait_ready(page)
+    open_hsk(page)
+    page.evaluate(PACE)
+    page.evaluate("() => { __said.length = 0; }")
+    page.click('[data-hsk="resume"]')
+    page.wait_for_function("() => hsk.heard === 'À toi de répondre à la question 20…'")
+    check(page.evaluate("() => __said.length") == 0 and page.evaluate("() => [state.hskRun.g, state.hskRun.ph]") == ["sujet-2", "ecoute"], "taken up there after a reload, nothing said again")
+    page.evaluate("() => { hskQuiet(); state.hskRun.i = state.hskRun.pages.findLastIndex(p => p.k === 't4'); state.hskRun.step = null; hsk.heard = ''; __said.length = 0; Object.defineProperty(hsk, 'pace', { configurable: true, get: () => 0.002, set() {} }); renderHsk(true); }")
+    page.wait_for_function("() => state.hskRun.ph === 'report'")
+    page.evaluate(NOPACE)
+
+    # the timed phases
+    page.evaluate("() => { hskTime(state.hskRun); renderHsk(true); }")
+    page.wait_for_function("() => document.querySelector('#pap-t').textContent.length > 3")
+    check(page.inner_text("#pap-t") in ("5:00", "4:59") and "Report" in page.inner_text(".pap-steps [aria-current]") and page.locator(".pap-book").count() == 0, "after the listening: five minutes to copy the answers", page.inner_text("#pap-t"))
+    page.click('[data-hsk="p-go"]')
+    check("Il reste 4 minutes" in nb(page.inner_text("#pap-confirm")), "before its time: asked first", nb(page.inner_text("#pap-confirm")))
+    page.evaluate("() => { __said.length = 0; }")
+    page.click('[data-hsk="p-go-yes"]')
+    page.wait_for_function("() => __said.length > 0")
+    check(page.evaluate("() => [state.hskRun.ph, __said[0].text.startsWith('阅读考试现在开始')]") == ["lecture", True] and page.locator(".pap-book .pb-bank").count() == 2, "the reading, said; its questions on the screen")
+    no_overflow(page, "on paper, reading")
+    shot(page, "hsk4-papier-lecture")
+    page.evaluate("() => hskPause(true)")
+    check(page.evaluate("() => state.hskRun.pause") is False and page.evaluate("() => !!papLive()"), "the screen off: the reading's time goes on")
+    page.evaluate("() => { __said.length = 0; state.hskRun.ends = Date.now() + 299500; hskClock(); hskClock(); }")
+    check(page.evaluate("() => __said.filter(x => x.text.includes('五分钟')).length") == 1 and "Encore 5 minutes" in nb(page.inner_text("#toast")), "five minutes left: said once")
+    page.click('.tab[data-view="words"]')
+    open_hsk(page)
+    check("sujet 2, lecture, encore 5 minutes" in nb(page.inner_text("#hsk-home")), "another view: it waits, its time too")
+    page.click('[data-hsk="resume"]')
+    page.evaluate("() => { state.hskRun.ends = Date.now() - 1000; hskClock(); }")
+    check(page.evaluate("() => state.hskRun.ph") == "ecriture" and page.locator(".pap-book .pb-pic svg").count() == 5 and "lecture finie" in page.inner_text("#toast"), "its time up: the writing, its pictures")
+    no_overflow(page, "on paper, writing")
+    shot(page, "hsk4-papier-ecriture")
+    page.evaluate("() => { const r = state.hskRun; r.ph = 'lecture'; r.ends = Date.now() - 3600e3; hskClock(); }")
+    check(page.evaluate("() => [state.hskRun.ph, state.hskRun.pause, Math.round(state.hskRun.left / 60e3)]") == ["ecriture", True, 25], "seen an hour later: the writing has not begun")
+    page.click('[data-hsk="resume"]')
+    page.evaluate("() => { state.hskRun.ends = Date.now() - 1000; hskClock(); }")
+    check(page.evaluate("() => state.hskRun.ph") == "fin" and "pose ton stylo" in page.inner_text("#toast"), "the end of the written exam")
+    no_overflow(page, "on paper, what is left")
+
+    # the writing and the speaking: exercises that come back here
+    page.click('[data-hsk="p-ecr"]')
+    page.wait_for_selector(".wri-mot")
+    check(page.evaluate("() => [state.hskRun.k, state.hskRun.shown, state.hskRun.back.g, state.hskRun.pages.map(p => p.id).join()]") == ["ecr", True, "sujet-2", ",".join(S2["phr"] + S2["txt"])], "the copy beside the models, its own questions")
+    page.click("#hsk-stop")
+    page.click('[data-hsk="w-stop"]')
+    page.wait_for_selector(".pap-ph")
+    check(page.evaluate("() => [state.hskRun.k, state.hskRun.ph, state.hskRun.marks.ecr]") == ["pap", "fin", None], "stopped before anything is judged: back to the exam")
+    page.click('[data-hsk="p-ecr"]')
+    for n in range(6):
+        page.click('[data-hsk="w-rate"][data-v="%d"]' % (0 if n == 1 else 1))
+    page.wait_for_selector(".hsk-score")
+    check(page.locator('#hsk-page [data-hsk="again"]').count() == 0 and page.locator('#hsk-page [data-part]').count() == 0, "judged: on to the exam, nothing else")
+    page.reload()
+    wait_ready(page)
+    open_hsk(page)
+    page.click('[data-hsk="home"]')
+    page.wait_for_selector(".pap-m")
+    check(page.evaluate("() => [state.hskRun.k, state.hskRun.marks.ecr]") == ["pap", 90] and page.input_value('[data-mark="ecr"]') == "90", "after a reload too: its mark, 10 a sentence, 50 the text")
+    page.fill('[data-mark="ecr"]', "72")
+    check(page.evaluate("() => state.hskRun.marks.ecr") == 72, "a mark of one's own")
+    page.click('[data-hsk="p-oral"]')
+    page.wait_for_selector("#hsk-page .hsk-n")
+    page.click("#hsk-stop")
+    page.wait_for_selector(".pap-ph")
+    check(page.evaluate("() => [state.hskRun.k, state.hskRun.marks.oral]") == ["pap", None], "the speaking stopped at once: back to the exam too")
+    page.evaluate("() => { hsk.pace = 0.002; }")
+    page.click('[data-hsk="p-oral"]')
+    page.wait_for_selector('[data-hsk="o-end"]', timeout=20000)
+    check(page.evaluate("() => state.hskRun.pages.map(p => p.id).join()") == ",".join(S2["rep"] + S2["img"] + S2["ask"]), "the speaking test of the paper")
+    page.click('[data-hsk="o-rate"][data-v="0"] >> nth=0')
+    page.click('[data-hsk="o-end"]')
+    page.wait_for_selector(".hsk-score")
+    page.click('[data-hsk="home"]')
+    page.wait_for_selector('[data-mark="oral"]')
+    check(page.evaluate("() => state.hskRun.marks") == {"ecr": 72, "oral": 80}, "its mark, 20 a question")
+
+    # the answers copied
+    page.click('[data-hsk="p-saisie"]')
+    check(page.locator(".pap-a").count() == 64 and "0 sur 64" in nb(page.inner_text("#pap-n")), "64 lines of letters to copy")
+    low = page.evaluate(CONTRAST, "#hsk-page .pap-q .num")
+    check(low == [], "their numbers can be read", low)
+    no_overflow(page, "on paper, the answers")
+    keys = page.evaluate("""() => { const r = state.hskRun; return r.pages.flatMap(p => { const it = hskItem(p); return hskQids(p).map((q, j) => [...papLetters(p, it)].findIndex((_, n) => hskRight(p, j, papVal(p, it, j, n)))); }); }""")
+    check(min(keys) == 0 and max(keys) == 4 and len(keys) == 64, "a right letter for every question", keys)
+    keys[0] = (keys[0] + 1) % 4                          # two wrong ones
+    keys[40] = (keys[40] + 1) % 5
+    for n in keys[:40]:
+        page.keyboard.press("abcde"[n])
+    rows = page.locator(".pap-a")
+    for i in range(40, 63):
+        rows.nth(i).locator("button").nth(keys[i]).click()
+    check("63 sur 64" in nb(page.inner_text("#pap-n")), "copied with the keyboard, then by touch", page.inner_text("#pap-n"))
+    b = rows.nth(5).locator("button").nth(keys[5])
+    b.click()
+    off = page.evaluate("() => papDone(state.hskRun)")
+    b.click()
+    check(off == 62 and page.evaluate("() => papDone(state.hskRun)") == 63, "touched again: taken back")
+    shot(page, "hsk4-papier-reponses")
+    page.click('[data-hsk="p-fin"]')
+    check("63/64" in nb(page.inner_text("#hsk-page")), "what is copied is kept")
+    page.click('[data-hsk="p-end"]')
+    check("1 réponse n’est pas recopiée : elle comptera" in nb(page.inner_text("#pap-confirm")), "an answer not copied: said", nb(page.inner_text("#pap-confirm")))
+    page.click('[data-hsk="p-no"]')
+    page.click('[data-hsk="p-end"]')
+    page.click('[data-hsk="p-end-yes"]')
+    page.wait_for_selector(".hsk-score")
+    end = nb(page.inner_text("#hsk-page"))
+    log = page.evaluate("() => state.hskLog[0]")
+    check(log["k"] == "pap" and log["g"] == "sujet-2" and log["pts"] == [97, 94, 72, 80] and len(log["ok"]) == 61 and len(log["ko"]) == 3, "its result, four marks", log)
+    check("263" in end and "sur 300" in end and "Écrit réussi" in end and "Oral réussi" in end and page.locator("table.dt tr").count() == 5 and page.locator(".hsk-miss").count() == 3, "the end: over 300, the speaking apart, what to see again", end[:300])
+    no_overflow(page, "on paper, the end")
+    shot(page, "hsk4-papier-fin")
+    page.click('[data-hsk="home"]')
+    last = nb(page.inner_text(".hsk-log li >> nth=0"))
+    check("Examen sur papier · sujet 2" in last and "263/300" in last and "oral 80 : réussi" in last and "263/300" in nb(page.inner_text('[data-suj="sujet-2"]')), "in the results, beside the paper", last)
+    page.click('[data-suj="sujet-2"]')
+    check(page.evaluate("() => state.hskLog.filter(e => e.k === 'oral' || e.k === 'ecr').length") == 2, "the speaking and the writing too")
+    page.keyboard.press("Escape")
+    page.reload()
+    wait_ready(page)
+    check(page.evaluate("() => state.hskLog[0].pts") == [97, 94, 72, 80], "kept")
+
+    # a paper kept is released once done; not done: no mark
+    open_hsk(page)
+    res = page.evaluate("""() => { const before = papHeld().has('t1-022');
+        hskStart('exam', 'pap', 'sujet-4'); const r = state.hskRun; hskQuiet(); r.ph = 'fin'; r.ans['t1-022'] = 0; hskFinish();
+        return { before, after: papHeld().has('t1-022'), three: papHeld().has('t1-015'), pts: state.hskLog[0].pts, end: document.querySelector('#hsk-page').textContent }; }""")
+    check(res["before"] and not res["after"] and res["three"] and res["pts"][2:] == [None, None] and "sur 200" in res["end"] and "pas passé" in res["end"], "a paper kept, done: its questions are released; no writing, no speaking: no mark", res["pts"])
+    page.click('[data-hsk="home"]')
+    check("/200" in nb(page.inner_text(".hsk-log li >> nth=0")), "over 200 then")
+    res = page.evaluate("""() => { const run = { kind: 'exam', k: 'pap', g: 'sujet-1', ph: 'lecture', marks: { ecr: 140, oral: 'x' }, pages: papPages(papOf('sujet-1')), start: 5 };
+        const a = cleanHskRun(run), b = cleanHskRun({ kind: 'part', k: 'oral', pages: [{ k: 'rep', id: 'rep-001' }], back: run }), c = cleanHskRun({ ...run, ph: 'x', marks: null }), d = cleanHskRun({ kind: 'part', k: 'oral', pages: [{ k: 'rep', id: 'rep-001' }], back: { kind: 'part', k: 't1', pages: [{ k: 't1', id: 't1-001' }] } });
+        const e = { start: 9, at: 9, k: 'pap', g: 'sujet-1', ok: ['q'], ko: [], pts: [1, 2, null, 300] };
+        return { g: a.g, ph: a.ph, m: a.marks, back: b.back.k + b.back.g, odd: [c.ph, c.marks], none: 'back' in d, pts: cleanHskLog([e])[0].pts, kept: Object.keys(handBack({ 7: { start: 7, at: 7, k: 't1', ok: ['q'], ko: [] } }, { 9: e }, true)) }; }""")
+    check(res == {"g": "sujet-1", "ph": "lecture", "m": {"ecr": 100, "oral": None}, "back": "papsujet-1", "odd": ["ecoute", {"ecr": None, "oral": None}], "none": False, "pts": [1, 2, None, 100], "kept": ["7", "9"]}, "read again: cleaned; an older version does not lose its result", res)
+    # dropped
+    page.evaluate("() => { hskStart('exam', 'pap', 'sujet-1'); hskPause(); }")
+    check(page.locator("[data-suj]").count() == 0 and page.locator('[data-hsk="resume"]').count() == 1, "paused: its box instead of the papers")
+    page.click('[data-hsk="drop"]')
+    page.click('[data-hsk="drop-yes"]')
+    check(page.locator("[data-suj]").count() == 4 and page.evaluate("() => state.hskRun") is None, "dropped: the papers again")
+    # without a voice
+    page.evaluate("() => { tts.ok = false; }")
+    page.click('[data-suj="sujet-1"]')
+    check(page.locator("[data-pgo]").is_disabled() and "Pas de voix" in nb(page.inner_text("#sheet-body")), "without a voice: it cannot begin here")
+    ctx.close()
+    # the same paper on the computer
+    ctx, page = new_page(browser, errors, size=(1280, 800), mobile=False)
+    page.goto(url)
+    wait_ready(page)
+    open_hsk(page)
+    check(page.evaluate(get) == first, "the same paper, the same code on the computer")
+    ctx.close()
+    httpd.shutdown()
+
+
 def main():
     site = fresh_copy("site-hsk")
     httpd, url = serve(site)
@@ -1219,6 +1472,7 @@ def main():
         grammar(browser, errors)
         lexicon()
         listening_reading(browser, errors)
+        paper(browser, errors)
         ctx, page = new_page(browser, errors)
         ctx.add_init_script(VOICE)
         page.goto(url)

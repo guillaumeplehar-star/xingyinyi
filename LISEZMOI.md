@@ -21,7 +21,7 @@ Ce que contient le dossier :
 | `exos/hsk3.json`, `outils/exos.py` | les exercices au format du HSK 3 et les fiches sur l’ordre des mots (onglet HSK), et l’outil qui en ajoute |
 | `exos/oral4.json`, `outils/oral.py`, `outils/scenes.py` | l’oral du HSK 4 et les conversations (onglet HSK), l’outil qui en ajoute, les images |
 | `exos/gram4.json`, `outils/gram.py` | les fiches de grammaire du HSK 4 (onglet HSK), l’outil qui en ajoute |
-| `exos/exam4.json`, `outils/exam4.py` | l’écoute et la lecture du HSK 4 (onglet HSK), l’outil qui en ajoute |
+| `exos/exam4.json`, `outils/exam4.py` | l’écoute et la lecture du HSK 4 (onglet HSK), les sujets de l’examen sur papier, l’outil qui en ajoute |
 | `exos/ecrit4.json`, `outils/ecrit.py`, `outils/scenes_ecrit.py` | l’atelier d’écriture du HSK 4 (onglet HSK), l’outil qui y ajoute des phrases et des textes, les images |
 | `fonts/` | polices LXGW WenKai et Andika (licence libre, voir `fonts/OFL.txt`) |
 | `CLAUDE.md`, `tests/`, `outils/version_appli.py` | pour faire évoluer l’appli avec Claude Code (section 9) |
@@ -172,7 +172,7 @@ et télécharge une voix de bonne qualité.
   il sera fini à ton rythme, le rythme à tenir avant l’examen, le nombre de mots dans chaque seau
   et les révisions prévues sur la semaine. C’est aussi là que tu lances un **apprentissage**, une **évaluation**, un
   **test complet**, un test **nouveau sens** ou un **entraînement libre** (section 5).
-- **HSK** : les 400 caractères à savoir écrire à la main pour le HSK 4 (3.0), ses fiches de grammaire, l’écoute et la lecture, un atelier d’écriture, l’oral et des
+- **HSK** : les 400 caractères à savoir écrire à la main pour le HSK 4 (3.0), ses fiches de grammaire, l’écoute et la lecture, un atelier d’écriture, l’oral, un examen blanc sur papier et des
   conversations, les questions du HSK 3, partie par partie ou en examen blanc chronométré, et des fiches sur l’ordre des mots avec leurs
   phrases à remettre dans l’ordre (section 5, « Les exercices HSK »).
 - **Affichage** : le **thème** (Automatique, qui suit le mode clair ou sombre de l’appareil, Cahier, Papier blanc,
@@ -530,11 +530,11 @@ partie (dix questions environ, celles que tu n’as pas encore faites d’abord,
 
 | Partie | Ce que tu fais | Questions dans l’appli |
 |---|---|---|
-| 听力 1 (1 à 14) | un dialogue de deux, puis de quatre répliques, et une question | 40 |
-| 听力 2 (15 à 32) | une personne parle : une question, puis deux ou trois sur le même texte | 47 |
+| 听力 1 (1 à 14) | un dialogue de deux, puis de quatre répliques, et une question | 56 |
+| 听力 2 (15 à 32) | une personne parle : une question, puis deux ou trois sur le même texte | 72 |
 | 阅读 1 (33 à 42) | cinq mots à placer dans cinq phrases, puis dans cinq dialogues | 45 |
-| 阅读 2 (43 à 57) | un petit texte et une question, puis un texte plus long et deux ou trois questions | 45 |
-| 阅读 3 (58 à 64) | un texte, trois ou quatre phrases à remettre à leur place | 21 |
+| 阅读 2 (43 à 57) | un petit texte et une question, puis un texte plus long et deux ou trois questions | 60 |
+| 阅读 3 (58 à 64) | un texte, trois ou quatre phrases à remettre à leur place | 28 |
 
 À l’écoute, seules les réponses sont écrites, comme à l’examen. Une page de plusieurs questions se corrige d’un coup
 (**Vérifier**) ; la correction donne le texte, la question et les réponses avec leur pinyin et leur traduction.
@@ -545,10 +545,11 @@ Sur l’ordinateur : A, B, C, D au clavier.
 à l’autre. Quand un texte a plusieurs questions, **Question suivante** pose la suivante du même texte, et au clavier une
 lettre répond à la question posée. Il se met en pause comme celui du HSK 3 ; chaque partie est notée sur 100. Le nombre de questions et les
 30 minutes de lecture sont officiels ; l’écoute unique et les 10 secondes sont déduites des 20 minutes annoncées pour
-32 questions. L’écriture blanche et l’oral blanc se font à part.
+32 questions. L’écriture blanche et l’oral blanc se font à part ; l’examen sur papier (plus bas) enchaîne tout.
 
-Les textes et les questions sont originaux, avec les caractères des niveaux 1 à 4. Pour en ajouter : un lot au format
-décrit en tête de `outils/exam4.py`, puis `py outils\exam4.py ajouter mon-lot.txt`.
+Les textes et les questions sont originaux, avec les caractères des niveaux 1 à 4. Une partie est gardée pour l’examen sur papier
+(sujets 3 et 4) : elle ne sort ici qu’une fois ces sujets passés. Pour en ajouter : un lot au format décrit en tête de
+`outils/exam4.py`, puis `py outils\exam4.py ajouter mon-lot.txt`.
 
 **HSK 4 (3.0) : écriture** : les deux parties de l’examen. Choisis **Sur papier** (comme à l’examen : l’appli
 donne le sujet et le temps, l’écran reste allumé) ou **Dans l’appli** (tu tapes, ou tu écris au doigt avec le clavier
@@ -605,6 +606,35 @@ réécoutes tout à la fin. **Arrêter** montre ce que tu as déjà dit.
 Les textes, questions, images et conversations sont originaux, avec les caractères des niveaux 1 à 4.
 Pour en ajouter : un lot au format décrit en tête de `outils/oral.py`, puis
 `py outils\oral.py ajouter mon-lot.txt`.
+
+**HSK 4 (3.0) : examen sur papier** : l’examen complet, comme le jour même. Tu écris sur du papier, l’appli fait passer
+l’épreuve :
+
+| Épreuve | Temps | Ce que fait l’appli |
+|---|---|---|
+| Écoute (1 à 32) | 20 minutes environ | elle annonce chaque question, dit l’enregistrement une fois, laisse 10 secondes |
+| Report | 5 minutes | tu recopies tes réponses de l’écoute sur la feuille-réponse |
+| Lecture (33 à 64) | 30 minutes | elle prévient 5 minutes avant la fin |
+| Écriture (65 à 70) | 25 minutes | de même |
+| Oral | 20 minutes | l’oral blanc, avec les questions du sujet ; quand tu veux |
+
+Touche un sujet, puis :
+
+1. **Imprimer le cahier** (six pages environ) et **Imprimer la feuille-réponse** (deux pages : les lettres à cocher, les lignes
+   et la grille de l’écriture), depuis l’ordinateur. Sans imprimante pour le cahier : **À l’écran**. Le **code** du cahier doit
+   être celui que montre l’appli (il change si une question du sujet a été corrigée depuis).
+2. **Commencer l’écoute**. L’écran reste allumé ; s’il s’éteint, l’écoute attend, le temps des autres épreuves continue.
+   **Pause**, ou un autre onglet, arrête tout.
+3. L’écrit terminé : **L’oral** (maintenant ou plus tard), **Mes réponses** (tu recopies les lettres de ta feuille ; au
+   clavier, une lettre par question), **Ma copie** (à côté des modèles, avec une photo à faire corriger si tu veux).
+4. **Voir le résultat** : l’écrit sur 300 (180 pour réussir), l’oral sur 100 (60 pour réussir), et les corrections.
+
+Les temps, le nombre de questions et les notes pour réussir sont officiels ; le barème ne l’est pas : l’écoute et la lecture sont
+ramenées sur 100, l’écriture compte 10 points par phrase réussie et 50 pour le texte, l’oral 20 par question. Tu peux
+remplacer ces deux notes par celle que Claude ou un professeur t’a donnée.
+
+Il y a quatre sujets, sans question commune. Les sujets 1 et 2 reprennent des questions qui sortent aussi dans les exercices
+(l’accueil dit combien tu en as déjà vu) ; les sujets 3 et 4 sont **gardés** : leurs questions ne sortent nulle part avant.
 
 Le reste de l’onglet **HSK** reprend l’examen du HSK 3 (format 2.0) sans ses questions à images (écoute,
 partie 1). Ses huit parties :

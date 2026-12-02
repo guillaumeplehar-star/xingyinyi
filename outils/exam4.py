@@ -4,6 +4,7 @@
     py outils\\exam4.py verifier              contrôle exos/exam4.json
     py outils\\exam4.py ajouter <lot.txt>     ajoute un lot rédigé (format ci-dessous), avec son pinyin
     py outils\\exam4.py completer             remplit le pinyin qui manque (après une correction à la main)
+    py outils\\exam4.py sujets                compose les sujets de l'examen sur papier qui manquent (SUJETS)
 
 ajouter et completer demandent pypinyin. Une question par bloc, une ligne vide entre deux blocs ; chaque texte est suivi de
 « | » et de sa traduction. Les quatre réponses d'une question, sur une ligne : « > », la bonne d'abord (l'appli les mélange),
@@ -32,9 +33,16 @@ ajouter et completer demandent pypinyin. Une question par bloc, une ligne vide e
     ## r5                                      (lecture 3 : un texte, les phrases à replacer entre （ ）, trois ou quatre)
     去年冬天，我和朋友去东北旅行。出发以前，我听说那里特别冷，（所以带了很多厚衣服）。… | L’hiver dernier…
 
+Un sujet (« sujet ») : les exercices d'un examen sur papier, {id, t1…r5 (de ce fichier), phr, txt (ecrit4.json), rep, img, ask
+(oral4.json), garde : 1 (ses questions ne sortent dans aucun exercice avant qu'il soit passé)}. Un sujet composé ne change plus :
+son cahier est peut-être imprimé.
+
 Contrôles : caractères du HSK 3.0, niveaux 1 à 4, nombre de répliques, de questions et de réponses, réponses différentes, mots
-des niveaux 1 à 4 qui ne vont que dans une phrase, texte en double, pinyin et traductions. Code 1 s'il y a un problème.
+des niveaux 1 à 4 qui ne vont que dans une phrase, texte en double, pinyin et traductions, sujets (nombre de questions de
+l'examen, aucune en commun). Code 1 s'il y a un problème.
 """
+import io
+import json
 import os
 import re
 import sys
@@ -48,6 +56,16 @@ import exos  # noqa: E402
 import oral  # noqa: E402
 
 PARTS = ["t1", "t2", "t3", "t4", "r1", "r2", "r3", "r4", "r5"]
+# a paper: how many questions each of its exercises has, part by part
+SIZES = {"t1": [1] * 7, "t2": [1] * 7, "t3": [1] * 5, "t4": [2, 2, 2, 2, 2, 3], "r1": [5], "r2": [5], "r3": [1] * 8, "r4": [2, 2, 3], "r5": [3, 4]}
+OTHERS = {"phr": ("ecrit4", 5), "txt": ("ecrit4", 1), "rep": ("oral4", 2), "img": ("oral4", 1), "ask": ("oral4", 2)}
+# the papers: their writing and their speaking, chosen by hand (no subject twice); the rest by composing
+SUJETS = {
+    "sujet-1": {"phr": "lifa duche gangqin shangxin tuichi", "txt": "quartier", "rep": "001 009", "img": "parc", "ask": "002 003"},
+    "sujet-2": {"phr": "paidui dazhen ditu jidong shoushi", "txt": "achat", "rep": "002 012", "img": "gare", "ask": "006 012"},
+    "sujet-3": {"phr": "jiayouzhan qiao xingli haixiu yanchu", "txt": "aide", "rep": "014 018", "img": "demenagement", "ask": "013 017", "garde": 1},
+    "sujet-4": {"phr": "kesou yaoshi jingzi chijing xiuli", "txt": "projet", "rep": "016 019", "img": "restaurant", "ask": "018 020", "garde": 1},
+}
 oral.WORDS.update({"太长": "tai4 chang2", "蓝色": "lan2se4", "下来": "xia4lai5", "留下来": "liu2 xia4lai5", "长大": "zhang3da4", "对面就是": "dui4mian4 jiu4 shi4",
                    "想法就是": "xiang3fa3 jiu4 shi4", "当作家": "dang1 zuo4jia1", "球赛": "qiu2sai4", "你好": "ni3 hao3",
                    "人为什么": "ren2 wei4shen2me5", "爸妈": "ba4ma1", "医学": "yi1xue2", "没收拾": "mei2 shou1shi5",
@@ -58,17 +76,20 @@ oral.WORDS.update({"太长": "tai4 chang2", "蓝色": "lan2se4", "下来": "xia4
                    "只看": "zhi3 kan4", "得跟": "dei3 gen1", "朋友们": "peng2you5men5", "好多了": "hao3 duo1 le5", "不安静": "bu4 an1jing4",
                    "常见面": "chang2 jian4mian4", "广播再说": "guang3bo1 zai4 shuo1", "各种各样": "ge4zhong3 ge4yang4", "带来自己": "dai4 lai2 zi4ji3",
                    "睡着了": "shui4zhao2 le5", "上百": "shang4bai3", "高层": "gao1ceng2", "只有五张": "zhi3 you3 wu3 zhang1", "热水澡": "re4shui3zao3",
-                   "国家的话": "guo2jia1 de5 hua4", "丢了一样": "diu1 le5 yi2 yang4", "另一样": "ling4 yi2 yang4", "多得两件": "duo1 de2 liang3 jian4"})
-oral.PROPER.update({"小张": "Xiǎo Zhāng", "老张": "Lǎo Zhāng", "小林": "Xiǎo Lín", "东方宾馆": "Dōngfāng bīnguǎn", "东北": "Dōngběi"})
-oral.FIX += [("小吃不好吃", "bu hǎochī", "bù hǎochī"), ("她还是运动员", "háishi", "hái shì"), ("理想就是", "jiùshì", "jiù shì"), ("简单，就是", "jiùshì", "jiù shì"), ("洗过菜", "xǐ guò cài", "xǐ guo cài"), ("打过去", "dǎ guòqù", "dǎ guòqu")]
+                   "国家的话": "guo2jia1 de5 hua4", "丢了一样": "diu1 le5 yi2 yang4", "另一样": "ling4 yi2 yang4", "多得两件": "duo1 de2 liang3 jian4",
+                   "去还一本": "qu4 huan2 yi4 ben3", "画展": "hua4zhan3", "游泳馆": "you2yong3guan3", "带上学生": "dai4 shang4 xue2sheng5", "学生证": "xue2sheng5zheng4",
+                   "用不着": "yong4 bu5 zhao2", "看着手机": "kan4 zhe5 shou3ji1", "养不活": "yang3 bu5 huo2", "办公楼": "ban4gong1lou2", "来回": "lai2hui2",
+                   "讲讲": "jiang3jiang5", "远远的": "yuan3yuan3 de5", "问问朋友": "wen4wen5 peng2you5"})
+oral.PROPER.update({"小张": "Xiǎo Zhāng", "老张": "Lǎo Zhāng", "小林": "Xiǎo Lín", "东方宾馆": "Dōngfāng bīnguǎn", "东北": "Dōngběi", "南京": "Nánjīng"})
+oral.FIX += [("小吃不好吃", "bu hǎochī", "bù hǎochī"), ("她还是运动员", "háishi", "hái shì"), ("理想就是", "jiùshì", "jiù shì"), ("简单，就是", "jiùshì", "jiù shì"), ("洗过菜", "xǐ guò cài", "xǐ guo cài"), ("养过花", "yǎng guò huā", "yǎng guo huā"), ("吸过烟", "xī guò yān", "xī guo yān"), ("姓张", "xìng zhāng", "xìng Zhāng"), ("学生证", "xuésheng zhèng", "xuéshengzhèng"), ("打过去", "dǎ guòqù", "dǎ guòqu")]
 
 
 def load():
-    return oral.load(FILE, PARTS)
+    return oral.load(FILE, PARTS + ["sujet"])
 
 
 def dump(data):
-    oral.dump(data, FILE, PARTS)
+    oral.dump(data, FILE, PARTS + ["sujet"])
 
 
 def fill(it, lex):
@@ -180,8 +201,60 @@ def same(old, it):
     return body(old) == body(it)
 
 
+def count(it):
+    """How many questions an exercise has."""
+    return len(it.get("qs") or it.get("items") or it.get("parts") or [0])
+
+
+def compose(data):
+    """The papers of SUJETS that data has not: their exercises, the first ones no paper has, in the order of the file."""
+    done = []
+    for sid, S in SUJETS.items():
+        if any(x["id"] == sid for x in data["sujet"]):
+            continue
+        it = {"id": sid}
+        for k, sizes in SIZES.items():
+            used = {i for x in data["sujet"] for i in x[k]}
+            free, it[k] = [x for x in data[k] if x["id"] not in used], []
+            for n in sizes:
+                x = next((x for x in free if count(x) == n), None)
+                if x is None:
+                    raise ValueError("%s : plus assez d'exercices de %s" % (sid, k))
+                free.remove(x)
+                it[k].append(x["id"])
+        for k in OTHERS:
+            it[k] = ["%s-%s" % (k, x) for x in S[k].split()]
+        if S.get("garde"):
+            it["garde"] = 1
+        data["sujet"].append(it)
+        done.append(sid)
+    return done
+
+
+def paper_problems(data, out):
+    """The papers: the exam's number of questions, exercises that exist, none in two papers."""
+    files = {f: json.load(io.open(os.path.join(REPO, "exos", f + ".json"), encoding="utf-8")) for f, _ in OTHERS.values()}
+    met = {}
+    for S in data.get("sujet", []):
+        for k, sizes in SIZES.items():
+            by = {x["id"]: x for x in data[k]}
+            got = [count(by[i]) if i in by else 0 for i in S.get(k, [])]
+            if got != sizes:
+                out.append("%s : %s : %s questions au lieu de %s" % (S["id"], k, got, sizes))
+        for k, (f, n) in OTHERS.items():
+            ids = {x["id"] for x in files[f][k]}
+            if len(S.get(k, [])) != n or any(i not in ids for i in S.get(k, [])):
+                out.append("%s : %s : il en faut %d de %s.json" % (S["id"], k, n, f))
+        for k in list(SIZES) + list(OTHERS):
+            for i in S.get(k, []):
+                if i in met:
+                    out.append("%s : %s est déjà dans %s" % (S["id"], i, met[i]))
+                met[i] = S["id"]
+
+
 def problems(data):
     out, known, met = [], oral.level_words(), {}
+    paper_problems(data, out)
     for part, it, bad in oral.walk(data, PARTS, out):
         if body(it) in met:
             bad("même texte que %s" % met[body(it)])
@@ -219,4 +292,9 @@ def problems(data):
 
 
 if __name__ == "__main__":
+    if sys.argv[1:] == ["sujets"]:
+        papers = load()
+        print("sujets composés : %s" % (", ".join(compose(papers)) or "aucun ne manque"))
+        dump(papers)
+        sys.argv[1:] = ["verifier"]
     sys.exit(oral.cli(sys.modules[__name__], sys.argv[1:]))
