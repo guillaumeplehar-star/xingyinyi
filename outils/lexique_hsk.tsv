@@ -1,5 +1,6 @@
 # Lexique HSK 2.0 (niveaux 1 à 6, liste officielle 2012) : mot, pinyin numérique.
-# Sert à reprendre les tons neutres officiels (péngyou, dìfang) dans le pinyin automatique.
+# Sert à reprendre les tons neutres officiels (péngyou, dìfang) dans le pinyin automatique : ton neutre noté 5
+# (peng2you5) : une syllabe sans chiffre ferait ignorer la ligne.
 爱	ai4
 八	ba1
 爸爸	ba4ba5
@@ -605,7 +606,7 @@
 按照	an4zhao4
 百分之	bai3fen1zhi1
 棒	bang4
-包子	bao1zi
+包子	bao1zi5
 保护	bao3hu4
 保证	bao3zheng4
 报名	bao4 ming2
@@ -629,7 +630,7 @@
 不管	bu4guan3
 不过	bu2guo4
 不仅	bu4jin3
-部分	bu4fen
+部分	bu4fen5
 擦	ca1
 猜	cai1
 材料	cai2liao4
@@ -655,23 +656,23 @@
 出现	chu1xian4
 厨房	chu2fang2
 传真	chuan2zhen1
-窗户	chuang1hu
+窗户	chuang1hu5
 词语	ci2yu3
 从来	cong2lai2
 粗心	cu1xin1
 存	cun2
 错误	cuo4wu4
 答案	da2'an4
-打扮	da3ban
+打扮	da3ban5
 打扰	da3rao3
 打印	da3yin4
-打招呼	da3zhao1hu
+打招呼	da3zhao1hu5
 打折	da3zhe2
 打针	da3zhen1
 大概	da4gai4
 大使馆	da4shi3guan3
 大约	da4yue1
-大夫	dai4fu
+大夫	dai4fu5
 戴	dai4
 当	dang1
 当时	dang1shi2
@@ -693,7 +694,7 @@
 丢	diu1
 动作	dong4zuo4
 堵车	du3che1
-肚子	du4zi
+肚子	du4zi5
 短信	duan3xin4
 对话	dui4hua4
 对面	dui4mian4
@@ -717,7 +718,7 @@
 丰富	feng1fu4
 否则	fou3ze2
 符合	fu2he2
-父亲	fu4qin
+父亲	fu4qin5
 付款	fu4 kuan3
 负责	fu4ze2
 复印	fu4yin4
@@ -734,11 +735,11 @@
 干	gan1
 刚	gang1
 高速公路	gao1su4 gong1lu4
-胳膊	ge1bo
+胳膊	ge1bo5
 各	ge4
 工资	gong1zi1
 公里	gong1li3
-功夫	gong1fu
+功夫	gong1fu5
 共同	gong4tong2
 购物	gou4wu4
 够	gou4
@@ -764,21 +765,21 @@
 寒假	han2jia4
 汗	han4
 航班	hang2ban1
-好处	hao3chu
+好处	hao3chu5
 好像	hao3xiang4
 号码	hao4ma3
 合格	he2ge2
 合适	he2shi4
-盒子	he2zi
+盒子	he2zi5
 后悔	hou4hui3
 厚	hou4
 互联网	Hu4lian2wang3
 互相	hu4xiang1
-护士	hu4shi
+护士	hu4shi5
 怀疑	huai2yi2
 回忆	hui2yi4
 活动	huo2dong4
-活泼	huo2po
+活泼	huo2po5
 火	huo3
 获得	huo4de2
 积极	ji1ji2
@@ -811,11 +812,11 @@
 交通	jiao1tong1
 郊区	jiao1qu1
 骄傲	jiao1'ao4
-饺子	jiao3zi
+饺子	jiao3zi5
 教授	jiao4shou4
 教育	jiao4yu4
 接受	jie1shou4
-接着	jie1zhe
+接着	jie1zhe5
 节	jie2
 节约	jie2yue1
 结果	jie2guo3
@@ -833,7 +834,7 @@
 警察	jing3cha2
 竞争	jing4zheng1
 竟然	jing4ran2
-镜子	jing4zi
+镜子	jing4zi5
 究竟	jiu1jing4
 举	ju3
 举办	ju3ban4
@@ -848,7 +849,7 @@
 烤鸭	kao3ya1
 科学	ke1xue2
 棵	ke1
-咳嗽	ke2sou
+咳嗽	ke2sou5
 可怜	ke3lian2
 可是	ke3shi4
 可惜	ke3xi1
@@ -860,12 +861,12 @@
 苦	ku3
 矿泉水	kuang4quan2shui3
 困	kun4
-困难	kun4nan
+困难	kun4nan5
 垃圾桶	la1ji1tong3
 拉	la1
 辣	la4
-来不及	lai2 bu ji2
-来得及	lai2 de ji2
+来不及	lai2bu5ji2
+来得及	lai2de5ji2
 来自	lai2zi4
 懒	lan3
 浪费	lang4fei4
@@ -877,13 +878,13 @@
 理发	li3fa4
 理解	li3jie3
 理想	li3xiang3
-力气	li4qi
-厉害	li4hai
+力气	li4qi5
+厉害	li4hai5
 例如	li4ru2
 俩	liang3
 连	lian2
 联系	lian2xi4
-凉快	liang2kuai
+凉快	liang2kuai5
 零钱	ling2qian2
 另外	ling4wai4
 留	liu2
@@ -892,8 +893,8 @@
 旅行	lü3xing2
 律师	lü4shi1
 乱	luan4
-麻烦	ma2fan
-马虎	ma3hu
+麻烦	ma2fan5
+马虎	ma3hu5
 满	man3
 毛	mao2
 毛巾	mao2jin1
@@ -904,7 +905,7 @@
 免费	mian3 fei4
 秒	miao3
 民族	min2zu2
-母亲	mu3qin
+母亲	mu3qin5
 目的	mu4di4
 耐心	nai4xin1
 难道	nan2dao4
@@ -914,7 +915,7 @@
 能力	neng2li4
 年龄	nian2ling2
 弄	nong4
-暖和	nuan3huo
+暖和	nuan3huo5
 偶尔	ou3'er3
 排队	pai2 dui4
 排列	pai2lie4
@@ -922,13 +923,13 @@
 陪	pei2
 批评	pi1ping2
 皮肤	pi2fu1
-脾气	pi2qi
+脾气	pi2qi5
 篇	pian1
 骗	pian4
 乒乓球	ping1pang1qiu2
 平时	ping2shi2
 破	po4
-葡萄	pu2tao
+葡萄	pu2tao5
 普遍	pu3bian4
 普通话	pu3tong1hua4
 其次	qi2ci4
@@ -939,7 +940,7 @@
 敲	qiao1
 桥	qiao2
 巧克力	qiao3ke4li4
-亲戚	qin1qi
+亲戚	qin1qi5
 轻	qing1
 轻松	qing1song1
 情况	qing2kuang4
@@ -954,7 +955,7 @@
 然而	ran2'er2
 热闹	re4nao5
 任何	ren4he2
-任务	ren4wu
+任务	ren4wu5
 扔	reng1
 仍然	reng2ran2
 日记	ri4ji4
@@ -963,21 +964,21 @@
 森林	sen1lin2
 沙发	sha1fa1
 伤心	shang1xin1
-商量	shang1liang
+商量	shang1liang5
 稍微	shao1wei1
-勺子	shao2zi
+勺子	shao2zi5
 社会	she4hui4
 申请	shen1qing3
 深	shen1
 甚至	shen4zhi4
 生活	sheng1huo2
 生命	sheng1ming4
-生意	sheng1yi
+生意	sheng1yi5
 省	sheng3
 剩	sheng4
 失败	shi1bai4
 失望	shi1wang4
-师傅	shi1fu
+师傅	shi1fu5
 十分	shi2fen1
 实际	shi2ji4
 实在	shi2zai4
@@ -989,10 +990,10 @@
 适应	shi4ying4
 收	shou1
 收入	shou1ru4
-收拾	shou1shi
+收拾	shou1shi5
 首都	shou3du1
 首先	shou3xian1
-受不了	shou4 bu liao3
+受不了	shou4bu5liao3
 受到	shou4dao4
 售货员	shou4huo4yuan2
 输	shu1
@@ -1010,12 +1011,12 @@
 塑料袋	su4liao4dai4
 酸	suan1
 随便	sui2bian4
-随着	sui2zhe
-孙子	sun1zi
+随着	sui2zhe5
+孙子	sun1zi5
 所有	suo3you3
 台	tai2
 抬	tai2
-态度	tai4du
+态度	tai4du5
 谈	tan2
 弹钢琴	tan2 gang1qin2
 汤	tang1
@@ -1040,14 +1041,14 @@
 推	tui1
 推迟	tui1chi2
 脱	tuo1
-袜子	wa4zi
+袜子	wa4zi5
 完全	wan2quan2
 网球	wang3qiu2
 网站	wang3zhan4
 往往	wang3wang3
 危险	wei1xian3
 卫生间	wei4sheng1jian1
-味道	wei4dao
+味道	wei4dao5
 温度	wen1du4
 文章	wen2zhang1
 污染	wu1ran3
@@ -1066,11 +1067,11 @@
 详细	xiang2xi4
 响	xiang3
 橡皮	xiang4pi2
-消息	xiao1xi
+消息	xiao1xi5
 小吃	xiao3chi1
-小伙子	xiao3huo3zi
+小伙子	xiao3huo3zi5
 小说	xiao3shuo1
-笑话	xiao4hua
+笑话	xiao4hua5
 效果	xiao4guo3
 心情	xin1qing2
 辛苦	xin1ku3
@@ -1087,7 +1088,7 @@
 许多	xu3duo1
 学期	xue2qi1
 压力	ya1li4
-呀	ya
+呀	ya5
 牙膏	ya2gao1
 亚洲	Ya4zhou1
 严格	yan2ge2
@@ -1099,12 +1100,12 @@
 演员	yan3yuan2
 阳光	yang2guang1
 养成	yang3cheng2
-样子	yang4zi
+样子	yang4zi5
 邀请	yao1qing3
-要是	yao4shi
-钥匙	yao4shi
+要是	yao4shi5
+钥匙	yao4shi5
 也许	ye3xu3
-叶子	ye4zi
+叶子	ye4zi5
 页	ye4
 一切	yi2qie4
 以	yi3
@@ -1143,7 +1144,7 @@
 云	yun2
 允许	yun3xu3
 杂志	za2zhi4
-咱们	zan2men
+咱们	zan2men5
 暂时	zan4shi2
 脏	zang1
 责任	ze2ren4
@@ -1160,9 +1161,9 @@
 证明	zheng4ming2
 之	zhi1
 支持	zhi1chi2
-知识	zhi1shi
+知识	zhi1shi5
 直接	zhi2jie1
-值得	zhi2de
+值得	zhi2de5
 职业	zhi2ye4
 植物	zhi2wu4
 只好	zhi3hao3
@@ -1174,7 +1175,7 @@
 重点	zhong4dian3
 重视	zhong4shi4
 周围	zhou1wei2
-主意	zhu3yi
+主意	zhu3yi5
 祝贺	zhu4he4
 著名	zhu4ming2
 专门	zhuan1men2
@@ -1228,7 +1229,7 @@
 背	bei1
 悲观	bei1guan1
 背景	bei4jing3
-被子	bei4zi
+被子	bei4zi5
 本科	ben3ke1
 本领	ben3ling3
 本质	ben3zhi4
@@ -1251,9 +1252,9 @@
 表现	biao3xian4
 冰激凌	bing1ji1ling2
 病毒	bing4du2
-玻璃	bo1li
+玻璃	bo1li5
 播放	bo1fang4
-脖子	bo2zi
+脖子	bo2zi5
 博物馆	bo2wu4guan3
 补充	bu3chong1
 不安	bu4'an1
@@ -1281,7 +1282,7 @@
 册	ce4
 测验	ce4yan4
 曾经	ceng2jing1
-叉子	cha1zi
+叉子	cha1zi5
 差距	cha1ju4
 插	cha1
 拆	chai1
@@ -1302,7 +1303,7 @@
 沉默	chen2mo4
 趁	chen4
 称	cheng1
-称呼	cheng1hu
+称呼	cheng1hu5
 称赞	cheng1zan4
 成分	cheng2fen4
 成果	cheng2guo3
@@ -1322,7 +1323,7 @@
 池塘	chi2tang2
 迟早	chi2zao3
 持续	chi2xu4
-尺子	chi3zi
+尺子	chi3zi5
 翅膀	chi4bang3
 冲	chong1
 充电器	chong1dian4qi4
@@ -1330,7 +1331,7 @@
 充满	chong1man3
 重复	chong2fu4
 宠物	chong3wu4
-抽屉	chou1ti
+抽屉	chou1ti5
 抽象	chou1xiang4
 丑	chou3
 臭	chou4
@@ -1368,13 +1369,13 @@
 催	cui1
 存在	cun2zai4
 措施	cuo4shi1
-答应	da1ying
+答应	da1ying5
 达到	da2 dao4
 打工	da3gong1
-打交道	da3 jiao1dao
+打交道	da3jiao1dao5
 打喷嚏	da3pen1ti4
-打听	da3ting
-大方	da4fang
+打听	da3ting5
+大方	da4fang5
 大厦	da4sha4
 大象	da4xiang4
 大型	da4xing2
@@ -1389,7 +1390,7 @@
 单独	dan1du2
 单位	dan1wei4
 单元	dan1yuan2
-耽误	dan1wu
+耽误	dan1wu5
 胆小鬼	dan3xiao3gui3
 淡	dan4
 当地	dang1di4
@@ -1408,14 +1409,14 @@
 滴	di1
 的确	di2que4
 敌人	di2ren2
-地道	di4dao
+地道	di4dao5
 地理	di4li3
 地区	di4qu1
 地毯	di4tan3
 地位	di4wei4
 地震	di4zhen4
 递	di4
-点心	dian3xin
+点心	dian3xin5
 电池	dian4chi2
 电台	dian4tai2
 钓	diao4
@@ -1423,7 +1424,7 @@
 动画片	dong4hua4pian4
 冻	dong4
 洞	dong4
-豆腐	dou4fu
+豆腐	dou4fu5
 逗	dou4
 独立	du2li4
 独特	du2te4
@@ -1506,7 +1507,7 @@
 感激	gan3ji1
 感受	gan3shou4
 感想	gan3xiang3
-干活儿	gan4 huo2r
+干活儿	gan4huo2r5
 钢铁	gang1tie3
 高档	gao1dang4
 高级	gao1ji2
@@ -1536,25 +1537,25 @@
 贡献	gong4xian4
 沟通	gou1tong1
 构成	gou4cheng2
-姑姑	gu1gu
+姑姑	gu1gu5
 姑娘	gu1niang5
 古代	gu3dai4
 古典	gu3dian3
 股票	gu3piao4
-骨头	gu3tou
+骨头	gu3tou5
 鼓舞	gu3wu3
 鼓掌	gu3 zhang3
 固定	gu4ding4
 挂号	gua4 hao4
 乖	guai1
 拐弯	guai3 wan1
-怪不得	guai4 bu de
+怪不得	guai4bu5de5
 关闭	guan1bi4
 观察	guan1cha2
 观点	guan1dian3
 观念	guan1nian4
 官	guan1
-管子	guan3zi
+管子	guan3zi5
 冠军	guan4jun1
 光滑	guang1hua2
 光临	guang1lin2
@@ -1564,7 +1565,7 @@
 广大	guang3da4
 广泛	guang3fan4
 归纳	gui1na4
-规矩	gui1ju
+规矩	gui1ju5
 规律	gui1lü4
 规模	gui1mo2
 规则	gui1ze2
@@ -1588,7 +1589,7 @@
 好奇	hao4qi2
 合法	he2fa3
 合理	he2li3
-合同	he2tong
+合同	he2tong5
 合影	he2ying3
 合作	he2zuo4
 何必	he2bi4
@@ -1596,7 +1597,7 @@
 和平	he2ping2
 核心	he2xin1
 恨	hen4
-猴子	hou2zi
+猴子	hou2zi5
 后背	hou4bei4
 后果	hou4guo3
 呼吸	hu1xi1
@@ -1606,7 +1607,7 @@
 胡同	hu2tong4
 壶	hu2
 蝴蝶	hu2die2
-糊涂	hu2tu
+糊涂	hu2tu5
 花生	hua1sheng1
 划	hua4, hua2
 华裔	Hua2yi4
@@ -1650,7 +1651,7 @@
 纪念	ji4nian4
 系领带	ji4ling3dai4
 寂寞	ji4mo4
-夹子	jia1zi
+夹子	jia1zi5
 家庭	jia1ting2
 家务	jia1wu4
 家乡	jia1xiang1
@@ -1677,7 +1678,7 @@
 建筑	jian4zhu4
 健身	jian4shen1
 键盘	jian4pan2
-讲究	jiang3jiu
+讲究	jiang3jiu5
 讲座	jiang3zuo4
 酱油	jiang4you2
 交换	jiao1huan4
@@ -1689,9 +1690,9 @@
 狡猾	jiao3hua2
 教材	jiao4cai2
 教练	jiao4lian4
-教训	jiao4xun
+教训	jiao4xun5
 阶段	jie1duan4
-结实	jie1shi
+结实	jie1shi5
 接触	jie1chu4
 接待	jie1dai4
 接近	jie1jin4
@@ -1701,7 +1702,7 @@
 结论	jie2lun4
 结账	jie2zhang4
 戒	jie4
-戒指	jie4zhi
+戒指	jie4zhi5
 届	jie4
 借口	jie4kou3
 金属	jin1shu3
@@ -1717,13 +1718,13 @@
 经商	jing1 shang1
 经营	jing1ying2
 精力	jing1li4
-精神	jing1shen
+精神	jing1shen5
 酒吧	jiu3ba1
 救	jiu4
 救护车	jiu4hu4che1
-舅舅	jiu4jiu
+舅舅	jiu4jiu5
 居然	ju1ran2
-桔子	ju2zi
+桔子	ju2zi5
 巨大	ju4da4
 具备	ju4bei4
 具体	ju4ti3
@@ -1742,7 +1743,7 @@
 开幕式	kai1mu4shi4
 开水	kai1shui3
 砍	kan3
-看不起	kan4 bu qi3
+看不起	kan4bu5qi3
 看望	kan4wang4
 靠	kao4
 颗	ke1
@@ -1773,9 +1774,9 @@
 老百姓	lao3bai3xing4
 老板	lao3ban3
 老婆	lao3po2
-老实	lao3shi
+老实	lao3shi5
 老鼠	lao3shu3
-姥姥	lao3lao
+姥姥	lao3lao5
 乐观	le4guan1
 雷	lei2
 类型	lei4xing2
@@ -1785,7 +1786,7 @@
 梨	li2
 理论	li3lun4
 理由	li3you2
-力量	li4liang
+力量	li4liang5
 立即	li4ji2
 立刻	li4ke4
 利润	li4run4
@@ -1797,7 +1798,7 @@
 联合	lian2he2
 恋爱	lian4'ai4
 良好	liang2hao3
-粮食	liang2shi
+粮食	liang2shi5
 亮	liang4
 了不起	liao3bu5qi3
 列车	lie4che1
@@ -1819,30 +1820,30 @@
 录音	lu4yin1
 轮流	lun2liu2
 论文	lun4wen2
-逻辑	luo2ji
+逻辑	luo2ji5
 落后	luo4hou4
 骂	ma4
 麦克风	mai4ke4feng1
-馒头	man2tou
+馒头	man2tou5
 满足	man3zu2
 毛病	mao2bing4
 矛盾	mao2dun4
 冒险	mao4xian3
 贸易	mao4yi4
-眉毛	mei2mao
+眉毛	mei2mao5
 媒体	mei2ti3
 煤炭	mei2tan4
 美术	mei3shu4
 魅力	mei4li4
 梦想	meng4xiang3
 秘密	mi4mi4
-秘书	mi4shu
+秘书	mi4shu1
 密切	mi4qie4
 蜜蜂	mi4feng1
 面对	mian4dui4
 面积	mian4ji1
 面临	mian4lin2
-苗条	miao2tiao
+苗条	miao2tiao5
 描写	miao2xie3
 敏感	min3gan3
 名牌	ming2pai2
@@ -1855,19 +1856,19 @@
 命运	ming4yun4
 摸	mo1
 模仿	mo2fang3
-模糊	mo2hu
+模糊	mo2hu5
 模特	mo2te4
 摩托车	mo2tuo1che1
 陌生	mo4sheng1
 某	mou3
-木头	mu4tou
+木头	mu4tou5
 目标	mu4biao1
 目录	mu4lu4
 目前	mu4qian2
 哪怕	na3pa4
 难怪	nan2guai4
 难免	nan2mian3
-脑袋	nao3dai
+脑袋	nao3dai5
 内部	nei4bu4
 内科	nei4ke1
 嫩	nen4
@@ -1892,7 +1893,7 @@
 培训	pei2xun4
 培养	pei2yang3
 赔偿	pei2chang2
-佩服	pei4fu
+佩服	pei4fu5
 配合	pei4he2
 盆	pen2
 碰	peng4
@@ -1982,20 +1983,20 @@
 人事	ren2shi4
 人物	ren2wu4
 人员	ren2yuan2
-忍不住	ren3 bu zhu4
+忍不住	ren3bu5zhu4
 日常	ri4chang2
 日程	ri4cheng2
 日历	ri4li4
 日期	ri4qi1
 日用品	ri4yong4pin3
-日子	ri4zi
+日子	ri4zi5
 如何	ru2he2
 如今	ru2jin1
 软	ruan3
 软件	ruan3jian4
 弱	ruo4
 洒	sa3
-嗓子	sang3zi
+嗓子	sang3zi5
 色彩	se4cai3
 杀	sha1
 沙漠	sha1mo4
@@ -2004,7 +2005,7 @@
 晒	shai4
 删除	shan1chu2
 闪电	shan3dian4
-扇子	shan4zi
+扇子	shan4zi5
 善良	shan4liang2
 善于	shan4yu2
 伤害	shang1hai4
@@ -2030,16 +2031,16 @@
 生动	sheng1dong4
 生长	sheng1zhang3
 声调	sheng1diao4
-绳子	sheng2zi
+绳子	sheng2zi5
 省略	sheng3lüe4
 胜利	sheng4li4
 失眠	shi1mian2
 失去	shi1qu4
 失业	shi1 ye4
 诗	shi1
-狮子	shi1zi
+狮子	shi1zi5
 湿润	shi1run4
-石头	shi2tou
+石头	shi2tou5
 时差	shi2cha1
 时代	shi2dai4
 时刻	shi2ke4
@@ -2053,11 +2054,11 @@
 实验	shi2yan4
 实用	shi2yong4
 食物	shi2wu4
-使劲儿	shi3jin4r
+使劲儿	shi3jin4r5
 始终	shi3zhong1
 士兵	shi4bing1
 市场	shi4chang3
-似的	shi4de
+似的	shi4de5
 事实	shi4shi2
 事物	shi4wu4
 事先	shi4xian1
@@ -2073,7 +2074,7 @@
 寿命	shou4ming4
 受伤	shou4 shang1
 书架	shu1jia4
-梳子	shu1zi
+梳子	shu1zi5
 舒适	shu1shi4
 输入	shu1ru4
 蔬菜	shu1cai4
@@ -2108,7 +2109,7 @@
 锁	suo3
 台阶	tai2jie1
 太极拳	tai4ji2quan2
-太太	tai4tai
+太太	tai4tai5
 谈判	tan2pan4
 坦率	tan3shuai4
 烫	tang4
@@ -2138,7 +2139,7 @@
 通常	tong1chang2
 统一	tong3yi1
 痛苦	tong4ku3
-痛快	tong4kuai
+痛快	tong4kuai5
 偷	tou1
 投入	tou2ru4
 投资	tou2 zi1
@@ -2147,7 +2148,7 @@
 土地	tu3di4
 土豆	tu3dou4
 吐	tu3, tu4
-兔子	tu4zi
+兔子	tu4zi5
 团	tuan2
 推辞	tui1ci2
 推广	tui1guang3
@@ -2175,12 +2176,12 @@
 唯一	wei2yi1
 维修	wei2xiu1
 伟大	wei3da4
-尾巴	wei3ba
-委屈	wei3qu
+尾巴	wei3ba5
+委屈	wei3qu5
 未必	wei4bi4
 未来	wei4lai2
 位于	wei4yu2
-位置	wei4zhi
+位置	wei4zhi5
 胃	wei4
 胃口	wei4kou3
 温暖	wen1nuan3
@@ -2196,7 +2197,7 @@
 问候	wen4hou4
 卧室	wo4shi4
 握手	wo4 shou3
-屋子	wu1zi
+屋子	wu1zi5
 无奈	wu2nai4
 无数	wu2shu4
 无所谓	wu2suo3wei4
@@ -2216,7 +2217,7 @@
 吓	xia4
 夏令营	xia4ling4ying2
 鲜艳	xian1yan4
-显得	xian3de
+显得	xian3de5
 显然	xian3ran2
 显示	xian3shi4
 县	xian4
@@ -2278,7 +2279,7 @@
 宣传	xuan1chuan2
 学历	xue2li4
 学术	xue2shu4
-学问	xue2wen
+学问	xue2wen5
 寻找	xun2zhao3
 询问	xun2wen4
 训练	xun4lian4
@@ -2299,7 +2300,7 @@
 业务	ye4wu4
 业余	ye4yu2
 夜	ye4
-一辈子	yi2bei4zi
+一辈子	yi2bei4zi5
 一旦	yi2dan4
 一律	yi2lü4
 一再	yi2zai4
@@ -2326,8 +2327,8 @@
 迎接	ying2jie1
 营养	ying2yang3
 营业	ying2ye4
-影子	ying3zi
-应付	ying4fu
+影子	ying3zi5
+应付	ying4fu5
 应用	ying4yong4
 硬	ying4
 硬件	ying4jian4
@@ -2360,12 +2361,12 @@
 愿望	yuan4wang4
 乐器	yue4qi4
 晕	yun1
-运气	yun4qi
+运气	yun4qi5
 运输	yun4shu1
 运用	yun4yong4
 灾害	zai1hai4
 再三	zai4san1
-在乎	zai4hu
+在乎	zai4hu5
 在于	zai4yu2
 赞成	zan4cheng2
 赞美	zan4mei3
@@ -2433,7 +2434,7 @@
 重量	zhong4liang4
 周到	zhou1dao4
 猪	zhu1
-竹子	zhu2zi
+竹子	zhu2zi5
 逐步	zhu2bu4
 逐渐	zhu2jian4
 主持	zhu3chi2
@@ -2513,12 +2514,12 @@
 熬	ao2
 奥秘	ao4mi4
 巴不得	ba1bu4de2
-巴结	ba1jie
+巴结	ba1jie5
 扒	ba1
 疤	ba1
 拔苗助长	ba2miao2zhu4zhang3
 把关	ba3 guan1
-把手	ba3shou
+把手	ba3shou5
 罢工	ba4 gong1
 霸道	ba4dao4
 掰	bai1
@@ -2539,7 +2540,7 @@
 榜样	bang3yang4
 磅	bang4
 包庇	bao1bi4
-包袱	bao1fu
+包袱	bao1fu5
 包围	bao1wei2
 包装	bao1zhuang1
 饱和	bao3he2
@@ -2553,9 +2554,9 @@
 保障	bao3zhang4
 保重	bao3zhong4
 报仇	bao4chou2
-报酬	bao4chou
+报酬	bao4chou5
 报答	bao4da2
-报复	bao4fu
+报复	bao4fu5
 报警	bao4jing3
 报销	bao4xiao1
 抱负	bao4fu4
@@ -2581,7 +2582,7 @@
 本钱	ben3qian2
 本人	ben3ren2
 本身	ben3shen1
-本事	ben3shi
+本事	ben3shi5
 笨拙	ben4zhuo1
 崩溃	beng1kui4
 甭	beng2
@@ -2589,7 +2590,7 @@
 蹦	beng4
 逼迫	bi1po4
 鼻涕	bi2ti4
-比方	bi3fang
+比方	bi3fang5
 比喻	bi3yu4
 比重	bi3zhong4
 鄙视	bi3shi4
@@ -2617,7 +2618,7 @@
 辩护	bian4hu4
 辩解	bian4jie3
 辩证	bian4zheng4
-辫子	bian4zi
+辫子	bian4zi5
 标本	biao1ben3
 标记	biao1ji4
 标题	biao1ti2
@@ -2664,7 +2665,7 @@
 不像话	bu2xiang4hua4
 不屑一顾	bu2xie4yi2gu4
 不言而喻	bu4yan2'er2yu4
-不由得	bu4you2de
+不由得	bu4you2de5
 不择手段	bu4ze2shou3duan4
 不止	bu4zhi3
 布告	bu4gao4
@@ -2677,7 +2678,7 @@
 财富	cai2fu4
 财务	cai2wu4
 财政	cai2zheng4
-裁缝	cai2feng
+裁缝	cai2feng5
 裁判	cai2pan4
 裁员	cai2yuan2
 采购	cai3gou4
@@ -2686,7 +2687,7 @@
 彩票	cai3piao4
 参谋	can1mou2
 参照	can1zhao4
-残疾	can2ji
+残疾	can2ji2
 残酷	can2ku4
 残留	can2liu2
 残忍	can2ren3
@@ -2795,7 +2796,7 @@
 出卖	chu1mai4
 出身	chu1shen1
 出神	chu1 shen2
-出息	chu1xi
+出息	chu1xi5
 初步	chu1bu4
 除	chu2
 处分	chu3fen4
@@ -2831,11 +2832,11 @@
 雌雄	ci2xiong2
 次品	ci4pin3
 次序	ci4xu4
-伺候	ci4hou
+伺候	ci4hou5
 刺	ci4
 从容	cong2rong2
 丛	cong2
-凑合	cou4he
+凑合	cou4he5
 粗鲁	cu1lu3
 窜	cuan4
 摧残	cui1can2
@@ -2850,15 +2851,15 @@
 答辩	da2bian4
 答复	da2fu4
 打包	da3bao1
-打官司	da3 guan1si
+打官司	da3guan1si5
 打击	da3ji1
 打架	da3 jia4
-打量	da3liang
+打量	da3liang5
 打猎	da3 lie4
 打仗	da3zhang4
 大不了	da4bu5liao3
 大臣	da4chen2
-大伙儿	da4huo3r
+大伙儿	da4huo3r5
 大肆	da4si4
 大体	da4ti3
 大意	da4yi4
@@ -2898,7 +2899,7 @@
 得力	de2li4
 得天独厚	de2tian1du2hou4
 得罪	de2zui4
-灯笼	deng1long
+灯笼	deng1long5
 登陆	deng1lu4
 登录	deng1lu4
 蹬	deng1
@@ -2966,10 +2967,10 @@
 断定	duan4ding4
 断绝	duan4jue2
 堆积	dui1ji1
-队伍	dui4wu
+队伍	dui4wu5
 对策	dui4ce4
 对称	dui4chen4
-对付	dui4fu
+对付	dui4fu5
 对抗	dui4kang4
 对立	dui4li4
 对联	dui4lian2
@@ -2978,10 +2979,10 @@
 兑现	dui4xian4
 顿时	dun4shi2
 多元化	duo1yuan2hua4
-哆嗦	duo1suo
+哆嗦	duo1suo5
 堕落	duo4luo4
 额外	e2wai4
-恶心	e3xin
+恶心	e3xin5
 恶化	e4hua4
 遏制	e4zhi4
 恩怨	en1yuan4
@@ -3042,7 +3043,7 @@
 废墟	fei4xu1
 沸腾	fei4teng2
 分辨	fen1bian4
-分寸	fen1cun
+分寸	fen1cun5
 分红	fen1 hong2
 分解	fen1jie3
 分裂	fen1lie4
@@ -3129,8 +3130,8 @@
 稿件	gao3jian4
 告辞	gao4ci2
 告诫	gao4jie4
-疙瘩	ge1da
-鸽子	ge1zi
+疙瘩	ge1da5
+鸽子	ge1zi5
 搁	ge1
 割	ge1
 歌颂	ge1song4
@@ -3151,7 +3152,7 @@
 耕地	geng1di4
 工艺品	gong1yi4pin3
 公安局	gong1an1ju2
-公道	gong1dao
+公道	gong1dao5
 公告	gong1gao4
 公关	gong1guan1
 公民	gong1min2
@@ -3174,7 +3175,7 @@
 共计	gong4ji4
 共鸣	gong4ming2
 勾结	gou1jie2
-钩子	gou1zi
+钩子	gou1zi5
 构思	gou4si1
 孤独	gu1du2
 孤立	gu1li4
@@ -3234,7 +3235,7 @@
 嗨	hai1
 海拔	hai3ba2
 海滨	hai3bin1
-含糊	han2hu
+含糊	han2hu5
 含义	han2yi4
 寒暄	han2xuan1
 罕见	han3jian4
@@ -3256,12 +3257,12 @@
 和蔼	he2'ai3
 和解	he2jie3
 和睦	he2mu4
-和气	he2qi
+和气	he2qi5
 和谐	he2xie2
 嘿	hei1
 痕迹	hen2ji4
 狠心	hen3 xin1
-恨不得	hen4 bu de
+恨不得	hen4bu5de5
 横	heng2
 哼	heng1
 轰动	hong1dong4
@@ -3301,7 +3302,7 @@
 患者	huan4zhe3
 荒凉	huang1liang2
 荒谬	huang1miu4
-荒唐	huang1tang
+荒唐	huang1tang5
 皇帝	huang2di4
 皇后	huang2hou4
 黄昏	huang2hun1
@@ -3335,7 +3336,7 @@
 饥饿	ji1'e4
 机动	ji1dong4
 机构	ji1gou4
-机灵	ji1ling
+机灵	ji1ling5
 机密	ji1mi4
 机械	ji1xie4
 机遇	ji1yu4
@@ -3364,7 +3365,7 @@
 籍贯	ji2guan4
 给予	ji3yu3
 计较	ji4jiao4
-记性	ji4xing
+记性	ji4xing5
 记载	ji4zai3
 纪要	ji4yao4
 技巧	ji4qiao3
@@ -3380,7 +3381,7 @@
 夹杂	jia1za2
 佳肴	jia1yao2
 家常	jia1chang2
-家伙	jia1huo
+家伙	jia1huo5
 家属	jia1shu3
 家喻户晓	jia1 yu4 hu4 xiao3
 尖端	jian1duan1
@@ -3419,7 +3420,7 @@
 鉴定	jian4ding4
 鉴于	jian4yu2
 将近	jiang1jin4
-将就	jiang1jiu
+将就	jiang1jiu5
 将军	jiang1jun1
 僵硬	jiang1ying4
 奖励	jiang3li4
@@ -3592,8 +3593,8 @@
 苦涩	ku3se4
 挎	kua4
 跨	kua4
-快活	kuai4huo
-宽敞	kuan1chang
+快活	kuai4huo5
+宽敞	kuan1chang5
 宽容	kuan1rong2
 款待	kuan3dai4
 款式	kuan3shi4
@@ -3608,9 +3609,9 @@
 扩充	kuo4chong1
 扩散	kuo4san4
 扩张	kuo4zhang1
-喇叭	la3ba
+喇叭	la3ba5
 蜡烛	la4zhu2
-啦	la
+啦	la5
 来历	lai2li4
 来源	lai2yuan2
 栏目	lan2mu4
@@ -3620,7 +3621,7 @@
 捞	lao1
 牢固	lao2gu4
 牢骚	lao2sao1
-唠叨	lao2dao
+唠叨	lao2dao5
 乐趣	le4qu4
 乐意	le4yi4
 雷达	lei2da2
@@ -3647,7 +3648,7 @@
 立交桥	li4jiao1qiao2
 立体	li4ti3
 立足	li4zu2
-利害	li4hai
+利害	li4hai5
 例外	li4wai4
 粒	li4
 连年	lian2nian2
@@ -3700,17 +3701,17 @@
 轮胎	lun2tai1
 论坛	lun4tan2
 论证	lun4zheng4
-啰唆	luo1suo
+啰唆	luo1suo5
 络绎不绝	luo4yi4bu4jue2
 落成	luo4cheng2
 落实	luo4shi2
 麻痹	ma2bi4
 麻木	ma2mu4
 麻醉	ma2zui4
-码头	ma3tou
+码头	ma3tou5
 蚂蚁	ma3yi3
-嘛	ma, ma2
-埋伏	mai2fu
+嘛	ma5, ma2
+埋伏	mai2fu5
 埋没	mai2mo4
 埋葬	mai2zang4
 迈	mai4
@@ -3743,13 +3744,13 @@
 谜语	mi2yu3
 密度	mi4du4
 密封	mi4feng1
-棉花	mian2hua
-免得	mian3de
+棉花	mian2hua5
+免得	mian3de5
 免疫	mian3yi4
 勉励	mian3li4
 勉强	mian3qiang3
 面貌	mian4mao4
-面子	mian4zi
+面子	mian4zi5
 描绘	miao2hui4
 瞄准	miao2zhun3
 渺小	miao3xiao3
@@ -3778,7 +3779,7 @@
 魔术	mo2shu4
 抹杀	mo3sha1
 莫名其妙	mo4ming2qi2miao4
-墨水儿	mo4shui3er
+墨水儿	mo4shui3r5
 默默	mo4mo4
 谋求	mou2qiu2
 模样	mu2yang4
@@ -3787,7 +3788,7 @@
 目光	mu4guang1
 沐浴	mu4yu4
 拿手	na2shou3
-纳闷儿	na4 men4r
+纳闷儿	na4men4r5
 耐用	nai4yong4
 南辕北辙	nan2yuan2bei3zhe2
 难得	nan2de2
@@ -3809,7 +3810,7 @@
 宁肯	ning4ken3
 宁愿	ning4yuan4
 扭转	niu3zhuan3
-纽扣儿	niu3kou4r
+纽扣儿	niu3kou4r5
 农历	nong2li4
 浓厚	nong2hou4
 奴隶	nu2li4
@@ -3847,7 +3848,7 @@
 皮革	pi2ge2
 疲惫	pi2bei4
 疲倦	pi2juan4
-屁股	pi4gu
+屁股	pi4gu5
 譬如	pi4ru2
 偏差	pian1cha1
 偏见	pian1jian4
@@ -3894,7 +3895,7 @@
 凄凉	qi1liang2
 期望	qi1wang4
 期限	qi1xian4
-欺负	qi1fu
+欺负	qi1fu5
 欺骗	qi1pian4
 齐全	qi2quan2
 齐心协力	qi2xin1xie2li4
@@ -3976,7 +3977,7 @@
 情报	qing2bao4
 情节	qing2jie2
 情理	qing2li3
-情形	qing2xing
+情形	qing2xing5
 晴朗	qing2lang3
 请柬	qing3jian3
 请教	qing3jiao4
@@ -3989,7 +3990,7 @@
 驱逐	qu1zhu2
 屈服	qu1fu2
 渠道	qu2dao4
-曲子	qu3zi
+曲子	qu3zi5
 取缔	qu3di4
 趣味	qu4wei4
 圈套	quan1tao4
@@ -3997,7 +3998,7 @@
 权威	quan2wei1
 全局	quan2ju2
 全力以赴	quan2 li4 yi3 fu4
-拳头	quan2tou
+拳头	quan2tou5
 犬	quan3
 缺口	que1kou3
 缺席	que1 xi2
@@ -4057,7 +4058,7 @@
 散发	san4fa1
 丧失	sang4shi1
 骚扰	sao1rao3
-嫂子	sao3zi
+嫂子	sao3zi5
 刹车	sha1 che1
 啥	sha2
 筛选	shai1xuan3
@@ -4077,7 +4078,7 @@
 梢	shao1
 哨	shao4
 奢侈	she1chi3
-舌头	she2tou
+舌头	she2tou5
 设立	she4li4
 设想	she4xiang3
 设置	she4zhi4
@@ -4150,7 +4151,7 @@
 示意	shi4yi4
 世代	shi4dai4
 势必	shi4bi4
-势力	shi4li
+势力	shi4li5
 事故	shi4gu4
 事迹	shi4ji4
 事件	shi4jian4
@@ -4182,10 +4183,10 @@
 授予	shou4yu3
 书法	shu1fa3
 书籍	shu1ji2
-书记	shu1ji
+书记	shu1ji5
 书面	shu1mian4
 舒畅	shu1chang4
-疏忽	shu1hu
+疏忽	shu1hu5
 疏远	shu1yuan3
 束	shu4
 束缚	shu4fu4
@@ -4209,7 +4210,7 @@
 思念	si1nian4
 思索	si1suo3
 思维	si1wei2
-斯文	si1wen
+斯文	si1wen5
 死亡	si3wang2
 四肢	si4zhi1
 寺庙	si4miao4
@@ -4232,7 +4233,7 @@
 索取	suo3qu3
 索性	suo3xing4
 塌	ta1
-踏实	ta1shi
+踏实	ta1shi5
 塔	ta3
 台风	tai2feng1
 太空	tai4kong1
@@ -4278,7 +4279,7 @@
 田径	tian2jing4
 田野	tian2ye3
 舔	tian3
-挑剔	tiao1ti
+挑剔	tiao1ti5
 条款	tiao2kuan3
 条理	tiao2li3
 条约	tiao2yue1
@@ -4290,7 +4291,7 @@
 挑拨	tiao3bo1
 挑衅	tiao3xin4
 跳跃	tiao4yue4
-亭子	ting2zi
+亭子	ting2zi5
 停泊	ting2bo2
 停顿	ting2dun4
 停滞	ting2zhi4
@@ -4333,14 +4334,14 @@
 托运	tuo1yun4
 拖延	tuo1yan2
 脱离	tuo1li2
-妥当	tuo3dang
+妥当	tuo3dang5
 妥善	tuo3shan4
 妥协	tuo3xie2
 椭圆	tuo3yuan2
 唾弃	tuo4qi4
 挖掘	wa1jue2
-哇	wa
-娃娃	wa2wa
+哇	wa5
+娃娃	wa2wa5
 瓦解	wa3jie3
 歪曲	wai1qu1
 外表	wai4biao3
@@ -4351,7 +4352,7 @@
 完备	wan2bei4
 完毕	wan2bi4
 玩弄	wan2nong4
-玩意儿	wan2yi4r
+玩意儿	wan2yi4r5
 顽固	wan2gu4
 顽强	wan2qiang2
 挽回	wan3hui2
@@ -4460,7 +4461,7 @@
 陷害	xian4hai4
 陷阱	xian4jing3
 陷入	xian4ru4
-馅儿	xian4r
+馅儿	xian4r5
 乡镇	xiang1zhen4
 相差	xiang1cha4
 相等	xiang1deng3
@@ -4474,7 +4475,7 @@
 向来	xiang4lai2
 向往	xiang4wang3
 巷	xiang4
-相声	xiang4sheng
+相声	xiang4sheng5
 削	xue1
 消除	xiao1chu2
 消毒	xiao1 du2
@@ -4502,7 +4503,7 @@
 心态	xin1tai4
 心疼	xin1teng2
 心血	xin1xue4
-心眼儿	xin1yan3r
+心眼儿	xin1yan3r5
 辛勤	xin1qin2
 欣慰	xin1wei4
 欣欣向荣	xin1xin1 xiang4 rong2
@@ -4629,7 +4630,7 @@
 一如既往	yi4ru2ji4wang3
 一丝不苟	yi4si1bu4gou3
 一向	yi2xiang4
-衣裳	yi1shang
+衣裳	yi1shang5
 依旧	yi1jiu4
 依据	yi1ju4
 依靠	yi1kao4
@@ -4650,9 +4651,9 @@
 亦	yi4
 异常	yi4chang2
 意料	yi4liao4
-意识	yi4shi
+意识	yi4shi5
 意图	yi4tu2
-意味着	yi4wei4zhe
+意味着	yi4wei4zhe5
 意向	yi4xiang4
 意志	yi4zhi4
 毅力	yi4li4
@@ -4674,7 +4675,7 @@
 婴儿	ying1'er2
 迎面	ying2 mian4
 盈利	ying2li4
-应酬	ying4chou
+应酬	ying4chou5
 应邀	ying4yao1
 拥护	yong1hu4
 拥有	yong1you3
@@ -4712,7 +4713,7 @@
 欲望	yu4wang4
 寓言	yu4yan2
 愈	yu4
-冤枉	yuan1wang
+冤枉	yuan1wang5
 元首	yuan2shou3
 元素	yuan2su4
 元宵节	Yuan2xiao1 Jie2
@@ -4757,7 +4758,7 @@
 增添	zeng1tian1
 赠送	zeng4song4
 扎	zha1
-扎实	zha1shi
+扎实	zha1shi5
 渣	zha1
 眨	zha3
 诈骗	zha4pian4
@@ -4777,7 +4778,7 @@
 战术	zhan4shu4
 战役	zhan4yi4
 章程	zhang1cheng2
-帐篷	zhang4peng
+帐篷	zhang4peng5
 障碍	zhang4'ai4
 招标	zhao1biao1
 招收	zhao1shou1
@@ -4786,10 +4787,10 @@
 沼泽	zhao3ze2
 照样	zhao4yang4
 照耀	zhao4yao4
-折腾	zhe1teng
+折腾	zhe1teng5
 遮挡	zhe1dang3
 折	zhe2
-折磨	zhe2mo
+折磨	zhe2mo5
 侦探	zhen1tan4
 珍贵	zhen1gui4
 珍稀	zhen1xi1
@@ -4798,7 +4799,7 @@
 真相	zhen1xiang4
 真挚	zhen1zhi4
 斟酌	zhen1zhuo2
-枕头	zhen3tou
+枕头	zhen3tou5
 阵地	zhen4di4
 阵容	zhen4rong2
 振奋	zhen4fen4
@@ -4821,7 +4822,7 @@
 正当	zheng4 dang1
 正负	zheng4fu4
 正规	zheng4gui1
-正经	zheng4jing
+正经	zheng4jing5
 正气	zheng4qi4
 正义	zheng4yi4
 正宗	zheng4zong1
@@ -4846,7 +4847,7 @@
 执着	zhi2zhuo2
 直播	zhi2bo1
 直径	zhi2jing4
-侄子	zhi2zi
+侄子	zhi2zi5
 值班	zhi2 ban1
 职能	zhi2neng2
 职位	zhi2wei4
@@ -4854,7 +4855,7 @@
 殖民地	zhi2min2di4
 指标	zhi3biao1
 指定	zhi3ding4
-指甲	zhi3jia
+指甲	zhi3jia5
 指令	zhi3ling4
 指南针	zhi3nan2zhen1
 指示	zhi3shi4
@@ -4885,7 +4886,7 @@
 终止	zhong1zhi3
 衷心	zhong1xin1
 肿瘤	zhong3liu2
-种子	zhong3zi
+种子	zhong3zi5
 种族	zhong3zu2
 众所周知	zhong4 suo3 zhou1 zhi1
 种植	zhong4zhi2
@@ -4933,7 +4934,7 @@
 转移	zhuan3yi2
 转折	zhuan3zhe2
 传记	zhuan4ji4
-庄稼	zhuang1jia
+庄稼	zhuang1jia5
 庄严	zhuang1yan2
 庄重	zhuang1zhong4
 装备	zhuang1bei4
@@ -4950,7 +4951,7 @@
 着手	zhuo2shou3
 着想	zhuo2xiang3
 着重	zhuo2zhong4
-琢磨	zuo2mo
+琢磨	zuo2mo5
 姿态	zi1tai4
 资本	zi1ben3
 资产	zi1chan3

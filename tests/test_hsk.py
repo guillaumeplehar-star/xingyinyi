@@ -884,6 +884,20 @@ def lexicon():
                 bad.append((w, syls))
                 break
     check(bad == [], "each syllable is a reading of its character", bad[:5])
+    import pinyin_auto
+    lost = []
+    for name in ("lexique_hsk.tsv", "lexique_complements.tsv"):
+        with open(os.path.join(REPO, "outils", name), encoding="utf-8-sig") as fh:
+            for line in fh:
+                c = line.rstrip("\n").split("\t")
+                if line.strip() and not line.startswith("#") and (len(c) < 2 or ("," not in c[1] and len(pinyin_auto.numeric_syllables(c[1])) != len(c[0]))):
+                    lost.append(line.strip())
+    check(lost == [], "no line of the lexicon ignored (a neutral tone written 5)", lost[:5])
+    lex = tool.lexicon()
+    said = {zh: pinyin_auto.sentence_pinyin(zh, lex) for zh in ("运动有很多好处。", "快走吧，来不及了！", "那天是我们结婚十年的日子。", "我把手机忘在家里了。", "这件事不好处理。",
+                                                                "水有三种形态：固态、液态和气态。", "他不好意思地道歉。", "这本书记录了他的一生。", "我们将就这个问题进行讨论。")}
+    want = ["hǎochu", "láibují", "rìzi", "bǎ shǒujī", "bù hǎo chǔlǐ", "hé qì", "de dàoqiàn", "shū jìlù", "jiāng jiù"]
+    check(all(w in p for w, p in zip(want, said.values())), "the neutral tones of the lexicon, and no word across another (把|手机, 不好|处理)", said)
     with open(os.path.join(REPO, "outils", "syllabes.txt"), encoding="utf-8") as fh:
         syl = set(fh.read().split())
     got = [oral.numeric(p, 2, syl) for p in ("yángé", "zérèn", "gèrén", "nǚ'ér", "fāng'àn", "rènao")]

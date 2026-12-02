@@ -36,6 +36,13 @@ DIRECTIONAL = set("起上下出进回过")
 REDUP = set("看走想试说听等问坐玩谈")
 PROPER = {"法国": "Fǎguó", "春节": "Chūnjié", "小明": "Xiǎomíng", "小白": "Xiǎobái",
           "北京大学": "Běijīng Dàxué", "黄河": "Huánghé"}
+# words of the lexicon that a sentence does not take: 把手 bǎshou (a handle) is nearly always 把 + 手机, 把 + 手 + verb ;
+# 将就 jiāngjiu (make do) nearly always 将 + 就 (我们将就此讨论)
+NOT_IN_SENTENCE = {"把手", "将就"}
+# nor before these characters, where the second one starts a word with the next: 不好|处理, 大大|方便, 液态和|气态,
+# 高兴地|道歉, 这本书|记录, 对|付款, 快|活动, 正|经过, 比|方便面
+NOT_BEFORE = {"好处": "理分境置", "大方": "便向面法案式针言位", "和气": "候氛温味质压象势态体球色", "地道": "歉德理路别谢贺",
+              "书记": "得者录忆载", "学问": "题候", "对付": "款", "应付": "款", "快活": "动跃力", "正经": "过", "比方": "便法面向式案"}
 
 
 def mark(syl):
@@ -125,8 +132,8 @@ def segment(text, lex):
         after_number = bool(words) and (words[-1][-1:] in NUMERALS or words[-1] in ("这", "那", "哪", "每"))
         if not (c in CLASSIFIERS and after_number):  # 六个人 : liù ge rén, pas gèrén
             for size in (4, 3, 2):
-                piece = text[i:i + size]
-                if len(piece) == size and piece in lex:
+                piece, nxt = text[i:i + size], text[i + size:i + size + 1]
+                if len(piece) == size and piece in lex and piece not in NOT_IN_SENTENCE and not (nxt and nxt in NOT_BEFORE.get(piece, "")):
                     found = piece
                     break
         found = found or c
