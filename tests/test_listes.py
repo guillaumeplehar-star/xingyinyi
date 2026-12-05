@@ -27,7 +27,7 @@ SOUND_JS = """(sel) => {
     marks: x ? x.querySelectorAll('mark').length : 0, mark: m && m.textContent, markFold: m && fold(m.textContent),
     speaks: !!f.querySelector('.speaks'),
     btns: [...f.querySelectorAll('.speaks button')].map(b =>
-      [b.hasAttribute('data-say-ex') ? 'ex' : b.hasAttribute('data-say') ? 'say' : '?', b.textContent.trim()]) };
+      [b.hasAttribute('data-say-ex') ? 'ex' : b.hasAttribute('data-say') ? 'say' : b.hasAttribute('data-talk') ? 'talk' : '?', b.textContent.trim()]) };
 }"""
 
 # the 音 face fits: nothing taller than the face body, the sentence neither clipped nor squashed by the flex column
@@ -195,8 +195,8 @@ def sound_face_sheets(page):
     page.wait_for_selector("#sheet:not([hidden]) #sheet-stage .face[data-face='1']")
     w = page.evaluate(open_js, "复印")
     snd = page.evaluate(SOUND_JS, "#sheet-stage .face[data-face='1']")
-    check(not w["e"] and snd["text"] is None and snd["btns"] == [["say", "Écouter"]],
-          "word without example: a single Écouter button, no sentence on 音", (w, snd))
+    check(not w["e"] and snd["text"] is None and snd["btns"] == [["say", "Écouter"], ["talk", "Dire"]],
+          "word without example: a single Écouter button (and Dire: two syllables), no sentence on 音", (w, snd))
     page.click("#sheet .close")
     # a sentence without its pinyin: both buttons, no pinyin line
     page.click('#wlist .wrow:has-text("打印")')
@@ -204,8 +204,8 @@ def sound_face_sheets(page):
     w = page.evaluate(open_js, "打印")
     snd = page.evaluate(SOUND_JS, "#sheet-stage .face[data-face='1']")
     sh = page.evaluate(sheet_js)
-    check(w["e"] and not w["ep"] and snd["text"] is None and snd["btns"] == [["say", "Mot"], ["ex", "Phrase"]] and sh["py"] is None,
-          "sentence without its pinyin: Mot and Phrase, no pinyin line", (w, snd, sh))
+    check(w["e"] and not w["ep"] and snd["text"] is None and snd["btns"] == [["say", "Mot"], ["ex", "Phrase"], ["talk", "Dire"]] and sh["py"] is None,
+          "sentence without its pinyin: Mot, Phrase (and Dire: two syllables), no pinyin line", (w, snd, sh))
     page.evaluate("() => { window.__said.length = 0; }")
     page.click("#sheet-stage")                         # turn the sheet's card to 音
     page.wait_for_timeout(700)
