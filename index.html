@@ -213,11 +213,14 @@ main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .sound-ex{flex:none;margin:10px 0 0;padding-bottom:3px;max-width:100%;font-size:var(--sxs,16px);line-height:1.4;color:var(--pencil);white-space:nowrap;overflow:hidden;text-align:center}
 .sound-ex.wrap{white-space:normal;text-wrap:balance}
 .sound-ex .sep{color:var(--faint)}
-.speaks{flex:none;display:flex;justify-content:center;gap:8px;margin-top:10px}
+.speaks{flex:none;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:10px}
 .speak{appearance:none;border:1px solid var(--rule);background:var(--bg);border-radius:999px;display:flex;align-items:center;gap:6px;
   min-height:34px;padding:6px 12px 6px 10px;font-size:calc(13px * var(--ks,1) * var(--tz,1));color:var(--pencil)}
 .speak svg{width:calc(18px * var(--ks,1));height:calc(18px * var(--ks,1))}
 .speak.playing{color:var(--ink);border-color:var(--grid)}
+.speaks.tight{gap:5px}
+.speaks.tight .speak{gap:4px;padding:6px 9px 6px 7px}
+.speaks.icons .speak{font-size:0;gap:0;padding:6px 12px}
 
 /* 义 : dictionary entry */
 .senses{list-style:none;margin:0;padding:0;align-self:stretch;display:flex;flex-direction:column;gap:.35em;font-size:var(--fs,19px);line-height:1.35}
@@ -499,6 +502,23 @@ input[type=range]{width:120px;accent-color:var(--accent)}
 /* ---------- stroke order (word sheet) ---------- */
 .traits-title{font-size:calc(13px * var(--tz,1));color:var(--faint);margin:22px 0 4px}
 .traits-only .traits-title{margin-top:2px}
+
+/* ---------- Tes tons (word sheet, « Dire » on the card) ---------- */
+.tone-chart{max-width:460px;margin:10px 0 4px;color:var(--pencil)}
+.tone-chart svg{display:block;width:100%;height:auto;overflow:visible}
+.tone-chart .staff line{stroke:var(--grid-soft);stroke-width:1}
+.tone-chart .tg{fill:none;stroke:currentColor;stroke-width:9;stroke-linecap:round;stroke-linejoin:round;opacity:.4}
+.tone-chart .tv{fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.tone-chart text{font-family:var(--ui);font-size:14px;fill:currentColor;text-anchor:middle}
+#sheet-tones .oral-lv{margin:6px 0 0}
+.tone-msg{font-weight:700;color:var(--ink);margin:8px 0 0;min-height:1.4em;font-size:calc(15px * var(--tz,1))}
+.tone-res{list-style:none;margin:6px 0 0;padding:0;font-size:calc(15px * var(--tz,1));color:var(--pencil);max-width:62ch}
+.tone-res li{display:flex;gap:8px;padding:5px 0;border-top:1px solid var(--rule)}
+.tone-res li b{white-space:nowrap}
+.tone-res .mk{flex:none;width:1.1em;font-weight:700;text-align:center;color:var(--accent)}
+.tone-res .ko .mk{color:var(--pen)}
+.tone-res :is(.near,.unsure) .mk{color:var(--pencil)}
+#sheet-tones .btn svg{width:18px;height:18px}
 .trait{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--rule)}
 .trait .big{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;width:112px}
 .trait .big svg{width:112px;height:112px;display:block}
@@ -1369,7 +1389,7 @@ const SYLL = new Set(("chuang shuang zhuang biang chang cheng chong chuai chuan 
 const LEGACY = ["阿姨","啊","矮","爱好","安静","把","班","搬","办法","办公室","半","帮忙","包","饱","北方","被","鼻子","比较","比赛","笔记本","必须","变化","别人","冰箱","不但","而且","菜单","参加","草","层","差","超市","衬衫","成绩","城市","迟到","除了","船","春","词典","聪明","打扫","打算","带","担心","蛋糕","当然","地","灯","地方","地铁","地图","电梯","电子邮件","东","冬","动物","短","段","锻炼","多么","饿","耳朵","发","发烧","发现","方便","放","放心","分","附近","复习","干净","感冒","感兴趣","刚才","个子","根据","跟","更","公斤","公园","故事","刮风","关","关系","关心","关于","国家","过","过去","还是","害怕","黑板","后来","护照","花","画","坏","欢迎","还","环境","换","黄河","回答","会议","或者","几乎","机会","极","记得","季节","检查","简单","见面","健康","讲","教","角","脚","接","街道","节目","节日","结婚","结束","解决","借","经常","经过","经理","久","旧","句子","决定","可爱","渴","刻","客人","空调","口","哭","裤子","筷子","蓝","老","离开","礼物","历史","脸","练习","辆","聊天","了解","邻居","留学","楼","绿","马","马上","满意","帽子","米","面包","明白","拿","奶奶","南","难","难过","年级","年轻","鸟","努力","爬山","盘子","胖","皮鞋","啤酒","瓶子","其实","其他","奇怪","骑","起飞","起来","清楚","请假","秋","裙子","然后","热情","认为","认真","容易","如果","伞","上网","生气","声音","世界","试","瘦","叔叔","舒服","树","数学","刷牙","双","水平","司机","太阳","特别","疼","提高","体育","甜","条","同事","同意","头发","突然","图书馆","腿","完成","碗","万","忘记","为","为了","位","文化","西","习惯","洗手间","洗澡","夏","先","相信","香蕉","向","像","小心","校长","新闻","新鲜","信用卡","行李箱","熊猫","需要","选择","要求","爷爷","一般","一边","一定","一共","一会儿","一样","一直","以前","音乐","银行","饮料","应该","影响","用","游戏","有名","又","遇到","元","愿意","月亮","越","站","张","长","着急","照顾","照片","照相机","只","只有","才","中间","中文","终于","种","重要","周末","主要","注意","自己","自行车","总是","嘴","最后","最近","作业"];
 const IS_PWA = true;
 const XH = 0.5078;
-const BUILD = "2 décembre 2026 à 11 h 13";
+const BUILD = "5 décembre 2026 à 15 h 27";
 
 /* ---------- utilities ---------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -1559,7 +1579,7 @@ const DEFAULTS = { evalSize: 20, learnSize: 20, startFace: 0, autoAudio: true, r
   listOrder: [],                                   // Réglages › Listes: the lists' ids in the order of the first pass (inOrder); [] = the files' order
   theme: "auto", textSize: "m", zhFont: "kai", grid: "tian", pinyinNum: false, tonePalette: "app", motion: "auto", compact: false };   // Affichage: LOOK
 let storageOK = true, migratedV1 = false, migratedSched = false;
-function freshState() { return { v: 2, sched: SCHED, settings: { ...DEFAULTS, delays: [...DELAYS] }, cards: {}, edits: {}, custom: [], lists: [], tel: [], listEdits: {}, sent: {}, decks: {}, log: {}, moved: {}, test: null, learn: null, learnLog: [], ended: [], hskLog: [], hskRun: null }; }
+function freshState() { return { v: 2, sched: SCHED, settings: { ...DEFAULTS, delays: [...DELAYS], listOrder: [] }, cards: {}, edits: {}, custom: [], lists: [], tel: [], listEdits: {}, sent: {}, decks: {}, log: {}, moved: {}, test: null, learn: null, learnLog: [], ended: [], hskLog: [], hskRun: null }; }
 const strs = a => (Array.isArray(a) ? a.filter(x => typeof x === "string") : []);
 const stamp = x => Math.max(0, Math.round(+x) || 0);   // a time in ms (0: unknown)
 function newStart(st) {
@@ -1607,7 +1627,7 @@ function normalizeState(s) {
     if (!a.includes(st.settings[k])) st.settings[k] = DEFAULTS[k];
   if (!(st.settings.textSize in LOOK.text)) st.settings.textSize = DEFAULTS.textSize;
   st.settings.pinyinNum = !!st.settings.pinyinNum; st.settings.compact = !!st.settings.compact;
-  st.settings.listOrder = [...new Set(strs(st.settings.listOrder))];   // (a new array: DEFAULTS' is never changed)
+  st.settings.listOrder = [...new Set(strs(st.settings.listOrder))];
   st.log = s.log && typeof s.log === "object" ? s.log : {};
   const obj = o => (o && typeof o === "object" ? o : {});
   if ((s.v || 1) < 2) {
@@ -1862,14 +1882,14 @@ function phoneLists() {
   return [{ id: TEL, nom: "Ajoutés ici", ids: state.tel }, ...state.lists].map(P => ({ id: P.id, nom: P.nom, fichier: "", actif: true,
     afficher: true, phone: true, ids: P.ids || [] }));
 }
+function fileLists() { return [...phoneLists(), ...BASE.filter(L => !L.dico)]; }   // the lists in the files' order: the phone's first
 function inOrder(lists, order) {
-  // the lists in the order chosen in Réglages; one it does not know yet (a new list of the phone or of decks.json) comes
-  // after the list before it in the files' order (a new list of the phone first, as the phone's lists come first)
-  if (!order.length) return lists;
-  const at = new Map(order.map((id, i) => [id, i])), after = new Map();
-  let prev = null;
-  for (const L of lists) { if (at.has(L.id)) prev = L.id; else after.set(prev, [...(after.get(prev) || []), L]); }
-  return [...(after.get(null) || []), ...lists.filter(L => at.has(L.id)).sort((a, b) => at.get(a.id) - at.get(b.id)).flatMap(L => [L, ...(after.get(L.id) || [])])];
+  // the lists in the order chosen in Réglages; one it does not know (a new list of the phone or of decks.json) comes just
+  // after the list before it in the files' order (the sort is stable: several new ones keep the files' order)
+  const at = new Map(order.map((id, i) => [id, i]));
+  let prev = -1;
+  const key = new Map(lists.map(L => [L, at.has(L.id) ? (prev = at.get(L.id)) : prev + 0.5]));
+  return [...lists].sort((a, b) => key.get(a) - key.get(b));
 }
 function pyKey(p) { return parsePinyin(p).filter(t => t.s).map(t => fold(t.s) + (t.t || 5)).join(""); }   // tu2shu1guan3, from either spelling
 function fixedWord(w) { return !!w && FIXED.has(w.home); }
@@ -1901,7 +1921,7 @@ function rebuildDeck() {
   DECK = [...DEFS.values()].map(w => (state.edits[w.id] && !w.phone ? { ...w, ...state.edits[w.id], edited: true, lists: [] } : { ...w, lists: [] }));
   BYID = new Map(DECK.map(w => [w.id, w]));
   const index = wordIndex();
-  LISTS = inOrder([...phoneLists(), ...BASE.filter(L => !L.dico).map(L => ({ ...L }))], state.settings.listOrder);
+  LISTS = inOrder(fileLists().map(L => ({ ...L })), state.settings.listOrder);
   for (const L of LISTS) {
     let ids = L.phone ? L.ids : L.items.filter(it => !it.out).map(it => (it.def ? it.def.id : resolveRef(it.ref, index)));
     if (!L.phone) L.fileIds = new Set(ids.filter(Boolean));
@@ -2030,6 +2050,9 @@ function mergeTel() {
     e.del = e.del.filter(id => R.fileIds.has(id));
     if (!e.add.length && !e.del.length) delete state.listEdits[lid];
   }
+  // the order of the lists forgets those that are no more (deleted here or elsewhere, gone from decks.json), not those that
+  // are not here yet (a file missing, newer lists on another device)
+  if (listsWhole() && !behind) { const ids = new Set(fileLists().map(L => L.id)); state.settings.listOrder = state.settings.listOrder.filter(id => ids.has(id)); }
   rebuildDeck();
   return moved;
 }
@@ -2440,19 +2463,22 @@ class Prism {
     const sb0 = $("[data-steps]", this.faces[0]);
     if (sb0) sb0.addEventListener("click", e => { e.stopPropagation(); showSteps(this.root, w); });
     const sex = w.ep && state.settings.exOnForm ? `<p class="sound-ex${tones}">${markPinyin(w.ep, w.p, w.e, w.h)}</p>` : "";
-    const say = w.e ? `<button type="button" class="speak" data-say aria-label="Écouter le mot">${SPEAKER}Mot</button>` +
+    const say = !tts.ok ? "" : w.e ? `<button type="button" class="speak" data-say aria-label="Écouter le mot">${SPEAKER}Mot</button>` +
       `<button type="button" class="speak" data-say-ex aria-label="Écouter la phrase">${SPEAKER}Phrase</button>`
       : `<button type="button" class="speak" data-say>${SPEAKER}Écouter</button>`;
+    const talk = toneWord(w) && mic.ok() ? `<button type="button" class="speak" data-talk aria-label="Dire le mot${NB}: tes tons, d’après ta voix">${MIC_ICON}Dire</button>` : "";
     this.faces[1].innerHTML = head(1) +
       `<div class="face-body"><div class="staff"><div class="lines"><i></i><i></i><i class="base"></i><i></i></div>` +
       `<div class="py${tones}">${w.p ? pinyinHTML(w.p) : "—"}</div></div>${sex}` +
-      (tts.ok ? `<div class="speaks">${say}</div>` : "") + "</div>";
+      (say || talk ? `<div class="speaks">${say}${talk}</div>` : "") + "</div>";
     const note = w.n ? `<p class="note" data-note><span class="tag">注</span><span>${esc(frTypo(w.n))}</span></p>` : "";
     this.faces[2].innerHTML = head(2) + `<div class="face-body"><ol class="senses">${senseItems(w)}</ol>${note}</div>`;
     const sb = $("[data-say]", this.faces[1]);
     if (sb) sb.addEventListener("click", e => { e.stopPropagation(); tts.say(w.s || w.h, sb); });
     const se = $("[data-say-ex]", this.faces[1]);
     if (se) se.addEventListener("click", e => { e.stopPropagation(); tts.say(w.e, se); });
+    const tk = $("[data-talk]", this.faces[1]);
+    if (tk) tk.addEventListener("click", e => { e.stopPropagation(); showTones(this.root, w); });
     this.noteState();
     this.apply(false);
     this.fit();
@@ -2489,6 +2515,13 @@ class Prism {
     $(".tzg-row", this.faces[0]).style.setProperty("--cell", cell + "px");
     // 音: pinyin sized to the width (and to the height left by the sentence), staff lines drawn on its metrics
     const py = $(".py", this.faces[1]), sx = $(".sound-ex", this.faces[1]), body1 = $(".face-body", this.faces[1]);
+    const sp = $(".speaks", this.faces[1]);         // its buttons on one line: closer, then without their words if they do not fit
+    if (sp) {
+      const wraps = () => sp.lastElementChild.offsetTop > sp.firstElementChild.offsetTop;
+      sp.classList.remove("tight", "icons");
+      if (wraps()) sp.classList.add("tight");
+      if (wraps()) sp.classList.add("icons");
+    }
     if (sx) {
       sx.classList.remove("wrap");
       shrink(Math.round(16 * kt), 15, 1, v => sx.style.setProperty("--sxs", v + "px"), () => sx.scrollWidth > this.w - 34);
@@ -3341,7 +3374,7 @@ function passPace(today) {                          // words leaving the first p
 }
 function renderProgress() {
   const today = dayNum();
-  const active = LISTS.filter(L => deckOn(L.id) && L.words.length);
+  const active = orderLists();
   const words = DECK.filter(onLine);                // a word of two lists counts once
   const total = words.length, left = words.filter(w => inPass(w.id)).length, passed = total - left;
   $("#seen-n").textContent = passed;
@@ -3516,29 +3549,29 @@ function renderListsInfo() {
   el.textContent = bits.join(" ");
 }
 function orderLists() { return LISTS.filter(L => deckOn(L.id) && L.words.length); }   // the lists of the first pass, in its order
-function filesOrder() { return [TEL, ...state.lists.map(P => P.id), ...BASE.filter(L => !L.dico).map(L => L.id)]; }   // LISTS without listOrder
 function orderHTML() {
-  // Réglages › Listes: the lists in the line, ↑ and ↓ to change the order of the first pass (and of the lists everywhere)
-  const ls = orderLists(), n = ls.length;
-  if (n < 2) return "";
-  const rows = ls.map((L, i) => {
+  // Réglages › Listes: the lists in the line, ↑ and ↓ to change the order of the first pass (and of the lists everywhere);
+  // the files' order back as long as the order is another one, even with fewer than two lists in the line
+  const ls = orderLists(), n = ls.length, moved = LISTS.map(L => L.id).join() !== fileLists().map(L => L.id).join();
+  const rows = n < 2 ? "" : ls.map((L, i) => {
     const id = esc(L.id), left = L.words.filter(w => inPass(w.id)).length;
-    return `<div class="set"><div class="t"><b id="lo-${id}">${i + 1}. ${esc(L.nom)}</b><small>${left ? plural(left, "mot", "mots") + " à voir" : "Premier tour fini"}</small></div>` +
+    return `<div class="set"><div class="t"><b id="lo-${id}">${i + 1}. ${esc(L.nom)}</b><small>${left ? plural(left, "mot", "mots") + " à voir" : "Premier tour fini"}</small></div>` +
       `<div class="stepper" role="group" aria-labelledby="lo-${id}"><button type="button" data-lo="up" data-l="${id}" aria-label="Monter"${i ? "" : " disabled"}>↑</button>` +
       `<button type="button" data-lo="down" data-l="${id}" aria-label="Descendre"${i < n - 1 ? "" : " disabled"}>↓</button></div></div>`;
   }).join("");
-  const moved = state.settings.listOrder.length && LISTS.map(L => L.id).join() !== filesOrder().join();
-  return `<h3 class="deck-group">Ordre du premier tour</h3>` + rows +
+  return !rows && !moved ? "" : `<h3 class="deck-group">Ordre du premier tour</h3>` + rows +
     (moved ? `<div class="btnrow"><button type="button" class="btn ghost" data-lo="reset">Revenir à l’ordre des fichiers</button></div>` : "");
 }
+function setListOrder(ids) { state.settings.listOrder = ids; save(); rebuildDeck(); afterDeckChange(); }
 function moveList(id, dir) {
-  // the list goes before the list of the line above it (↑) or after the one below (↓); the lists out of the line stay
+  // the list goes before the list of the line above it (↑) or after the one below (↓); the lists out of the line stay, and
+  // so do the ids of the order that are not here (a list not loaded yet, or that another device has already): each one
+  // after the id before it
   const ls = orderLists(), i = ls.findIndex(L => L.id === id), j = i + dir;
   if (i < 0 || j < 0 || j >= ls.length) return null;
-  const ids = LISTS.map(L => L.id).filter(x => x !== id);
+  const ids = LISTS.map(L => L.id).filter(x => x !== id), old = state.settings.listOrder;
   ids.splice(ids.indexOf(ls[j].id) + (dir > 0 ? 1 : 0), 0, id);
-  state.settings.listOrder = ids;
-  save(); rebuildDeck(); afterDeckChange();
+  setListOrder(inOrder([...old, ...ids.filter(x => !old.includes(x))].map(x => ({ id: x })), ids).map(L => L.id));
   return ls[j];
 }
 function renderSettings() {
@@ -3621,6 +3654,7 @@ function setLook(ch) {
 /* ---------- sheet ---------- */
 // beside: the word whose sheet this is, kept beside the list where the window has the room (Mots on a computer)
 function openSheet(title, html, onOpen, plain, beside) {
+  tonesQuiet(); tonesForget();                        // (a recording of the sheet before)
   const h = $("#sheet-title");
   h.textContent = title;
   h.classList.toggle("plain", !!plain);
@@ -3641,7 +3675,7 @@ function openSheet(title, html, onOpen, plain, beside) {
     const f = $("#sheet-body [autofocus]") || $(".close", $("#sheet")); if (f) f.focus();
   }, 30);
 }
-function closeSheet() { $("#sheet").hidden = true; $("#sheet-body").innerHTML = ""; sheetPrism = null; setDock(null); }
+function closeSheet() { tonesQuiet(); tonesForget(); $("#sheet").hidden = true; $("#sheet-body").innerHTML = ""; sheetPrism = null; setDock(null); }
 let sheetWord = null;                              // the word whose sheet is open beside the list (its row is marked)
 let sheetPrism = null;
 // the word's sheet beside the list, which stays usable (no veil, not modal), or (null) a sheet over a veil
@@ -4219,8 +4253,10 @@ function wordSheet(id) {
       ${isPhoneWord(w) ? '<button type="button" class="btn danger" data-act="delete">Supprimer</button>' : ""}
     </div>
     <div id="word-confirm"></div>
+    ${toneWord(w) && mic.ok() ? '<div id="sheet-tones"></div>' : ""}
     <div id="sheet-traits"></div>`, body => {
       sheetPrism = new Prism($("#sheet-stage", body), { maxW: () => (WIDE.matches ? 440 : 340) });
+      tonesPanel($("#sheet-tones", body), w);
       renderTraits($("#sheet-traits", body), w.h);
       body.addEventListener("click", e => { const b = e.target.closest("[data-trace]"); if (b) traceTraits(b.closest(".trait")); });
       sheetPrism.show(w, 0);
@@ -5649,10 +5685,11 @@ let handAll = null, handDeck = null;
 function handAt(qs) {
   // the questions qs ({id, ch, g, at: []}) with, in at, the words [word, c] of the lists HSK 1 to 4 (3.0), of the level of g or
   // below (g "": any), whose sentence can hide the character; those that have one
+  // (the lists by level, not in the order chosen in Réglages: a word of two of them has the lower level)
   const by = new Map(qs.map(q => [q.ch, q])), met = new Set();
-  for (const L of LISTS) {
-    const m = /^hsk30-([1-4])$/.exec(L.id);
-    if (m) for (const w of L.words) if (!met.has(w.id) && w.e && w.ep && w.e.includes(w.h)) {
+  const hs = LISTS.map(L => [L, /^hsk30-([1-4])$/.exec(L.id)]).filter(x => x[1]).sort((a, b) => a[1][1] - b[1][1]);
+  for (const [L, m] of hs) {
+    for (const w of L.words) if (!met.has(w.id) && w.e && w.ep && w.e.includes(w.h)) {
       met.add(w.id);
       [...w.h].forEach((ch, c) => { const q = by.get(ch); if (q && (!q.g || HANDS.get(q.g).lv >= +m[1]) && w2Make(w, c)) q.at.push([w, c]); });
     }
@@ -6108,18 +6145,30 @@ const oralRun = () => hskLive(ORAL);
 const oralMock = run => run.k === "oral";
 
 /* the microphone: one recording at a time, its level, the end of the speech */
+// the samples themselves (the tones of a word: tonesPanel), gathered by an audio worklet, sent in pieces of 2048; a message
+// ends it (else it would run on)
+const GRAB = `registerProcessor("xyy-grab", class extends AudioWorkletProcessor {
+  constructor() { super(); this.b = new Float32Array(2048); this.n = 0; this.port.onmessage = () => { this.end = true; }; }
+  process(i) {
+    if (this.end) return false;
+    const c = i[0] && i[0][0];
+    if (c) { if (this.n + c.length > 2048) { this.port.postMessage(this.b.slice(0, this.n)); this.n = 0; } this.b.set(c, this.n); this.n += c.length; }
+    return true;
+  }
+});`;
 const mic = {
-  stream: null, rec: null, chunks: [], t0: 0, ac: null, timer: 0, tok: 0, err: "",
+  stream: null, rec: null, chunks: [], t0: 0, ac: null, timer: 0, tok: 0, err: "", nodes: [], pcm: null, mod: null,
   ok() { return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder); },
   wake() {                                         // (in a tap: iOS starts an audio context only there)
     try { const AC = window.AudioContext || window.webkitAudioContext; if (AC && !this.ac) this.ac = new AC(); if (this.ac && this.ac.state === "suspended") this.ac.resume().catch(() => {}); } catch (e) {}
   },
-  async start(onLevel, onQuiet, onIdle) {
-    // onLevel(0…1) ten times a second; onQuiet(): 1.8 s of silence after some speech; onIdle(): nothing said for 9 s
+  async start(onLevel, onQuiet, onIdle, opt = {}) {
+    // onLevel(0…1) ten times a second; onQuiet(): 1.8 s of silence after some speech (opt.quiet: in tenths of a second);
+    // onIdle(): nothing said for 9 s; opt.pcm: the samples kept too (stop gives them)
     this.off();
     const tok = ++this.tok;
     let st = null;
-    this.err = "";
+    this.err = ""; this.pcm = opt.pcm ? { parts: [], rate: 0 } : null;
     try { st = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
     catch (e) { this.err = (e && e.name) || "Error"; return false; }
     if (tok !== this.tok) { st.getTracks().forEach(t => t.stop()); return false; }   // (stopped meanwhile)
@@ -6130,14 +6179,29 @@ const mic = {
       this.rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
       this.rec.start(); this.t0 = Date.now();
     } catch (e) { this.err = (e && e.name) || "Error"; this.off(); return false; }
-    try { this.watch(st, onLevel, onQuiet, onIdle); } catch (e) {}   // (no level: the button ends the recording)
-    return true;
+    try { this.watch(st, onLevel, onQuiet, onIdle, opt.quiet || 18); } catch (e) {}   // (no level: the button ends the recording)
+    if (opt.pcm) { try { await this.grab(tok); } catch (e) {} }   // (without them, stop decodes the recording)
+    return tok === this.tok;
   },
-  watch(st, onLevel, onQuiet, onIdle) {
+  async grab(tok) {
+    const ac = this.ac;
+    if (!ac || !ac.audioWorklet || !window.AudioWorkletNode || !this.nodes.length) return;
+    if (!this.mod) this.mod = ac.audioWorklet.addModule(URL.createObjectURL(new Blob([GRAB], { type: "text/javascript" })));
+    try { await this.mod; } catch (e) { this.mod = null; return; }
+    if (tok !== this.tok) return;
+    const node = new AudioWorkletNode(ac, "xyy-grab"), mute = ac.createGain(), pcm = this.pcm;
+    pcm.rate = ac.sampleRate;
+    node.port.onmessage = e => pcm.parts.push(e.data);
+    mute.gain.value = 0;
+    this.nodes[0].connect(node); node.connect(mute); mute.connect(ac.destination);   // (a node nothing listens to may never run)
+    this.nodes.push(node, mute);
+  },
+  watch(st, onLevel, onQuiet, onIdle, quietTicks) {
     this.wake();
     if (!this.ac) return;
     const src = this.ac.createMediaStreamSource(st), an = this.ac.createAnalyser(), buf = new Uint8Array(1024);
     an.fftSize = 1024; src.connect(an);
+    this.nodes = [src, an];
     let floor = 1, voiced = 0, quiet = 0, n = 0, idle = false;
     this.timer = setInterval(() => {
       an.getByteTimeDomainData(buf);
@@ -6147,17 +6211,28 @@ const mic = {
       n++; floor = n < 5 ? Math.min(floor, rms) : Math.min(floor * 1.01, Math.max(rms, 0.002));   // the room's noise, rising slowly
       if (rms > Math.max(0.015, floor * 2.5)) { voiced++; quiet = 0; } else quiet++;
       if (onLevel) onLevel(Math.min(1, rms * 6));
-      if (voiced >= 4 && quiet >= 18 && onQuiet) { const f = onQuiet; onQuiet = null; f(); }
+      if (voiced >= 4 && quiet >= quietTicks && onQuiet) { const f = onQuiet; onQuiet = null; f(); }
       if (!idle && voiced < 4 && n >= 90 && onIdle) { idle = true; onIdle(); }
     }, 100);
   },
-  async stop() {                                   // the recording: {url, sec}, or null
-    const rec = this.rec, chunks = this.chunks, sec = (Date.now() - this.t0) / 1000;
+  async stop() {
+    // the recording: {url, sec, pcm: {data, rate} (start with opt.pcm: the samples; from the recording decoded where the
+    // worklet is missing; null if neither)}, or null
+    const rec = this.rec, chunks = this.chunks, sec = (Date.now() - this.t0) / 1000, pcm = this.pcm, ac = this.ac;
+    this.pcm = null;
     if (!rec || rec.state === "inactive") { this.off(); return null; }
     await new Promise(ok => { rec.onstop = ok; setTimeout(ok, 1500); try { rec.stop(); } catch (e) { ok(); } });
     this.off();
     if (!chunks.length) return null;
-    return { url: URL.createObjectURL(new Blob(chunks, { type: chunks[0].type || "audio/mp4" })), sec };
+    const blob = new Blob(chunks, { type: chunks[0].type || "audio/mp4" }), take = { url: URL.createObjectURL(blob), sec, pcm: null };
+    if (pcm && pcm.rate && pcm.parts.length) {
+      const data = new Float32Array(pcm.parts.reduce((n, p) => n + p.length, 0));
+      let at = 0; for (const p of pcm.parts) { data.set(p, at); at += p.length; }
+      take.pcm = { data, rate: pcm.rate };
+    } else if (pcm && ac) {
+      try { const b = await new Promise((ok, ko) => blob.arrayBuffer().then(a => ac.decodeAudioData(a, ok, ko), ko)); take.pcm = { data: b.getChannelData(0), rate: b.sampleRate }; } catch (e) {}
+    }
+    return take;
   },
   off() {                                          // released: iOS plays at full volume only then
     this.tok++; clearInterval(this.timer); this.timer = 0;
@@ -6165,8 +6240,323 @@ const mic = {
     this.stream = null; this.rec = null;
     try { if (rec && rec.state !== "inactive") rec.stop(); } catch (e) {}
     if (st) st.getTracks().forEach(t => t.stop());
+    for (const n of this.nodes) { try { n.disconnect(); if (n.port) n.port.postMessage(0); } catch (e) {} }
+    this.nodes = [];
   },
 };
+
+/* ---------- the tones of a word of two syllables, from the pitch of the voice (on the device: nothing is sent) ----------
+   pitchTrack (YIN) and pitchClean give the pitch every 10 ms; twoSylls cuts the word; sylCurve, k points of each syllable;
+   toneReadings lays every reading of the two tones (Chao's levels, a line from levels to semitones fitted to each) on them;
+   toneJudge compares the best with the right ones (toneWants: the third tones before another tone). Measured on synthetic
+   voices (two speakers, noise, a creaky voice, mistakes) by tests/test_tons.py. */
+// the shape of each tone on Chao's five levels (1 low, 5 high); 33: the third tone before another tone (21, no rise)
+const TONE_SHAPE = { 1: [5, 5], 2: [3, 3.2, 5], 3: [2, 1, 1.1, 2.8], 33: [2, 1, 1], 4: [5, 1] };
+const NEUTRAL_AT = { 1: 2, 2: 3, 3: 4, 33: 4, 4: 1 };   // the height of a neutral tone after each tone
+// k points a syllable (skip: its start and end left out, the consonants pull them); u: semitones a level (uMin to uMax, u0
+// without a slope; under uLow, a voice of too narrow a range, wU a semitone); carry: the second syllable starts pulled towards
+// where the first ended (over carryLen of it); a neutral tone longer than long times the syllable before costs wLong a unit,
+// a full tone shorter than short wShort, a neutral tone louder wLoud a dB; sure: the right reading at most that much farther (semitones) than the best counts as said, unsure: pas
+// sûr up to there; lost: no reading that near, the word was not heard well
+const TONE_FIT = { k: 8, skip: [0.1, 0.05], uMin: 1, uMax: 4, u0: 2.5, carry: 0.3, carryLen: 0.25, long: 0.7, short: 0.5,
+  wLong: 4, wShort: 4, wLoud: 0.12, uLow: 1.8, wU: 0.5, sure: 0.25, unsure: 0.5, lost: 2.2 };
+
+function pitchTrack(x, rate) {
+  // the pitch of the voice every 10 ms (YIN, on the sound brought down to about 16 kHz): {hz (0: no voice), db, hop (s)}
+  const d = Math.max(1, Math.round(rate / 16000)), r = rate / d, n = Math.floor(x.length / d), y = new Float32Array(n);
+  for (let i = 0; i < n; i++) { let s = 0; for (let j = 0; j < d; j++) s += x[i * d + j]; y[i] = s / d; }
+  const W = Math.round(0.025 * r), hop = Math.round(0.01 * r), tMin = Math.floor(r / 500), tMax = Math.ceil(r / 60), db = [];
+  for (let a = 0; a + W + tMax < n; a += hop) { let e = 0; for (let j = 0; j < W; j++) e += y[a + j] * y[a + j]; db.push(10 * Math.log10(e / W + 1e-12)); }
+  const sorted = [...db].sort((p, q) => p - q), floor = sorted.length ? sorted[Math.floor(sorted.length * 0.1)] : -120;
+  const loud = Math.max(floor + 10, (sorted.length ? sorted[sorted.length - 1] : -120) - 30), hz = new Array(db.length).fill(0), dd = new Float32Array(tMax + 2);
+  for (let f = 0; f < db.length; f++) {
+    if (db[f] < loud) continue;                    // the room's noise: no voice
+    const a = f * hop;
+    let run = 0, best = -1;
+    for (let t = 1; t <= tMax + 1; t++) {
+      let s = 0;
+      for (let j = 0; j < W; j++) { const v = y[a + j] - y[a + j + t]; s += v * v; }
+      run += s; dd[t] = run ? s * t / run : 1;
+    }
+    for (let t = tMin; t <= tMax; t++) if (dd[t] < 0.15) { while (t < tMax && dd[t + 1] < dd[t]) t++; best = t; break; }
+    if (best < 0) { let m = tMin; for (let t = tMin; t <= tMax; t++) if (dd[t] < dd[m]) m = t; if (dd[m] < 0.3) best = m; }
+    if (best < 0) continue;
+    const den = dd[best - 1] - 2 * dd[best] + dd[best + 1];
+    hz[f] = r / (best + (den > 0 ? (dd[best - 1] - dd[best + 1]) / (2 * den) : 0));
+  }
+  return { hz, db, hop: hop / r };
+}
+function pitchClean(hz) {
+  // in semitones above 100 Hz (null: no voice): lone frames out, octave slips brought back, a median of five
+  let st = hz.map(f => (f > 0 ? 12 * Math.log2(f / 100) : null));
+  for (let i = 0; i < st.length;) {
+    if (st[i] === null) { i++; continue; }
+    let j = i; while (j < st.length && st[j] !== null) j++;
+    if (j - i < 3) for (let k = i; k < j; k++) st[k] = null;
+    i = j;
+  }
+  const med = a => { const s = [...a].sort((p, q) => p - q); return s.length ? s[s.length >> 1] : null; };
+  const near = (a, i, w) => a.slice(Math.max(0, i - w), i + w + 1).filter(v => v !== null);
+  for (let pass = 0; pass < 2; pass++) st = st.map((v, i) => { if (v === null) return v; const m = med(near(st, i, 10)); return v - m > 8 ? v - 12 : m - v > 8 ? v + 12 : v; });
+  return st.map((v, i) => (v === null ? v : med(near(st, i, 2))));
+}
+function twoSylls(st, db) {
+  // the word (the longest stretch of voice, gaps under 0.3 s) cut in two syllables where the sound is weakest: a stretch
+  // without voice (a consonant like x, sh, j) or a dip of the sound (m, n, l, y…), rather in the middle; not a creaky voice
+  // (loud without pitch, at the bottom of a third tone). {A, B (its frames), s: [[first, last] of each syllable]}, or null
+  const runs = [];
+  for (let i = 0; i < st.length;) {
+    if (st[i] === null) { i++; continue; }
+    let j = i; while (j < st.length && st[j] !== null) j++;
+    const last = runs[runs.length - 1];
+    if (last && i - last.b <= 30) { last.b = j - 1; last.n += j - i; } else runs.push({ a: i, b: j - 1, n: j - i });
+    i = j;
+  }
+  const w = runs.sort((p, q) => q.n - p.n)[0];
+  if (!w || w.n < 12) return null;
+  const A = w.a, B = w.b, L = B - A + 1, lo = Math.round(A + 0.2 * L), hi = Math.round(A + 0.85 * L);
+  const sm = i => { let s = 0, n = 0; for (let k = i - 1; k <= i + 1; k++) if (db[k] !== undefined) { s += db[k]; n++; } return s / n; };
+  const voiced = [];
+  for (let i = A; i <= B; i++) if (st[i] !== null) voiced.push(db[i]);
+  voiced.sort((p, q) => p - q);
+  const mid = voiced[voiced.length >> 1], cands = [];
+  for (let i = lo; i <= hi;) {                       // stretches without voice
+    if (st[i] !== null) { i++; continue; }
+    let j = i; while (j <= hi && st[j] === null) j++;
+    let m = Infinity; for (let k = i; k < j; k++) m = Math.min(m, db[k]);
+    cands.push({ a: i, b: j - 1, deep: mid - m + (j - i) });
+    i = j;
+  }
+  let m = lo; for (let i = lo; i <= hi; i++) if (sm(i) < sm(m)) m = i;
+  cands.push({ a: m, b: m, deep: mid - sm(m) });      // the weakest sound
+  const at = c => { const x = ((c.a + c.b) / 2 - A) / L - 0.5; return c.deep * Math.exp(-x * x / 0.08); };
+  const cut = cands.sort((p, q) => at(q) - at(p))[0], s = [[A, cut.a - 1], [cut.b + 1, B]];
+  if (s.some(([a, b]) => st.slice(a, b + 1).filter(v => v !== null).length < 3)) return null;
+  return { A, B, s };
+}
+function sylCurve(st, a, b) {
+  // TONE_FIT.k points of a syllable's pitch, gaps bridged
+  const F = TONE_FIT, n = b - a + 1, at = (i, j) => { const p = []; for (let f = i; f <= j; f++) if (st[f] !== null) p.push([f, st[f]]); return p; };
+  let p = at(a + Math.round(F.skip[0] * n), b - Math.round(F.skip[1] * n));
+  if (p.length < 3) p = at(a, b);
+  const f0 = p[0][0], f1 = p[p.length - 1][0], out = [];
+  for (let q = 0; q < F.k; q++) {
+    const f = f0 + (f1 - f0) * q / (F.k - 1);
+    let j = 0; while (j < p.length - 1 && p[j + 1][0] < f) j++;
+    const [x0, y0] = p[j], [x1, y1] = p[Math.min(j + 1, p.length - 1)];
+    out.push(x1 > x0 ? y0 + (y1 - y0) * (f - x0) / (x1 - x0) : y0);
+  }
+  return out;
+}
+function toneShape(key, k, prev) {
+  // k levels of Chao along a tone (0: the neutral tone); after prev, its start pulled towards where prev ended
+  const F = TONE_FIT, s = key === 0 ? [NEUTRAL_AT[prev], NEUTRAL_AT[prev]] : TONE_SHAPE[key], end = prev ? TONE_SHAPE[prev][TONE_SHAPE[prev].length - 1] : 0;
+  return Array.from({ length: k }, (_, q) => {
+    const x = q / (k - 1) * (s.length - 1), i = Math.min(Math.floor(x), s.length - 2), v = s[i] + (s[i + 1] - s[i]) * (x - i);
+    return prev ? v + F.carry * Math.max(0, 1 - q / (k - 1) / F.carryLen) * (end - v) : v;
+  });
+}
+function toneFit(y, L) {
+  // the line from levels to semitones (y = c + u (L - 3)) that best lays the levels L on the pitch y: {c, u, err (rms)}
+  const F = TONE_FIT, n = y.length, mL = L.reduce((s, v) => s + v, 0) / n, my = y.reduce((s, v) => s + v, 0) / n;
+  let vL = 0, cv = 0, e = 0;
+  for (let i = 0; i < n; i++) { vL += (L[i] - mL) ** 2; cv += (L[i] - mL) * (y[i] - my); }
+  const u = vL > 1e-6 ? Math.min(F.uMax, Math.max(F.uMin, cv / vL)) : F.u0, c = my - u * (mL - 3);
+  for (let i = 0; i < n; i++) e += (y[i] - c - u * (L[i] - 3)) ** 2;
+  return { c, u, err: Math.sqrt(e / n) };
+}
+function toneReadings(y1, y2, ratio, loud) {
+  // every reading of the two syllables (first: 1, 2, 3, 33, 4; second: those or 0, the neutral tone) with its distance,
+  // the nearest first; ratio: the second syllable's length over the first's, loud: how much louder it is (dB)
+  const F = TONE_FIT, out = [];
+  for (const a of [1, 2, 3, 33, 4]) for (const b of [1, 2, 3, 33, 4, 0]) {
+    const fit = toneFit([...y1, ...y2], [...toneShape(a, F.k), ...toneShape(b, F.k, a)]);
+    const pen = (b === 0 ? F.wLong * Math.max(0, ratio - F.long) + F.wLoud * Math.max(0, loud) : F.wShort * Math.max(0, F.short - ratio)) + F.wU * Math.max(0, F.uLow - fit.u);
+    out.push({ a, b, fit, score: fit.err + pen });
+  }
+  return out.sort((p, q) => p.score - q.score);
+}
+function toneWants(t1, t2) {
+  // the right ways of saying a word of tones t1, t2 (0: neutral): [first syllable's, second's]. Two third tones: the first
+  // as a second; a third tone before another: low (33), or full; before a neutral tone, also rising (想想 xiángxiang)
+  const a = t1 === 3 ? (t2 === 3 ? [2] : t2 === 0 ? [33, 3, 2] : [33, 3]) : [t1];
+  return [a, t2 === 3 ? [3, 33] : [t2]];
+}
+function toneJudge(x, rate, t1, t2, soft) {
+  // the word said (samples x at rate), of tones t1 and t2 (0: neutral; soft: a full tone on it makes no other word):
+  // {heard: false} (too little voice, or no reading near) or {heard: true, said (the reading kept: a, b, fit), sylls: [{want,
+  // heard, state: ok, near (right but: a full third tone before another tone, a full tone for a neutral one), unsure, ko}]};
+  // and st (the pitch), hop, cut, for the drawing
+  const F = TONE_FIT, T = pitchTrack(x, rate), st = pitchClean(T.hz), cut = twoSylls(st, T.db), out = { heard: false, st, hop: T.hop, cut };
+  if (!cut) return out;
+  const [[a1, b1], [a2, b2]] = cut.s;
+  const top = (a, b) => { const v = T.db.slice(a, b + 1).sort((p, q) => q - p).slice(0, Math.max(1, (b - a + 1) >> 1)); return v.reduce((s, x) => s + x, 0) / v.length; };
+  const all = toneReadings(sylCurve(st, a1, b1), sylCurve(st, a2, b2), (b2 - a2 + 1) / (b1 - a1 + 1), top(a2, b2) - top(a1, b1)), best = all[0];
+  if (best.score > F.lost) return out;
+  const want = toneWants(t1, t2), good = all.find(r => want[0].includes(r.a) && want[1].includes(r.b)), gap = good.score - best.score;
+  const said = gap <= F.sure ? good : best;
+  const sylls = [said.a, said.b].map((h, i) => {
+    let state = want[i].includes(h) ? "ok" : gap <= F.unsure ? "unsure" : "ko";
+    if (state === "ok" && !i && h === 3 && t2 !== 3) state = "near";
+    if (state !== "ok" && i && t2 === 0 && soft) state = "near";
+    return { want: i ? t2 : t1, heard: h, state };
+  });
+  return { ...out, heard: true, said, sylls };
+}
+
+/* Tes tons: the panel (word sheet, or a sheet of its own from the card's « Dire ») */
+const TONE_NAMES = { 1: "1er ton, haut et plat", 2: "2e ton, qui monte", 3: "3e ton, bas puis qui remonte", 33: "3e ton bas, sans remonter", 4: "4e ton, qui descend", 0: "ton neutre, court et léger" };
+const TONE_SHORT = { 1: "1er ton", 2: "2e ton", 3: "3e ton", 33: "3e ton", 4: "4e ton", 0: "ton neutre" };
+const TONE_MAX = 5000;                             // ms: the recording ends by itself
+const tones = { tok: 0, on: false, timer: 0, url: "", audio: null };
+function toneWord(w) {
+  // the tones of a word said in two syllables, the first with its own tone: [t1, t2] (0: neutral), or null
+  if (!w || !w.p) return null;
+  const toks = parsePinyin(w.p), syl = toks.filter(t => !t.sep);
+  if (toks.some(t => t.sep && !/^[\s’-]+$/.test(t.sep)) || syl.length !== 2 || syl.some(t => !t.t) || syl[0].t === 5) return null;
+  return [syl[0].t, syl[1].t % 5];
+}
+function toneTwin(w) {                             // the word a full tone for the neutral one would make (东西 dōngxī), or null
+  return DECK.find(x => x.h === w.h && x.id !== w.id && fold(x.p) === fold(w.p) && (toneWord(x) || [0, 0])[1] > 0) || null;
+}
+function tonesQuiet() {                            // a recording under way stops (the sheet closed or changed, the app asleep)
+  if (!tones.on) return;
+  tones.on = false; tones.tok++; clearTimeout(tones.timer); mic.off();
+  const el = $("#sheet-tones");
+  if (el && el.isConnected) tonesButtons(el, "Enregistrement arrêté.");
+}
+function tonesForget() {                           // the last recording, heard no more
+  if (tones.audio) { try { tones.audio.pause(); } catch (e) {} tones.audio = null; }
+  if (tones.url) URL.revokeObjectURL(tones.url);
+  tones.url = "";
+}
+function tonesButtons(el, msg) {
+  const b = $("[data-tn=rec]", el), mine = $("[data-tn=mine]", el);
+  b.innerHTML = MIC_ICON + (tones.on ? "Arrêter" : tones.url ? "Recommencer" : "Dire le mot");
+  mine.hidden = !tones.url || tones.on;
+  $(".oral-lv", el).hidden = !tones.on;
+  if (msg !== undefined) $(".tone-msg", el).textContent = frTypo(msg);
+}
+function toneChartSVG(w, r) {
+  // the tones wanted (thick, in the tones' colors) and the voice's pitch (a thin line), on Chao's five levels, the syllables
+  // under them; r: toneJudge's result (else the two halves)
+  const [t1, t2] = toneWord(w), keys = [t1 === 3 ? (t2 === 3 ? 2 : 33) : t1, t2], syl = parsePinyin(w.p).filter(t => !t.sep);
+  const X0 = 8, X1 = 292, Y = L => 10 + (5 - Math.max(0.6, Math.min(5.4, L))) * 22, X = q => X0 + (X1 - X0) * q;
+  let spans = t2 ? [[0, 0.47], [0.53, 1]] : [[0, 0.6], [0.66, 1]], voice = "";
+  if (r && r.heard) {
+    const { A, B, s } = r.cut, n = B - A, { c, u } = r.said.fit;
+    spans = s.map(([p, q]) => [(p - A) / n, (q - A) / n]);
+    let d = "", pen = false;
+    for (let f = A; f <= B; f++) {
+      const v = r.st[f];
+      if (v === null) { pen = false; continue; }
+      d += `${pen ? "L" : "M"}${X((f - A) / n).toFixed(1)} ${Y(3 + (v - c) / u).toFixed(1)}`; pen = true;
+    }
+    voice = `<path class="tv" d="${d}"/>`;
+  }
+  const staff = [1, 2, 3, 4, 5].map(L => `<line x1="${X0}" x2="${X1}" y1="${Y(L)}" y2="${Y(L)}"/>`).join("");
+  const guide = keys.map((k, i) => {
+    const sh = toneShape(k, 12, i ? keys[0] : 0), [p, q] = spans[i], cls = `tg t${k === 33 ? 3 : k || 5}`;
+    return `<polyline class="${cls}" points="${sh.map((L, j) => `${X(p + (q - p) * j / 11).toFixed(1)},${Y(L).toFixed(1)}`).join(" ")}"/>` +
+      `<text class="t${syl[i].t}" x="${X((p + q) / 2).toFixed(1)}" y="122">${esc(syl[i].s)}</text>`;
+  }).join("");
+  const label = r && r.heard ? "Les tons attendus et la courbe de ta voix" : "Les tons attendus";
+  return `<svg viewBox="0 0 300 128" role="img" aria-label="${label}"><g class="staff">${staff}</g>${guide}${voice}</svg>`;
+}
+function toneVerdict(w, r) {
+  // the verdict, for each syllable: what was heard, why it is right or not
+  const [t1, t2] = toneWord(w), twin = t2 === 0 ? toneTwin(w) : null, syl = parsePinyin(w.p).filter(t => !t.sep);
+  const st = r.sylls.map(s => s.state), head = st.includes("ko") ? "Pas encore." : st.includes("unsure") ? "Pas sûr." : st.includes("near") ? "Presque." : "Bien dit !";
+  const items = r.sylls.map((s, i) => {
+    const want = i ? TONE_NAMES[t2] : t1 === 3 && t2 === 3 ? "2e ton (deux 3e tons de suite : le premier se dit comme un 2e)" : t1 === 3 ? TONE_NAMES[33] : TONE_NAMES[t1];
+    let mk = "√", txt = "juste.";
+    if (s.state === "ok" && !i && t1 === 3 && t2 === 3) txt = "juste, dit comme un 2e ton devant un autre 3e ton.";
+    if (s.state === "near") {
+      mk = "≈";
+      txt = i ? `${TONE_SHORT[s.heard]} plutôt qu’un ton neutre : il se dit plus court, plus léger.` : "juste, mais devant un autre ton, le 3e ton reste bas, sans remonter.";
+    }
+    if (s.state === "unsure") { mk = "?"; txt = `pas sûr, on entend peut-être un ${TONE_SHORT[s.heard]}. Attendu : ${want}.`; }
+    if (s.state === "ko") {
+      mk = "×"; txt = `on entend plutôt un ${TONE_SHORT[s.heard]}. Attendu : ${want}.`;
+      if (i && twin) txt += ` Avec un ton plein, c’est un autre mot : ${twin.h} ${pinyinText(twin.p)} (${senses(twin.f)[0] || ""}).`;
+    }
+    return `<li class="${s.state}"><span class="mk" aria-hidden="true">${mk}</span><span><b class="t${syl[i].t}">${esc(syl[i].s)}</b>${NB}: ${esc(frTypo(txt))}</span></li>`;
+  });
+  return { head, items: items.join("") };
+}
+function tonesPanel(el, w, go) {
+  // Tes tons: the word said, the pitch of the voice drawn on the tones wanted, a verdict for each syllable; go: recording at once
+  if (!el || !toneWord(w)) return;
+  tonesQuiet(); tonesForget();
+  const tc = state.settings.toneColors ? " tones" : "";
+  el.innerHTML = `<p class="traits-title">Tes tons</p>
+    <p class="explain">${esc(frTypo("Dis le mot seul, près du micro : la courbe de ta voix se pose sur les tons attendus. Rien n’est envoyé ni gardé."))}</p>
+    <div class="tone-chart${tc}">${toneChartSVG(w)}</div>
+    <div class="oral-lv" hidden aria-hidden="true"><i></i></div>
+    <p class="tone-msg" aria-live="polite"></p>
+    <ul class="tone-res${tc}"></ul>
+    <div class="btnrow"><button type="button" class="btn primary" data-tn="rec"></button>
+      ${tts.ok ? `<button type="button" class="btn" data-tn="model">${SPEAKER}Écouter</button>` : ""}
+      <button type="button" class="btn" data-tn="mine" hidden>${SPEAKER}Ma voix</button></div>`;
+  tonesButtons(el);
+  el.onclick = e => {
+    const b = e.target.closest("[data-tn]"); if (!b) return;
+    e.stopPropagation();
+    if (b.dataset.tn === "rec") { if (tones.on) tonesEnd(el, w, tones.tok); else tonesRec(el, w); }
+    if (b.dataset.tn === "model") { tonesQuiet(); tts.say(w.s || w.h, b); }
+    if (b.dataset.tn === "mine" && tones.url) {
+      if (tones.audio) { try { tones.audio.pause(); } catch (e) {} }
+      const a = tones.audio = new Audio(tones.url);
+      b.classList.add("playing"); a.onended = a.onerror = () => b.classList.remove("playing");
+      a.play().catch(() => b.classList.remove("playing"));
+    }
+  };
+  if (go) tonesRec(el, w);
+}
+async function tonesRec(el, w) {
+  mic.wake();
+  try { if (tts.ok) speechSynthesis.cancel(); } catch (e) {}
+  tonesForget();
+  tones.on = true;
+  const tok = ++tones.tok, lv = $(".oral-lv i", el);
+  $(".tone-res", el).innerHTML = "";
+  $(".tone-chart", el).innerHTML = toneChartSVG(w);
+  tonesButtons(el, "Un instant…");
+  const ok = await mic.start(v => { lv.style.transform = `scaleX(${v.toFixed(2)})`; }, () => tonesEnd(el, w, tok), null, { quiet: 7, pcm: true });
+  if (tok !== tones.tok) return;
+  if (!ok) {
+    tones.on = false;
+    tonesButtons(el, mic.err === "NotAllowedError" ? "Micro refusé : autorise-le dans les réglages du téléphone." : "Micro indisponible.");
+    return;
+  }
+  tonesButtons(el, `Dis « ${w.h} »…`);
+  tones.timer = setTimeout(() => tonesEnd(el, w, tok), TONE_MAX * hsk.pace);
+}
+async function tonesEnd(el, w, tok) {
+  // the recording over: its tones judged
+  if (tok !== tones.tok || !tones.on) return;
+  tones.on = false; clearTimeout(tones.timer);
+  const my = ++tones.tok;
+  tonesButtons(el, "J’écoute…");
+  const take = await mic.stop();
+  if (my !== tones.tok || !el.isConnected) { if (take) URL.revokeObjectURL(take.url); return; }
+  if (take) tones.url = take.url;
+  if (!take || !take.pcm) { tonesButtons(el, take ? "Ce navigateur ne laisse pas lire l’enregistrement : écoute-toi et compare." : "Rien d’enregistré."); return; }
+  const [t1, t2] = toneWord(w), r = toneJudge(take.pcm.data, take.pcm.rate, t1, t2, !toneTwin(w));
+  $(".tone-chart", el).innerHTML = toneChartSVG(w, r);
+  if (!r.heard) { tonesButtons(el, "Mot mal entendu : dis-le seul, près du micro, un peu plus fort."); return; }
+  const v = toneVerdict(w, r);
+  $(".tone-res", el).innerHTML = v.items;
+  tonesButtons(el, v.head);
+}
+function showTones(root, w) {
+  // 音, « Dire »: the word said at once, its tones judged. The word sheet has the panel under its card (scrolled to); the
+  // review opens a sheet with it
+  mic.wake();
+  const own = root.closest("#sheet") && $("#sheet-tones");
+  if (own) { own.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" }); if (!tones.on) tonesRec(own, w); return; }
+  openSheet(w.h, `<div id="sheet-tones" class="traits-only"></div>`, body => tonesPanel($("#sheet-tones", body), w, true));
+}
 
 /* the course of a page */
 function oralForget() {                            // the recordings of an exercise over
@@ -7685,19 +8075,17 @@ function init() {
     recomputeDue(); save(); afterDeckChange();
   });
   $("#list-order").addEventListener("click", e => {
-    const b = e.target.closest("[data-lo]"); if (!b || b.disabled) return;
-    if (b.dataset.lo === "reset") {
-      state.settings.listOrder = [];
-      save(); rebuildDeck(); afterDeckChange();
-      toast("Ordre des fichiers rétabli");
-      const f = $("#list-order [data-lo]:not([disabled])"); if (f) f.focus();
-      return;
+    const b = e.target.closest("[data-lo]"); if (!b) return;
+    let sel = "#list-order [data-lo]";
+    if (b.dataset.lo === "reset") { setListOrder([]); toast("Ordre des fichiers rétabli"); }
+    else {
+      const id = b.dataset.l, L = LISTBYID.get(id), dir = b.dataset.lo === "up" ? -1 : 1, other = moveList(id, dir);
+      if (!other) return;
+      toast(`${L.nom} passe ${dir < 0 ? "avant" : "après"} ${other.nom}`);
+      sel = `#list-order [data-l="${CSS.escape(id)}"]`;      // the focus stays on the list: the same arrow, or the other one
     }
-    const id = b.dataset.l, L = LISTBYID.get(id), dir = b.dataset.lo === "up" ? -1 : 1, other = moveList(id, dir);
-    if (!other) return;
-    toast(`${L.nom} passe ${dir < 0 ? "avant" : "après"} ${other.nom}`);
-    const sel = `#list-order [data-l="${CSS.escape(id)}"]`, again = $(`${sel}[data-lo="${b.dataset.lo}"]`);   // the focus stays on the list
-    const f = again && !again.disabled ? again : $(`${sel}:not([disabled])`); if (f) f.focus();
+    const f = $(`${sel}[data-lo="${b.dataset.lo}"]:not([disabled])`) || $(`${sel}:not([disabled])`) || $("#deck-settings .switch");
+    if (f) f.focus();
   });
   $("#deck-settings").addEventListener("click", e => {
     const del = e.target.closest("[data-gdel]"), yes = e.target.closest("[data-gdel-yes]"), no = e.target.closest("[data-gdel-no]");
@@ -7809,7 +8197,7 @@ function init() {
   window.addEventListener("focus", () => { const sc = syncCfg(); if (sc && Date.now() - (sc.at || 0) > 60e3) syncSoon(300); });     // a window clicked again
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") {
-      wriKeep();
+      wriKeep(); tonesQuiet();
       if (current === "hsk") { hskPause(true); hskSilence(); oralWait(); }   // a mock exam waits while the app sleeps, so does an oral
       if (syncDirtyAt) syncNow(false);              // what was done here, sent before the app sleeps
       return;

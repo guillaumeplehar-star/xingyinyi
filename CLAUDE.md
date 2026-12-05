@@ -31,7 +31,7 @@ compilation : `index.html` contient tout le HTML, le CSS et le JavaScript. C'est
 | `traits/`, `outils/traits.py` | Ordre des traits : `00.json`…`31.json` (caractère rangé par code % 32 → contours SVG des traits et lignes médianes, repère 1024 × 1024, y vers le haut, base à 900), `index.json` (version `v`), `ARPHICPL.TXT` (licence Arphic Public License, à garder telle quelle). Produits par `py outils\traits.py <graphics.txt>` depuis Make Me a Hanzi (github.com/skishore/makemeahanzi, fichier non gardé dans le dépôt) pour les caractères de `COVER`. |
 | `outils/cles.py` | Clés (部首) des caractères pour la recherche par clé : lit la base Unihan d'Unicode (`Unihan.zip` et `CJKRadicals.txt` de unicode.org, non gardés dans le dépôt ; licence Unicode) et réécrit la ligne `const CLES = …;` de `index.html` pour les caractères de `COVER` et de `decks/` ; le nombre de traits d'un caractère vient de `traits/` (Unihan compte 艹, 辶… comme les formes anciennes : 草 10 au lieu de 9), sinon traits de la clé + traits restants. Formes de côté (`FORMS` : 亻 pour 人…) et traits des formes simplifiées (`STROKES` : 艹 3, 辶 3, 阝 2…) fixés dans l'outil. |
 | `outils/sync/` | Serveur de synchronisation des appareils : `worker.mjs` (Cloudflare Worker + base D1 liée sous le nom `DB`, un document versionné par code, 409 sur une version dépassée, une copie par jour, 30 au plus), `serveur_local.mjs` (le même avec `node:sqlite`, pour les tests et pour essayer), `LISEZMOI.md` (adresses ; mise en place : `LISEZMOI.md` principal, section 7.4). |
-| `tests/` | Tests Playwright (`test_seance.py`, `test_seaux.py`, `test_listes.py`, `test_dico.py`, `test_affichage.py` (onglet Affichage), `test_dessin.py` (recherche en dessinant et par clé), `test_hsk.py` (onglet HSK, voix factice ; les caractères à la main sur les vraies listes de `decks/` ; l'oral avec un micro simulé par Chromium ; l'atelier d'écriture ; la grammaire ; l'écoute et la lecture ; l'examen sur papier ; le lexique du pinyin automatique), `test_sync.py` deux appareils et le serveur local, avec le test et l'apprentissage partagés, aides communes dans `commun.py`) et `test_serveur_sync.mjs` (le serveur seul, Node) ; `tests/donnees/decks` est une copie figée des listes d'origine, avec les anciens champs `mode`/`parJour` (ne pas la synchroniser avec `decks/` ni la modifier). |
+| `tests/` | Tests Playwright (`test_seance.py`, `test_seaux.py`, `test_listes.py`, `test_dico.py`, `test_affichage.py` (onglet Affichage), `test_dessin.py` (recherche en dessinant et par clé), `test_tons.py` (tons d'un mot dit, voix de synthèse, micro simulé), `test_hsk.py` (onglet HSK, voix factice ; les caractères à la main sur les vraies listes de `decks/` ; l'oral avec un micro simulé par Chromium ; l'atelier d'écriture ; la grammaire ; l'écoute et la lecture ; l'examen sur papier ; le lexique du pinyin automatique), `test_sync.py` deux appareils et le serveur local, avec le test et l'apprentissage partagés, aides communes dans `commun.py`) et `test_serveur_sync.mjs` (le serveur seul, Node) ; `tests/donnees/decks` est une copie figée des listes d'origine, avec les anciens champs `mode`/`parJour` (ne pas la synchroniser avec `decks/` ni la modifier). |
 | `LISEZMOI.md` | Guide de l'utilisateur, en français. À tenir à jour quand une fonction visible change. |
 
 ## Commandes (PowerShell : une commande par ligne, pas de `&&`)
@@ -44,6 +44,7 @@ py tests\test_listes.py                # listes du téléphone, publication GitH
 py tests\test_dico.py                  # dictionnaire : renvois, mot de plusieurs listes, Afficher, partage, publication
 py tests\test_affichage.py             # Affichage : thèmes, taille du texte, police, grille, pinyin en chiffres, tons, animations
 py tests\test_dessin.py                # Mots : caractère dessiné (reconnaissance sans ordre des traits ; vérification d'un dessin), au doigt et à la souris
+py tests\test_tons.py                  # Tes tons : jugement des tons d'un mot de deux syllabes sur des voix de synthèse, « Dire » et le panneau avec un micro simulé
 py tests\test_hsk.py                   # HSK : caractères à la main, grammaire, écoute et lecture, examen sur papier, écriture, oral et conversations (HSK 4), chaque partie, fiches d'ordre des mots, examen blanc (pause, reprise, temps), synchronisation des résultats, hors ligne
 py tests\test_sync.py                  # deux appareils synchronisés par le serveur local (demande Node 22.13 ou plus)
 node tests\test_serveur_sync.mjs       # le serveur de synchronisation seul
@@ -175,8 +176,8 @@ l'iPhone : Réglages › Appli › Vérifier. Le téléphone peut lui aussi écr
   `fixe` : liste HSK, le téléphone ne la change pas ; `dictionnaire` : fichier de mots sans liste, pas dans `LISTS`) ;
   les anciens champs `mode` et `parJour` sont ignorés. `rebuildDeck` : `DEFS` (définitions d'origine, `original`),
   `DECK` (dictionnaire, corrections appliquées), `LISTS` (listes du téléphone puis `BASE`, ou l'ordre de `settings.listOrder` :
-  `inOrder`, une liste qu'il ne connaît pas se range après sa voisine dans les fichiers, `filesOrder` ; ordre du premier tour,
-  des onglets de Mots, de Progrès, de `w.lists`),
+  `inOrder`, une liste qu'il ne connaît pas se range après sa voisine dans les fichiers, `fileLists` ; ordre du premier tour,
+  des onglets de Mots, de Progrès, de `w.lists` ; `handAt` prend les listes HSK 3.0 par niveau, sans tenir compte de cet ordre),
   `L.words` (objets de `DECK`, sans doublon), `L.fileIds` (ids du fichier seul), `w.lists`, `BYID`, `LISTBYID`,
   `FIXED`. `resolveRef` (un mot d'une liste figée d'abord), `refText` (renvoi le plus court qui ne peut désigner aucun
   autre mot du dictionnaire, mots du téléphone compris : caractères seuls, puis avec le pinyin, sinon l'id), `pyKey` (lecture, accents
@@ -197,7 +198,7 @@ l'iPhone : Réglages › Appli › Vérifier. Le téléphone peut lui aussi écr
   corrigé sur l'ordinateur). Corrigé ici après la copie (`m` > `c`), ses champs différents restent en corrections.
   `moveWord` déplace la carte (la plus avancée gagne, `cardAhead` ; noté dans `state.moved`, ancien id → nouvel id) et renomme l'id dans les listes, `listEdits`, `sent` et la séance
   (`renameInStudy`) ; quand tous les fichiers sont là (`listsWhole`), les ids disparus quittent les listes du téléphone
-  et `listEdits.add` ; puis les listes du téléphone perdent les mots envoyés (`sent`) désormais dans leur jumelle, et
+  et `listEdits.add`, et `settings.listOrder` les listes qui n'existent plus ; puis les listes du téléphone perdent les mots envoyés (`sent`) désormais dans leur jumelle, et
   `listEdits` ce que le fichier contient déjà),
   `dropSameEdits`, `rebuildDeck`, `study.build`.
   `diffLists` rédige le message « Listes mises à jour ».
@@ -290,7 +291,9 @@ l'iPhone : Réglages › Appli › Vérifier. Le téléphone peut lui aussi écr
   `fit()` et `fitSlip` multiplient leurs tailles de départ par le facteur. Grille : `cellsHTML` met dans chaque case un
   `svg.mzg` (diagonales du 米字格). Réglages (`renderSettings`) :
   `#new-order`, `#list-order` (« Ordre du premier tour » : `orderLists` les listes de la file, `orderHTML`, boutons
-  `data-lo` = `up`/`down` (`data-l` la liste : `moveList`, le focus reste sur la liste) et `reset`), `#deck-settings`
+  `data-lo` = `up`/`down` (`data-l` la liste : `moveList`, le focus reste sur la liste ; les ids de l'ordre absents d'ici, liste pas
+  encore lue ou d'un autre appareil, gardent leur place) et `reset` (tant que l'ordre n'est pas celui des fichiers, même avec moins de
+  deux listes dans la file) ; `setListOrder`), `#deck-settings`
   (`.switch[data-deck]`), seaux `#bucket-settings`
   (`bucketRowsHTML`, `button[data-delay][data-b]`, `stepDelay` sur `DELAY_STEPS`) et
   `#bucket-btns` (`bucketBtnsHTML`, `data-bk` = `add`/`remove`/`reset`), `#eval-minus`/`#eval-plus`.
@@ -377,6 +380,27 @@ l'iPhone : Réglages › Appli › Vérifier. Le téléphone peut lui aussi écr
   la ligne médiane de chaque trait découpée par son contour, `.ta` ; une case par étape, `use.t-done`/`t-new`/`t-todo`),
   `traceTraits` (« Animer » : `strokeDashoffset` trait après trait, rien si mouvement réduit), `prefetchTraits` (5 s
   après le démarrage, en ligne : les 32 paquets, de nouveau quand `index.json` change de version).
+- **Tes tons** (mot de deux syllabes dont la première a son ton, `toneWord` → `[t1, t2]`, 0 = neutre ; seulement si `mic.ok()`) :
+  bouton `[data-talk]` « Dire » de la face 音 (`showTones` : dans la fiche du mot, défile jusqu'à `#sheet-tones` et écoute ;
+  sinon une feuille avec le seul panneau, qui écoute tout de suite) et `#sheet-tones` de la fiche du mot. Les boutons de la face
+  音 restent sur une ligne : `.speaks.tight`, puis `.icons` (sans leurs mots), posés par `fit()`. `tonesPanel(el, w, go)` :
+  courbe `toneChartSVG(w, r)` (tons attendus épais `.tg` aux couleurs des tons, voix `.tv`, cinq niveaux de Chao), `.tone-msg`
+  (aria-live), `.tone-res` (`toneVerdict` : une ligne par syllabe, `ok` √, `near` ≈, `unsure` ?, `ko` ×), boutons `data-tn` =
+  `rec` (« Dire le mot », « Arrêter », « Recommencer »), `model` (voix de l'appareil), `mine` (l'enregistrement). `tonesRec`
+  (`mic.start(…, { quiet: 7, pcm: true })` : fin 0,7 s après la voix, `TONE_MAX` au plus), `tonesEnd`, `tonesQuiet` (arrêt :
+  `openSheet`, `closeSheet`, appli en arrière-plan), `tonesForget` (l'enregistrement oublié). État en mémoire `tones`. `mic` :
+  `opt.pcm` garde les échantillons par un AudioWorklet (`GRAB`, module chargé d'un Blob, vers un gain nul relié à la sortie),
+  sinon `stop()` décode l'enregistrement (`decodeAudioData`) ; `stop()` rend `{url, sec, pcm: {data, rate}}`. Analyse, tout sur
+  l'appareil : `pitchTrack` (YIN, son ramené vers 16 kHz, toutes les 10 ms, `db`), `pitchClean` (demi-tons, octaves rattrapées,
+  médiane), `twoSylls` (le mot coupé là où le son faiblit : silence d'une consonne ou creux d'une nasale, vers le milieu, pas une
+  voix éraillée), `sylCurve` (`TONE_FIT.k` points), `toneShape` (niveaux de `TONE_SHAPE` ; neutre : `NEUTRAL_AT[ton d'avant]` ;
+  début de la 2e syllabe tiré vers la fin de la 1re, `carry`), `toneFit` (droite niveaux → demi-tons, `u` borné), `toneReadings`
+  (les 30 lectures, pénalités de durée et de force du neutre, d'une voix trop resserrée `uLow`), `toneWants(t1, t2)` (3 + 3 → 2 + 3 ;
+  3 devant un ton → 33 ou 3 ; final 3 ou 33), `toneJudge(x, rate, t1, t2, soft)` (`sure` : la bonne lecture assez proche de
+  la meilleure ; `unsure` ; `lost` : mot mal entendu ; `near` : 3e ton entier devant un ton, ton plein pour un neutre quand
+  `soft` = aucun autre mot, `toneTwin` : 东西 dōngxi et dōngxī). Réglages `TONE_SHAPE`, `TONE_FIT` choisis sur des voix de
+  synthèse (`test_tons.py` : quatre voix, consonne sourde ou nasale, bruit, voix éraillée, fautes) : y toucher demande de
+  relancer ce test, qui mesure la part des mots justes acceptés et des fautes trouvées.
 - **Caractères à la main** (HSK 4, 3.0 ; en haut de l'onglet HSK, `handHomeHTML`) : partie `hand` (dans `HSK_ALL`, pas dans
   `HSK_KEYS` : ni examen blanc ni « Par partie »), `HANDS` (les 400 书写字 du programme de novembre 2025, vérifiés dans le PDF
   officiel : `h2` niveaux 1 et 2, `h3`, `h4`), `handPool(g)` (une question par caractère, id `"hand:" + caractère`, `at` : les
@@ -444,9 +468,11 @@ l'iPhone : Réglages › Appli › Vérifier. Le téléphone peut lui aussi écr
   `oralListen`, `oralSpeak`, `oralDone`, `diaNext`, `diaSay`, `diaSpeak`, `diaDone`, `diaOn`, `oralCut` (« Arrêter » montre ce qui
   est dit), `oralStop` (appelé par `hskQuiet`). `mic` : un enregistrement à la fois (`MediaRecorder`, mp4 sur iPhone), niveau et
   fin de parole par un `AnalyserNode` (`onQuiet` : 1,8 s de silence après de la voix ; `onIdle` : rien en 9 s, l'autre
-  redemande, `DIA_AGAIN`), libéré après chaque prise (sinon l'iPhone baisse le son). Jugement de l'élève : `run.ans[q]` 1 ou 0
+  redemande, `DIA_AGAIN` ; `opt.quiet` change ce délai, `opt.pcm` : voir Tes tons), libéré après chaque prise (sinon l'iPhone
+  baisse le son). Jugement de l'élève : `run.ans[q]` 1 ou 0
   (une conversation : `id.n`, n = le n-ième tour de l'élève, `diaTurns`), `run.g`/`hskLog[].g` = la conversation. Pas de
-  reconnaissance vocale (indisponible dans une appli installée sur iPhone, et la voix partirait chez Apple ou Google).
+  reconnaissance vocale (indisponible dans une appli installée sur iPhone, et la voix partirait chez Apple ou Google) ; seuls
+  les tons d'un mot de deux syllabes sont jugés, d'après la hauteur de la voix (Tes tons).
 - **Exercices HSK** (onglet `hsk`, `#view-hsk` : `#hsk-home`, `#hsk-run` avec `#hsk-where`, `#hsk-clock`, `#hsk-stop`,
   `#hsk-page`) : le HSK 3 (2.0) sans les images (écoute, partie 1). `HSK_PARTS` (par partie : section `sec` 0 écoute, 1
   lecture, 2 écriture, nom chinois et français, `n` questions à l'examen, `first` son premier numéro au HSK, `group` : plusieurs
@@ -574,7 +600,7 @@ l'iPhone : Réglages › Appli › Vérifier. Le téléphone peut lui aussi écr
 
 ## Vérifier un changement
 
-1. `py tests\test_seance.py` (dont l'écran d'ordinateur, 1366 × 768), `py tests\test_seaux.py`, `py tests\test_listes.py`, `py tests\test_dico.py`, `py tests\test_affichage.py`, `py tests\test_dessin.py`, `py tests\test_hsk.py` et, si la
+1. `py tests\test_seance.py` (dont l'écran d'ordinateur, 1366 × 768), `py tests\test_seaux.py`, `py tests\test_listes.py`, `py tests\test_dico.py`, `py tests\test_affichage.py`, `py tests\test_dessin.py`, `py tests\test_tons.py`, `py tests\test_hsk.py` et, si la
    synchronisation change, `py tests\test_sync.py` et `node tests\test_serveur_sync.mjs` ; ajoute un test
    pour toute nouvelle fonction. Tout changement du planning (seaux, file, évaluation, migration)
    passe par `tests/test_seaux.py` (l'ordre des listes aussi : `run_order`).

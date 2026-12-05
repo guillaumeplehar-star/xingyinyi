@@ -140,6 +140,13 @@ def by_hand(browser, errors):
                  sets: sets.every(S => S.length === 10 && new Set(S.map(p => p.w)).size === 10 && S.every(p => hskItem(p) && 'hand:' + hskItem(p).ch === p.id)) }; }""")
     check(pool["per"] == [100, 150, 150] and pool["chars"] == 400, "the 400 characters of the syllabus, by level", pool)
     check(pool["level"], "each in the sentence of a word of its level or below (lists 3.0)", pool)
+    moved = page.evaluate("""() => {
+        const sig = () => handPool().map(x => x.id + ':' + x.at.map(([w, c]) => w.id + c).join()).join('|'), before = sig();
+        state.settings.listOrder = ['hsk30-4', 'hsk30-3', ...LISTS.map(L => L.id).filter(id => !/^hsk30-[34]$/.test(id))]; rebuildDeck();
+        const out = [LISTS[0].id, sig() === before];
+        state.settings.listOrder = []; rebuildDeck();
+        return out; }""")
+    check(moved == ["hsk30-4", True], "the same characters and sentences whatever the order of the lists (HSK 4 first: 好, 对… still of level 1)", moved)
     check(pool["sets"], "ten characters of the level, each in the sentence of another word (40 sets)", pool)
     hands = nb(page.locator("#hsk-home .hsk-parts").first.inner_text())
     check(hands.count("réussis") == 3 and "0 sur 100 réussis" in hands and "0 sur 150 réussis" in hands, "the home: a row per level, none passed yet", hands)

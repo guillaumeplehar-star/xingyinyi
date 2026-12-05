@@ -135,6 +135,7 @@ et télécharge une voix de bonne qualité.
   caractère décomposé, une case par trait. Dès que la carte a tourné, la phrase en
   caractères se découvre sous la carte (例) ; « Traduction » affiche sa traduction. Pendant la révision, le pinyin de
   la phrase n’est que sur la face 音 ; la fiche du mot (onglet Mots) montre tout.
+  **Dire** (sur 音, pour un mot de deux syllabes) : dis le mot, l’appli juge tes tons (voir « Tes tons » plus bas).
   Note-toi ensuite : × **Raté** ou √ **Réussi** (au clavier : 1 et 2). Sous chaque bouton, l’appli
   écrit où ira le mot, par exemple « seau 0, fin de file » sous × et « seau 2, 3 jours » sous √.
   Sous la carte, une étiquette indique « Nouveau mot » ou le seau du mot.
@@ -147,6 +148,17 @@ et télécharge une voix de bonne qualité.
   accents ou français) parcourt tout le dictionnaire, listes masquées comprises. Filtres
   d’avancement : À voir, En cours, Acquis (les deux derniers seaux). La fiche d’un mot indique ses
   listes, son seau et sa prochaine révision ; **Listes…** l’ajoute à une de tes listes ou l’en retire.
+  **Tes tons** (mots de deux syllabes, s’il y a un micro) : **Dire le mot**, puis dis-le seul, près du micro ;
+  l’enregistrement s’arrête de lui-même après le mot. L’appli mesure la hauteur de ta voix et la pose sur les
+  tons attendus : les tons en couleur, épais, ta voix en trait fin par-dessus. Pour chaque syllabe : √ juste,
+  ≈ presque (un 3e ton qui remonte devant un autre ton, ou un ton plein à la place d’un ton neutre), ? pas sûr
+  (réécoute-toi avec **Ma voix** et compare avec **Écouter**), × faux, avec le ton entendu et celui attendu.
+  Les règles sont comptées : deux 3e tons de suite (nǐ hǎo se dit ní hǎo), le 3e ton bas devant un autre ton,
+  le ton neutre plus court et plus léger, dont la hauteur dépend du ton d’avant ; un ton plein à la place
+  du ton neutre est faux seulement s’il fait un autre mot du dictionnaire (东西 dōngxi « chose », dōngxī
+  « est et ouest »). Tout se passe sur le téléphone : rien n’est envoyé, l’enregistrement est oublié à la
+  fermeture de la fiche. Le jugement se trompe parfois (voix très grave ou très aiguë, bruit, mot dit trop
+  vite) : en cas de doute, fie-toi à ton oreille.
   En bas, l’**ordre des traits** de chaque caractère : une case par trait, le nouveau en couleur, et
   **Animer** pour voir le caractère se tracer. Ces données (3 Mo environ) se téléchargent une fois,
   en arrière-plan, puis restent sur le téléphone, hors ligne compris.
@@ -197,9 +209,10 @@ fréquent au plus rare). Un mot de deux listes actives ne passe qu’une fois, a
 **Changer l’ordre des listes** : dans Réglages › Listes, « Ordre du premier tour » numérote les listes de la
 file et dit combien de mots chacune a encore à voir ; ↑ et ↓ font monter ou descendre une liste. La file
 suit tout de suite (la carte à l’écran reste), et Mots et Progrès rangent les listes de la même façon. L’ordre
-suit la synchronisation ; « Revenir à l’ordre des fichiers » reprend celui de `decks.json`. Une liste
-coupée garde sa place pour le jour où tu la remets dans la file, et une nouvelle liste se range après
-sa voisine dans les fichiers (une liste créée sur le téléphone, en tête).
+suit la synchronisation ; « Revenir à l’ordre des fichiers » reprend celui de `decks.json` (le bouton reste
+tant que l’ordre est un autre, même avec une seule liste dans la file). Une liste coupée garde sa place pour le
+jour où tu la remets dans la file, et une nouvelle liste se range après sa voisine dans les fichiers (une liste
+créée sur le téléphone, après les autres listes du téléphone).
 
 
 ## 3. Ajouter ou corriger des mots depuis l’ordinateur

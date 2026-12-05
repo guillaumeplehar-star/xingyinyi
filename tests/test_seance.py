@@ -240,7 +240,7 @@ def main():
             check(se["old"] == 0, "%s: no daily quota nor 优 button left" % scheme, se["old"])
             check(se["steppers"] == 6 and [nb(o) for o in se["outs"]] == DELAYS_OUT and se["bk"] == ["add", "remove"] and se["ev"] == "20",
                   "%s: buckets settings (6 delays, add / remove)" % scheme, se)
-            check("ordre ci-dessous" in se["order"] and se["rows"] == ["1. HSK 3", "2. HSK 2", "3. HSK 1"], "%s: first pass order shown" % scheme, se)
+            check("ordre ci-dessous" in se["order"] and [nb(r) for r in se["rows"]] == ["1. HSK 3", "2. HSK 2", "3. HSK 1"], "%s: first pass order shown" % scheme, se)
 
             if scheme == "light":
                 print("== new card from the header and from an empty search")
