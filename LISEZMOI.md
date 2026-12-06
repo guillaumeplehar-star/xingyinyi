@@ -135,7 +135,7 @@ et télécharge une voix de bonne qualité.
   caractère décomposé, une case par trait. Dès que la carte a tourné, la phrase en
   caractères se découvre sous la carte (例) ; « Traduction » affiche sa traduction. Pendant la révision, le pinyin de
   la phrase n’est que sur la face 音 ; la fiche du mot (onglet Mots) montre tout.
-  **Dire** (sur 音, pour un mot de deux ou trois syllabes) : dis le mot, l’appli juge tes tons (voir « Tes tons » plus bas).
+  **Dire** (sur 音, pour un mot de deux à quatre syllabes) : dis le mot, l’appli juge tes tons (voir « Tes tons » plus bas).
   Note-toi ensuite : × **Raté** ou √ **Réussi** (au clavier : 1 et 2). Sous chaque bouton, l’appli
   écrit où ira le mot, par exemple « seau 0, fin de file » sous × et « seau 2, 3 jours » sous √.
   Sous la carte, une étiquette indique « Nouveau mot » ou le seau du mot.
@@ -148,13 +148,14 @@ et télécharge une voix de bonne qualité.
   accents ou français) parcourt tout le dictionnaire, listes masquées comprises. Filtres
   d’avancement : À voir, En cours, Acquis (les deux derniers seaux). La fiche d’un mot indique ses
   listes, son seau et sa prochaine révision ; **Listes…** l’ajoute à une de tes listes ou l’en retire.
-  **Tes tons** (mots de deux ou trois syllabes, s’il y a un micro) : **Dire le mot**, puis dis-le seul, près du micro ;
+  **Tes tons** (mots de deux à quatre syllabes, s’il y a un micro) : **Dire le mot**, puis dis-le seul, près du micro ;
   l’enregistrement s’arrête de lui-même après le mot. L’appli mesure la hauteur de ta voix et la pose sur les
   tons attendus : les tons en couleur, épais, ta voix en trait fin par-dessus. Pour chaque syllabe : √ juste,
   ≈ presque (un 3e ton qui remonte devant un autre ton, ou un ton plein à la place d’un ton neutre), ? pas sûr
   (réécoute-toi avec **Ma voix** et compare avec **Écouter**), × faux, avec le ton entendu et celui attendu.
-  Les règles sont comptées : deux 3e tons de suite (nǐ hǎo se dit ní hǎo), trois 3e tons de suite (zhǎnlǎnguǎn se
-  dit zhánlánguǎn ; selon le mot, le premier peut aussi rester bas : zhǐ láohǔ), le 3e ton bas devant un autre ton, le 2e ton qui peut s’aplatir
+  Les règles sont comptées : deux 3e tons de suite (nǐ hǎo se dit ní hǎo), trois ou quatre 3e tons de suite (zhǎnlǎnguǎn
+  se dit zhánlánguǎn ; selon le mot, le premier peut aussi rester bas : zhǐ láohǔ ; jamais deux 3e tons bas de suite :
+  qǐ yǒu cǐ lǐ se dit qí yǒu cí lǐ ou qí yóu cí lǐ), le 3e ton bas devant un autre ton, le 2e ton qui peut s’aplatir
   entre un 1er ou un 2e ton et un ton plein, en parlant vite (dōngnánfēng), le ton neutre plus court et plus léger,
   dont la hauteur dépend du ton d’avant ; un ton plein à la place
   du ton neutre est faux seulement s’il fait un autre mot du dictionnaire (东西 dōngxi « chose », dōngxī

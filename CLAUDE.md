@@ -44,7 +44,7 @@ py tests\test_listes.py                # listes du téléphone, publication GitH
 py tests\test_dico.py                  # dictionnaire : renvois, mot de plusieurs listes, Afficher, partage, publication
 py tests\test_affichage.py             # Affichage : thèmes, taille du texte, police, grille, pinyin en chiffres, tons, animations
 py tests\test_dessin.py                # Mots : caractère dessiné (reconnaissance sans ordre des traits ; vérification d'un dessin), au doigt et à la souris
-py tests\test_tons.py                  # Tes tons : jugement des tons d'un mot de deux ou trois syllabes sur des voix de synthèse, « Dire » et le panneau avec un micro simulé
+py tests\test_tons.py                  # Tes tons : jugement des tons d'un mot de deux à quatre syllabes sur des voix de synthèse, « Dire » et le panneau avec un micro simulé
 py tests\test_hsk.py                   # HSK : caractères à la main, grammaire, écoute et lecture, examen sur papier, écriture, oral et conversations (HSK 4), chaque partie, fiches d'ordre des mots, examen blanc (pause, reprise, temps), synchronisation des résultats, hors ligne
 py tests\test_sync.py                  # deux appareils synchronisés par le serveur local (demande Node 22.13 ou plus)
 node tests\test_serveur_sync.mjs       # le serveur de synchronisation seul
@@ -380,7 +380,7 @@ l'iPhone : Réglages › Appli › Vérifier. Le téléphone peut lui aussi écr
   la ligne médiane de chaque trait découpée par son contour, `.ta` ; une case par étape, `use.t-done`/`t-new`/`t-todo`),
   `traceTraits` (« Animer » : `strokeDashoffset` trait après trait, rien si mouvement réduit), `prefetchTraits` (5 s
   après le démarrage, en ligne : les 32 paquets, de nouveau quand `index.json` change de version).
-- **Tes tons** (mot de deux ou trois syllabes dont la première a son ton, `toneWord` → `[t1, t2…]`, 0 = neutre ; seulement si
+- **Tes tons** (mot de deux à quatre syllabes dont la première a son ton, `toneWord` → `[t1, t2…]`, 0 = neutre ; seulement si
   `mic.ok()`) :
   bouton `[data-talk]` « Dire » de la face 音 (`showTones` : dans la fiche du mot, défile jusqu'à `#sheet-tones` et écoute ;
   sinon une feuille avec le seul panneau, qui écoute tout de suite) et `#sheet-tones` de la fiche du mot. Les boutons de la face
@@ -394,17 +394,20 @@ l'iPhone : Réglages › Appli › Vérifier. Le téléphone peut lui aussi écr
   sinon `stop()` décode l'enregistrement (`decodeAudioData`) ; `stop()` rend `{url, sec, pcm: {data, rate}}`. Analyse, tout sur
   l'appareil : `pitchTrack` (YIN, son ramené vers 16 kHz, toutes les 10 ms, `db`), `pitchClean` (demi-tons, octaves rattrapées,
   médiane), `toneSylls(st, db, tones)` (le mot coupé en autant de syllabes que de tons là où le son faiblit : silence d'une
-  consonne, avec le son faible autour (`edge`), ou creux d'une nasale (`dip`) ; près de la fin attendue de chaque syllabe, un
-  neutre plus court (`cutNeutral`) ; pas une voix éraillée), `sylCurve` (`TONE_FIT.k` points), `toneLevels(keys, k)` (niveaux de
+  consonne, la coupure portée au plus faible du son autour (`edge`) et sur les trames calmes (`quiet`), ou creux d'une nasale
+  (`dip`) ; près de la fin attendue de chaque syllabe, un neutre plus court (`cutNeutral`) ; la meilleure coupure qui laisse à
+  chaque syllabe sa longueur (`minSyl`, moins dans un mot plus long) et trois trames de voix ; pas une voix éraillée, qui reste
+  dans sa syllabe), `sylCurve` (`TONE_FIT.k` points), `toneLevels(keys, k)` (niveaux de
   `TONE_SHAPE` ; neutre : `NEUTRAL_AT[ton d'avant]`, après un autre neutre un peu plus bas ; début de chaque syllabe tiré vers
   la fin de la précédente, `carry`), `toneFit` (droite niveaux → demi-tons, `u` borné), `toneReadings(ys, lens, tops)` (toutes
-  les lectures, 30 ou 180 ; pénalités de durée et de force d'un neutre par rapport au dernier ton plein, d'une voix trop
-  resserrée `uLow`), `toneWants(t)` (3 + 3 → 2 + 3 ; 3 + 3 + 3 → 2 ou 33, puis 2 + 3 ; 3 devant un ton → 33 ou 3, devant un
-  neutre aussi 2 ; final 3 ou 33 ; 2 entre un 1 ou un 2 et un ton plein : aussi 1), `toneJudge(x, rate, tones, soft)` (`sure` :
+  les lectures, 30, 180 ou 1 080 ; pénalités de durée et de force d'un neutre par rapport au dernier ton plein, d'une voix trop
+  resserrée `uLow`), `toneWants(t)` (3 + 3 → 2 + 3 ; dans une suite de trois ou quatre 3, ceux d'avant les deux derniers : 2
+  ou 33, `toneLow` refusant deux 33 de suite ; 3 devant un ton → 33 ou 3, devant un neutre aussi 2 ; final 3 ou 33 ; 2 entre un
+  1 ou un 2 et un ton plein : aussi 1), `toneJudge(x, rate, tones, soft)` (`sure` :
   la bonne lecture assez proche de la meilleure ; `unsure` ; `lost` : mot mal entendu ; `near` : 3e ton entier devant un ton,
   ton plein pour un neutre quand `soft[i]` = aucun autre mot, `toneTwins` : 东西 dōngxi et dōngxī). Réglages `TONE_SHAPE`,
   `TONE_FIT` choisis sur des voix de synthèse (`test_tons.py` : quatre voix, consonne sourde ou nasale, bruit, voix éraillée,
-  fautes, deux et trois syllabes) : y toucher demande de
+  fautes, deux à quatre syllabes) : y toucher demande de
   relancer ce test, qui mesure la part des mots justes acceptés et des fautes trouvées.
 - **Caractères à la main** (HSK 4, 3.0 ; en haut de l'onglet HSK, `handHomeHTML`) : partie `hand` (dans `HSK_ALL`, pas dans
   `HSK_KEYS` : ni examen blanc ni « Par partie »), `HANDS` (les 400 书写字 du programme de novembre 2025, vérifiés dans le PDF
@@ -477,7 +480,7 @@ l'iPhone : Réglages › Appli › Vérifier. Le téléphone peut lui aussi écr
   baisse le son). Jugement de l'élève : `run.ans[q]` 1 ou 0
   (une conversation : `id.n`, n = le n-ième tour de l'élève, `diaTurns`), `run.g`/`hskLog[].g` = la conversation. Pas de
   reconnaissance vocale (indisponible dans une appli installée sur iPhone, et la voix partirait chez Apple ou Google) ; seuls
-  les tons d'un mot de deux ou trois syllabes sont jugés, d'après la hauteur de la voix (Tes tons).
+  les tons d'un mot de deux à quatre syllabes sont jugés, d'après la hauteur de la voix (Tes tons).
 - **Exercices HSK** (onglet `hsk`, `#view-hsk` : `#hsk-home`, `#hsk-run` avec `#hsk-where`, `#hsk-clock`, `#hsk-stop`,
   `#hsk-page`) : le HSK 3 (2.0) sans les images (écoute, partie 1). `HSK_PARTS` (par partie : section `sec` 0 écoute, 1
   lecture, 2 écriture, nom chinois et français, `n` questions à l'examen, `first` son premier numéro au HSK, `group` : plusieurs

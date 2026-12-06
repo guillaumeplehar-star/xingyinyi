@@ -1389,7 +1389,7 @@ const SYLL = new Set(("chuang shuang zhuang biang chang cheng chong chuai chuan 
 const LEGACY = ["阿姨","啊","矮","爱好","安静","把","班","搬","办法","办公室","半","帮忙","包","饱","北方","被","鼻子","比较","比赛","笔记本","必须","变化","别人","冰箱","不但","而且","菜单","参加","草","层","差","超市","衬衫","成绩","城市","迟到","除了","船","春","词典","聪明","打扫","打算","带","担心","蛋糕","当然","地","灯","地方","地铁","地图","电梯","电子邮件","东","冬","动物","短","段","锻炼","多么","饿","耳朵","发","发烧","发现","方便","放","放心","分","附近","复习","干净","感冒","感兴趣","刚才","个子","根据","跟","更","公斤","公园","故事","刮风","关","关系","关心","关于","国家","过","过去","还是","害怕","黑板","后来","护照","花","画","坏","欢迎","还","环境","换","黄河","回答","会议","或者","几乎","机会","极","记得","季节","检查","简单","见面","健康","讲","教","角","脚","接","街道","节目","节日","结婚","结束","解决","借","经常","经过","经理","久","旧","句子","决定","可爱","渴","刻","客人","空调","口","哭","裤子","筷子","蓝","老","离开","礼物","历史","脸","练习","辆","聊天","了解","邻居","留学","楼","绿","马","马上","满意","帽子","米","面包","明白","拿","奶奶","南","难","难过","年级","年轻","鸟","努力","爬山","盘子","胖","皮鞋","啤酒","瓶子","其实","其他","奇怪","骑","起飞","起来","清楚","请假","秋","裙子","然后","热情","认为","认真","容易","如果","伞","上网","生气","声音","世界","试","瘦","叔叔","舒服","树","数学","刷牙","双","水平","司机","太阳","特别","疼","提高","体育","甜","条","同事","同意","头发","突然","图书馆","腿","完成","碗","万","忘记","为","为了","位","文化","西","习惯","洗手间","洗澡","夏","先","相信","香蕉","向","像","小心","校长","新闻","新鲜","信用卡","行李箱","熊猫","需要","选择","要求","爷爷","一般","一边","一定","一共","一会儿","一样","一直","以前","音乐","银行","饮料","应该","影响","用","游戏","有名","又","遇到","元","愿意","月亮","越","站","张","长","着急","照顾","照片","照相机","只","只有","才","中间","中文","终于","种","重要","周末","主要","注意","自己","自行车","总是","嘴","最后","最近","作业"];
 const IS_PWA = true;
 const XH = 0.5078;
-const BUILD = "5 décembre 2026 à 16 h 12";
+const BUILD = "6 décembre 2026 à 13 h 06";
 
 /* ---------- utilities ---------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -6245,7 +6245,7 @@ const mic = {
   },
 };
 
-/* ---------- the tones of a word of two or three syllables, from the pitch of the voice (on the device: nothing is sent) ----------
+/* ---------- the tones of a word of two to four syllables, from the pitch of the voice (on the device: nothing is sent) ----------
    pitchTrack (YIN) and pitchClean give the pitch every 10 ms; toneSylls cuts the word; sylCurve, k points of each syllable;
    toneReadings lays every reading of the tones (Chao's levels, toneLevels, a line from levels to semitones fitted to each) on
    them; toneJudge compares the best with the right ones (toneWants: the third tones before another tone). Measured on
@@ -6257,12 +6257,13 @@ const NEUTRAL_AT = { 1: 2, 2: 3, 3: 4, 33: 4, 4: 1 };   // the height of a neutr
 // without a slope; under uLow, a voice of too narrow a range, wU a semitone); carry: each syllable starts pulled towards
 // where the one before ended (over carryLen of it); a neutral tone longer than long times the last full one costs wLong a
 // unit, a full tone shorter than short wShort, a neutral tone louder wLoud a dB; the word cut at stretches without voice
-// (with the sound around them less than edge dB louder) or at dips of the sound (the lowest over dip frames on each side), a
-// syllable at least minSyl of the word, a neutral one expected cutNeutral as long as a full one; sure: the right reading at
-// most that much farther (semitones) than the best counts as said, unsure: pas sûr up to there; lost: no reading that near,
-// the word was not heard well
+// (moved to where the sound around them, at most edge dB louder, is weakest; the cut over the frames up to edge dB above
+// that, or up to quiet dB under the voice) or at dips of the sound (the lowest over dip frames on each side), a syllable
+// at least minSyl of a word of two (less in a longer word), a neutral one expected cutNeutral as long as a full one; sure:
+// the right reading at most that much farther (semitones) than the best counts as said, unsure: pas sûr up to there;
+// lost: no reading that near, the word was not heard well
 const TONE_FIT = { k: 8, skip: [0.1, 0.05], uMin: 1, uMax: 4, u0: 2.5, carry: 0.3, carryLen: 0.25, long: 0.7, short: 0.5,
-  wLong: 4, wShort: 4, wLoud: 0.12, uLow: 1.8, wU: 0.5, dip: 3, edge: 3, minSyl: 0.08, cutNeutral: 0.55, sure: 0.25, unsure: 0.5, lost: 2.2 };
+  wLong: 4, wShort: 4, wLoud: 0.12, uLow: 1.8, wU: 0.5, dip: 3, edge: 3, quiet: 9, minSyl: 0.08, cutNeutral: 0.55, sure: 0.25, unsure: 0.5, lost: 2.2 };
 
 function pitchTrack(x, rate) {
   // the pitch of the voice every 10 ms (YIN, on the sound brought down to about 16 kHz): {hz (0: no voice), db, hop (s)}
@@ -6327,10 +6328,17 @@ function toneSylls(st, db, tones) {
   for (let i = lo; i <= hi;) {                       // stretches without voice
     if (st[i] !== null) { i++; continue; }
     let j = i; while (j <= hi && st[j] === null) j++;
+    // the cut where the sound around it is weakest (a nasal next to a creaky voice), over the quiet frames there: a creaky
+    // voice, loud without pitch, stays in its syllable
     let m = Infinity, a = i, b = j - 1; for (let k = i; k < j; k++) m = Math.min(m, db[k]);
-    while (a - 1 > A && db[a - 1] <= m + F.edge) a--;      // with the weak sound around it (a nasal next to a creaky voice)
+    while (a - 1 > A && db[a - 1] <= m + F.edge) a--;
     while (b + 1 < B && db[b + 1] <= m + F.edge) b++;
-    cands.push({ a, b, deep: mid - m + (j - i) });
+    let w = a; for (let k = a; k <= b; k++) if (db[k] < db[w]) w = k;
+    const top = Math.max(db[w] + F.edge, mid - F.quiet);
+    let p = w, q = w;
+    while (p - 1 > A && db[p - 1] <= top) p--;
+    while (q + 1 < B && db[q + 1] <= top) q++;
+    cands.push({ a: p, b: q, deep: mid - db[w] + (j - i) });
     i = j;
   }
   for (let i = lo; i <= hi; i++) {                   // dips of the sound
@@ -6343,17 +6351,19 @@ function toneSylls(st, db, tones) {
   len.slice(0, -1).reduce((s, v) => { ends.push((s + v) / all); return s + v; }, 0);
   const score = (c, k) => { const x = ((c.a + c.b) / 2 - A) / L - ends[k]; return c.deep * Math.exp(-x * x / sig2); };
   cands.sort((p, q) => p.a - q.a);
-  const gapMin = Math.max(3, Math.round(F.minSyl * L));
+  // the best cuts that leave each syllable long enough, with three frames of voice at least
+  const gapMin = Math.max(3, Math.round(F.minSyl * L * 2 / n)), cv = [0];
+  for (let f = 0; f < st.length; f++) cv.push(cv[f] + (st[f] !== null));
+  const fair = (a, b) => b - a + 1 >= gapMin && cv[b + 1] - cv[a] >= 3;
   let best = null;
-  const pick = (k, from, after, sum, cuts) => {
-    if (k === n - 1) { if (B - after > gapMin && (!best || sum > best.sum)) best = { sum, cuts }; return; }
-    for (let j = from; j < cands.length; j++) if (cands[j].a - after > gapMin) pick(k + 1, j + 1, cands[j].b, sum + score(cands[j], k), [...cuts, cands[j]]);
+  const pick = (k, from, start, sum, cuts) => {
+    if (k === n - 1) { if (fair(start, B) && (!best || sum > best.sum)) best = { sum, cuts }; return; }
+    for (let j = from; j < cands.length; j++) if (fair(start, cands[j].a - 1)) pick(k + 1, j + 1, cands[j].b + 1, sum + score(cands[j], k), [...cuts, cands[j]]);
   };
   pick(0, 0, A, 0, []);
   if (!best) return null;
   const edges = [A - 1, ...best.cuts.flatMap(c => [c.a, c.b]), B + 1], s = [];
   for (let i = 0; i < n; i++) s.push([edges[2 * i] + 1, edges[2 * i + 1] - 1]);
-  if (s.some(([a, b]) => st.slice(a, b + 1).filter(v => v !== null).length < 3)) return null;
   return { A, B, s };
 }
 function sylCurve(st, a, b) {
@@ -6417,17 +6427,21 @@ function toneReadings(ys, lens, tops) {
 }
 function toneWants(t) {
   // the right ways of saying each syllable of a word of tones t (0: neutral). A third tone before another third tone: as a
-  // second (three of them: the first also low, 33); before another tone: low (33), or full; before a neutral tone, also
-  // rising (想想 xiángxiang); last: full or low. A second tone between a first or second tone and a full tone: also level
-  // (东南风 dōngnánfēng)
+  // second; in a run of three or four, the ones before the last two also low, 33 (never two low ones in a row: toneLow);
+  // before another tone: low (33), or full; before a neutral tone, also rising (想想 xiángxiang); last: full or low. A second
+  // tone between a first or second tone and a full tone: also level (东南风 dōngnánfēng)
   return t.map((x, i) => {
     const next = t[i + 1];
-    if (x === 2) return i === 1 && t.length === 3 && (t[0] === 1 || t[0] === 2) && next ? [2, 1] : [2];
+    if (x === 2) return i && (t[i - 1] === 1 || t[i - 1] === 2) && next ? [2, 1] : [2];
     if (x !== 3) return [x];
     if (next === undefined) return [3, 33];
-    if (next === 3) return !i && t[2] === 3 && t.length === 3 ? [2, 33] : [2];
+    if (next === 3) return t[i + 2] === 3 ? [2, 33] : [2];
     return next ? [33, 3] : [33, 3, 2];
   });
+}
+function toneLow(tones, keys, i) {
+  // a third tone said low before another third tone said low or full: one of the two should have been a second tone
+  return keys[i] === 33 && tones[i + 1] === 3 && (keys[i + 1] === 33 || keys[i + 1] === 3);
 }
 function toneJudge(x, rate, tones, soft = []) {
   // the word said (samples x at rate), of tones (0: neutral; soft[i]: a full tone for that neutral one makes no other
@@ -6439,10 +6453,10 @@ function toneJudge(x, rate, tones, soft = []) {
   const top = (a, b) => { const v = T.db.slice(a, b + 1).sort((p, q) => q - p).slice(0, Math.max(1, (b - a + 1) >> 1)); return v.reduce((s, x) => s + x, 0) / v.length; };
   const all = toneReadings(cut.s.map(([a, b]) => sylCurve(st, a, b)), cut.s.map(([a, b]) => b - a + 1), cut.s.map(([a, b]) => top(a, b))), best = all[0];
   if (best.score > F.lost) return out;
-  const want = toneWants(tones), good = all.find(r => r.keys.every((k, i) => want[i].includes(k))), gap = good.score - best.score;
-  const said = gap <= F.sure ? good : best;
+  const want = toneWants(tones), fits = (keys, i) => want[i].includes(keys[i]) && !toneLow(tones, keys, i);
+  const good = all.find(r => r.keys.every((k, i) => fits(r.keys, i))), gap = good.score - best.score, said = gap <= F.sure ? good : best;
   const sylls = said.keys.map((h, i) => {
-    let state = want[i].includes(h) ? "ok" : gap <= F.unsure ? "unsure" : "ko";
+    let state = fits(said.keys, i) ? "ok" : gap <= F.unsure ? "unsure" : "ko";
     if (state === "ok" && h === 3 && i < tones.length - 1) state = "near";
     if (state !== "ok" && !tones[i] && soft[i]) state = "near";
     return { want: tones[i], heard: h, state };
@@ -6456,10 +6470,10 @@ const TONE_SHORT = { 1: "1er ton", 2: "2e ton", 3: "3e ton", 33: "3e ton", 4: "4
 const TONE_MAX = 5000;                             // ms: the recording ends by itself
 const tones = { tok: 0, on: false, timer: 0, url: "", audio: null };
 function toneWord(w) {
-  // the tones of a word said in two or three syllables, the first with its own tone: [t1, t2…] (0: neutral), or null
+  // the tones of a word said in two to four syllables, the first with its own tone: [t1, t2…] (0: neutral), or null
   if (!w || !w.p) return null;
   const toks = parsePinyin(w.p), syl = toks.filter(t => !t.sep);
-  if (toks.some(t => t.sep && !/^[\s’-]+$/.test(t.sep)) || syl.length < 2 || syl.length > 3 || syl.some(t => !t.t) || syl[0].t === 5) return null;
+  if (toks.some(t => t.sep && !/^[\s’-]+$/.test(t.sep)) || syl.length < 2 || syl.length > 4 || syl.some(t => !t.t) || syl[0].t === 5) return null;
   return syl.map(t => t.t % 5);
 }
 function toneTwins(w) {
@@ -6516,11 +6530,12 @@ function toneChartSVG(w, r) {
 }
 function toneVerdict(w, r) {
   // the verdict, for each syllable: what was heard, why it is right or not
-  const tw = toneWord(w), twins = toneTwins(w), syl = parsePinyin(w.p).filter(t => !t.sep), all3 = tw.length === 3 && tw.every(t => t === 3);
+  const tw = toneWord(w), twins = toneTwins(w), syl = parsePinyin(w.p).filter(t => !t.sep), wants = toneWants(tw);
+  const run = i => { let a = i, b = i; while (tw[a - 1] === 3) a--; while (tw[b + 1] === 3) b++; return b - a + 1; };
   const st = r.sylls.map(s => s.state), head = st.includes("ko") ? "Pas encore." : st.includes("unsure") ? "Pas sûr." : st.includes("near") ? "Presque." : "Bien dit !";
   const items = r.sylls.map((s, i) => {
     const t = tw[i], next = tw[i + 1];
-    const want = t === 3 && next === 3 ? (all3 && !i ? "2e ton, ou 3e ton bas (trois 3e tons de suite)" : "2e ton (deux 3e tons de suite : le premier se dit comme un 2e)")
+    const want = t === 3 && next === 3 ? (wants[i].includes(33) ? `2e ton, ou 3e ton bas (${["trois", "quatre"][run(i) - 3]} 3e tons de suite)` : "2e ton (deux 3e tons de suite : le premier se dit comme un 2e)")
       : t === 3 && next !== undefined ? TONE_NAMES[33] : TONE_NAMES[t];
     let mk = "√", txt = "juste.";
     if (s.state === "ok" && t === 3 && next === 3 && s.heard === 2) txt = "juste, dit comme un 2e ton devant un autre 3e ton.";
@@ -6531,7 +6546,8 @@ function toneVerdict(w, r) {
     }
     if (s.state === "unsure") { mk = "?"; txt = `pas sûr, on entend peut-être un ${TONE_SHORT[s.heard]}. Attendu : ${want}.`; }
     if (s.state === "ko") {
-      mk = "×"; txt = `on entend plutôt un ${TONE_SHORT[s.heard]}. Attendu : ${want}.`;
+      mk = "×"; txt = wants[i].includes(s.heard) ? "3e ton bas, puis encore un 3e ton : l’un des deux se dit comme un 2e ton."
+        : `on entend plutôt un ${TONE_SHORT[s.heard]}. Attendu : ${want}.`;
       if (twins[i]) txt += ` Avec un ton plein, c’est un autre mot : ${twins[i].h} ${pinyinText(twins[i].p)} (${senses(twins[i].f)[0] || ""}).`;
     }
     return `<li class="${s.state}"><span class="mk" aria-hidden="true">${mk}</span><span><b class="t${syl[i].t}">${esc(syl[i].s)}</b>${NB}: ${esc(frTypo(txt))}</span></li>`;
