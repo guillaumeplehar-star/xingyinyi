@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Onglet HSK : les caractères à écrire à la main, l'oral, l'atelier d'écriture, les fiches de grammaire, l'écoute et la lecture, l'examen sur papier (HSK 4, 3.0 ; micro simulé), les parties du HSK 3 (2.0) sans les images, en exercice
+"""Onglet HSK : les caractères à écrire à la main, l'oral, l'atelier d'écriture, les fiches de grammaire, l'écoute et la lecture, l'examen sur papier (HSK 4, 3.0 ; micro simulé), la lecture avec le dictionnaire, les parties du HSK 3 (2.0) sans les images, en exercice
 (corrigé à chaque question) et en examen blanc.
 
     py tests\\test_hsk.py
@@ -15,6 +15,7 @@ import shutil
 import struct
 import sys
 import tempfile
+import unicodedata
 import wave
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -1891,6 +1892,269 @@ def notebook(browser, errors):
     httpd.shutdown()
 
 
+def han(c):
+    return "㐀" <= c <= "鿿" or "豈" <= c <= "﫿"
+
+
+def greedy(zh, keys):
+    """The words of a text, each the longest of the dictionary that begins there (a character alone when none)."""
+    out, i = [], 0
+    while i < len(zh):
+        if not han(zh[i]):
+            i += 1
+            continue
+        n = 1
+        for m in range(min(8, len(zh) - i), 1, -1):
+            s = zh[i:i + m]
+            if all(han(c) for c in s) and s in keys:
+                n = m
+                break
+        out.append(zh[i:i + n])
+        i += n
+    return out
+
+
+def bare(s):
+    """Pinyin without its tones, its spaces, its punctuation."""
+    s = unicodedata.normalize("NFD", s or "").replace("ü", "u")
+    return "".join(c for c in s if c.isalpha() and not unicodedata.combining(c)).lower().replace("ü", "u")
+
+
+def inside(page, sel):
+    """Is the box of sel inside main's (the bars apart) and the window's."""
+    return page.evaluate("""(sel) => { const r = document.querySelector(sel).getBoundingClientRect(), M = document.querySelector('#main').getBoundingClientRect();
+      return r.width > 0 && r.left >= M.left - 0.5 && r.right <= M.right + 0.5 && r.top >= M.top - 0.5 && r.bottom <= M.bottom + 0.5 && r.right <= innerWidth && r.bottom <= innerHeight; }""", sel)
+
+
+def reading(browser, errors):
+    """Reading with the dictionary: the texts by genre (not those of the papers kept), a text in words (the longest of the
+    dictionary), the bubble of a word (its pinyin and senses, its voice, a list, its sheet, a longer word), a word not in the
+    dictionary (the form filled in), the pinyin and the translation, the voice sentence by sentence, the questions, the texts read."""
+    site = fresh_copy("site-hsk-lecture")
+    httpd, url = serve(site)
+    ctx, page = new_page(browser, errors)
+    ctx.add_init_script(VOICE)
+    page.goto(url)
+    wait_ready(page)
+    print("HSK: reading with the dictionary")
+    open_hsk(page)
+    GENRES = ["r3", "r4", "r5", "t3", "t4", "l3"]
+    check([b.get_attribute("data-rd-g") for b in page.locator("#hsk-home [data-rd-g]").all()] == GENRES, "a row per genre of text, in the home")
+    r3 = [it for it in EXAM4["r3"] if it["id"] not in KEPT]
+    check(len(r3) < len(EXAM4["r3"]) and "0/%d" % len(r3) in nb(page.inner_text('[data-rd-g="r3"]')), "a genre counts its texts, not those of the papers kept", nb(page.inner_text('[data-rd-g="r3"]')))
+    pooled = set(page.evaluate("() => READS.flatMap(([k]) => rdPool(k).map(it => it.id))"))
+    check(not pooled & KEPT and len(pooled) == sum(1 for k in GENRES[:5] for it in EXAM4[k] if it["id"] not in KEPT) + len(DATA["l3"]),
+          "every text but those of the papers kept, in every genre", sorted(pooled & KEPT)[:3])
+    shot(page, "hsk-lecture-accueil")
+
+    page.click('[data-rd-g="r3"]')
+    page.wait_for_selector("#hsk-read .rd-list")
+    check(page.is_hidden("#hsk-home") and page.is_visible("#hsk-read"), "the reader in the place of the home")
+    ids = [b.get_attribute("data-rd-id") for b in page.locator("#hsk-read .rd-list [data-rd-id]").all()]
+    check(ids == [it["id"] for it in r3], "the list: the genre's texts, in their order, those of the papers kept apart", ids[:3])
+    check(page.evaluate("() => document.activeElement.dataset.rd") == "home", "the focus on « ← HSK »")
+    no_overflow(page, "reading, the list")
+    keys = set(page.evaluate("() => [...wordIndex().keys()]"))
+
+    # a text with a word the dictionary does not have (the test lists: HSK 1 to 3)
+    T = next(it for it in r3 if any(w not in keys for w in greedy(it["txt"]["zh"], keys)))
+    zh, py = T["txt"]["zh"], T["txt"]["py"]
+    page.click('#hsk-read .rd-list [data-rd-id="%s"]' % T["id"])
+    page.wait_for_selector("#rd-text .rw")
+    words = page.evaluate("() => [...document.querySelectorAll('#rd-text .rw .rz')].map(x => x.textContent)")
+    check(words == greedy(zh, keys), "the text cut by the longest words of the dictionary, a character alone else", words[:12])
+    check(any(len(w) > 1 for w in words) and page.evaluate("() => document.querySelector('#rd-text').innerText.replace(/\\s/g, '')") == zh,
+          "words of several characters, and the whole text", words[:6])
+    check(page.evaluate("(id) => !!state.lus[id] && 'lus' in docOf(state)", T["id"]), "the text marked read, shared")
+    check(page.locator("#rd-text .rw").first.evaluate("b => { const r = b.getBoundingClientRect(); return r.width >= 34 && r.height >= 34; }"), "a word: a target of 34 px at least")
+
+    print("  the bubble of a word")
+    i = words.index(next(w for w in words if len(w) > 1 and w in keys))
+    W = page.evaluate("(i) => { const p = rd.words[i], w = rdSpan(p.a, p.n).words[0]; return { id: w.id, h: w.h, p: w.p, s: w.s || w.h, f: frTypo(senses(w.f)[0]), py: pinyinText(w.p) }; }", i)
+    page.click('#rd-text .rw[data-i="%d"]' % i)
+    page.wait_for_selector("#rd-pop:not([hidden])")
+    pop = nb(page.inner_text("#rd-pop"))
+    check(W["h"] in pop and W["py"] in pop and nb(W["f"]) in pop, "the bubble: the word, its pinyin, its sense", pop[:120])
+    check(page.get_attribute('#rd-text .rw[data-i="%d"]' % i, "aria-expanded") == "true" and page.evaluate("() => document.activeElement.id") == "rd-pop",
+          "the word expanded, the focus in the bubble")
+    check(inside(page, "#rd-pop"), "the bubble inside the screen")
+    page.evaluate("() => { __said.length = 0; }")
+    page.click('#rd-pop [data-rd="hear"]')
+    check(page.evaluate("() => __said.map(x => x.text)") == [W["s"]], "« Écouter »: the word", page.evaluate("() => __said"))
+    page.click('#rd-pop [data-rd="lists"]')
+    page.wait_for_selector('#rd-pop [data-rd="inl"][data-l="perso"]')
+    page.click('#rd-pop [data-rd="inl"][data-l="perso"]')
+    page.wait_for_function("(id) => inList('perso', id)", arg=W["id"])
+    check(page.get_attribute('#rd-pop [data-rd="inl"][data-l="perso"]', "aria-checked") == "true" and W["id"] in page.evaluate("() => state.listEdits.perso.add")
+          and "Perso" in nb(page.inner_text("#rd-pop")), "« Ajouter à une liste »: the word in Perso, as from its sheet (listEdits)")
+    check(page.evaluate("() => document.activeElement.dataset.l") == "perso" and page.is_visible("#rd-pop"), "the bubble stays, the focus on the switch")
+    page.click('#rd-pop label[for]:has-text("Perso")')
+    page.wait_for_function("(id) => !inList('perso', id)", arg=W["id"])
+    check(True, "its name touched: out of Perso again")
+    page.click('#rd-pop [data-rd="sheet"]')
+    page.wait_for_selector("#sheet:not([hidden])")
+    check(page.inner_text("#sheet-title") == W["h"] and page.is_hidden("#rd-pop"), "« La fiche »: the word's sheet")
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#sheet", state="hidden")
+    check(page.is_visible("#rd-text"), "the sheet closed: the text still there")
+
+    last = len(words) - 1
+    page.click('#rd-text .rw[data-i="%d"]' % last)
+    page.wait_for_selector("#rd-pop:not([hidden])")
+    check(inside(page, "#rd-pop"), "the bubble of the last word inside the screen too")
+    page.click("#rd-text .rw[data-i=\"%d\"]" % last)
+    check(page.is_hidden("#rd-pop"), "the word touched again: the bubble closed")
+    page.click('#rd-text .rw[data-i="0"]')
+    page.wait_for_selector("#rd-pop:not([hidden])")
+    grow = page.locator('#rd-pop [data-rd="grow"]').last
+    want = grow.locator(".zh").inner_text().strip()
+    grow.click()
+    check(page.inner_text("#rd-pop-h") == want and page.locator("#rd-text .rw.sel").count() >= 2, "« Mot plus long »: with the next character", want)
+    page.click("#hsk-read .hsk-where")
+    check(page.is_hidden("#rd-pop"), "a tap elsewhere closes the bubble")
+
+    print("  a word not in the dictionary")
+    u = next(n for n, w in enumerate(words) if w not in keys)
+    page.click('#rd-text .rw[data-i="%d"]' % u)
+    page.wait_for_selector("#rd-pop:not([hidden])")
+    check("Pas dans le dictionnaire" in nb(page.inner_text("#rd-pop")), "the bubble says so", nb(page.inner_text("#rd-pop"))[:100])
+    reading_of = page.evaluate("(u) => { const p = rd.words[u]; return [rdRead(p.a, p.n), rd.sents[p.s].zh, rd.sents[p.s].py]; }", u)
+    page.click('#rd-pop [data-rd="lists"]')
+    page.wait_for_selector("#sheet:not([hidden]) #wform")
+    form = page.evaluate("() => ['h', 'p', 'e', 'ep'].map(k => document.querySelector('#f-' + k).value)")
+    check(form[0] == words[u] and form[1] == reading_of[0] and bare(form[1]) and form[2] == reading_of[1].strip() and words[u] in form[2] and form[3],
+          "« Ajouter à une liste »: the form, filled in from the text (characters, pinyin, the sentence and its pinyin)", form)
+    check(page.evaluate("() => document.activeElement.id") == "f-f", "the focus on its French")
+    page.fill("#f-f", "mot de la lecture")
+    page.click('#wform button[type="submit"]')
+    page.wait_for_selector("#sheet", state="hidden")
+    check(page.evaluate("(h) => state.custom.some(w => w.h === h && w.f === 'mot de la lecture')", words[u]), "the word added to the dictionary")
+    page.wait_for_function("(u) => !!rdIndex().get(rd.words[u].t)", arg=u)
+    page.click('#rd-text .rw[data-i="%d"]' % page.evaluate("(h) => rd.words.findIndex(p => p.t === h)", words[u]))
+    page.wait_for_selector("#rd-pop:not([hidden])")
+    check("mot de la lecture" in page.inner_text("#rd-pop"), "touched again: its sense")
+    page.keyboard.press("Escape")
+
+    print("  pinyin, translation, voice, questions")
+    page.click('#hsk-read [data-rd="py"]')
+    check(page.get_attribute('#hsk-read [data-rd="py"]', "aria-checked") == "true" and page.is_visible("#rd-text .rp"), "« Pinyin »: above the words")
+    rps = page.evaluate("() => [...document.querySelectorAll('#rd-text .rp')].map(x => x.textContent).join('')")
+    check(bare(rps) == bare(py), "the text's pinyin, lined up on its characters", (rps[:40], py[:40]))
+    no_overflow(page, "reading, the pinyin")
+    page.click('#hsk-read label.rd-sw:has-text("Traduction")')
+    check(page.is_visible("#rd-fr") and nb(T["txt"]["fr"][:30]) in nb(page.inner_text("#rd-fr")), "« Traduction »: its label too")
+    page.evaluate("() => { __said.length = 0; }")
+    page.click('#hsk-read [data-rd="say"]')
+    check(page.inner_text('#hsk-read [data-rd="say"]').strip() == "Arrêter", "« Écouter »: « Arrêter » then")
+    page.wait_for_selector("#rd-text .rs.on")
+    check(True, "the sentence heard marked")
+    sents = page.evaluate("() => rd.sents.filter(S => S.hn).map(S => S.zh)")
+    page.wait_for_function("(n) => __said.length >= n && !document.querySelector('#rd-text .rs.on')", arg=len(sents), timeout=20000)
+    check(page.evaluate("() => __said.map(x => x.text)") == sents and "".join(sents) == zh, "the text said sentence by sentence", len(sents))
+    check(page.inner_text('#hsk-read [data-rd="say"]').strip() == "Écouter", "then « Écouter » again")
+    page.evaluate("() => { __said.length = 0; }")
+    page.click('#hsk-read [data-rd="say"]')
+    page.click('#hsk-read [data-rd="say"]')
+    page.wait_for_timeout(900)
+    check(len(page.evaluate("() => __said")) <= 1 and not page.locator("#rd-text .rs.on").count(), "« Arrêter » stops it")
+    page.click('#rd-qs [data-rd="ans"][data-o="%d"]' % T["ans"])
+    check(page.inner_text("#rd-qs .hsk-verdict").strip() == "Juste" and page.locator('#rd-qs [data-rd="ans"]:disabled').count() == len(T["opts"]),
+          "the question after the reading, corrected at once")
+    check(nb(T["q"]["fr"]) in nb(page.inner_text("#rd-qs")), "its translation then")
+    shot(page, "hsk-lecture-texte")
+
+    print("  keyboard, screen reader")
+    page.focus('#rd-text .rw[data-i="0"]')
+    page.keyboard.press("ArrowRight")
+    check(page.evaluate("() => document.activeElement.dataset.i") == "1", "→ : the next word")
+    page.keyboard.press("Enter")
+    page.wait_for_selector("#rd-pop:not([hidden])")
+    check(page.get_attribute("#rd-pop", "role") == "dialog" and page.evaluate("() => document.activeElement.id") == "rd-pop", "Entrée: the bubble, a dialog with the focus")
+    page.keyboard.press("Escape")
+    check(page.is_hidden("#rd-pop") and page.evaluate("() => document.activeElement.dataset.i") == "1", "Échap: closed, the focus back on the word")
+    check(page.evaluate("() => [...document.querySelectorAll('#rd-text .rw')].filter(b => b.tabIndex === 0).length") == 1, "one word in the tab order")
+
+    print("  the texts read, another genre, the papers")
+    page.click('#hsk-read [data-rd="list"]')
+    page.wait_for_selector("#hsk-read .rd-list")
+    row = page.locator('#hsk-read .rd-list [data-rd-id="%s"]' % T["id"])
+    check("Lu" in row.inner_text() and page.evaluate("() => document.activeElement.dataset.rdId") == T["id"], "the list: the text marked « Lu », the focus on it")
+    page.click('#hsk-read [data-rd="home"]')
+    page.wait_for_selector("#hsk-home:not([hidden])")
+    check("1/%d" % len(r3) in nb(page.inner_text('[data-rd-g="r3"]')), "the home: one text read")
+    t4 = next(it for it in EXAM4["t4"] if it["id"] not in KEPT)
+    page.click('[data-rd-g="t4"]')
+    page.click('#hsk-read .rd-list [data-rd-id="%s"]' % t4["id"])
+    page.wait_for_selector("#rd-text .rw")
+    check(page.locator("#rd-qs .hsk-mq").count() == len(t4["qs"]), "a text heard: its questions written", page.locator("#rd-qs .hsk-mq").count())
+    page.evaluate("() => { __said.length = 0; }")
+    page.click('#hsk-read [data-rd="say"]')
+    page.wait_for_function("() => __said.length > 0")
+    check(page.evaluate("() => __said[0].voice") == ("Li-Mu" if t4["s"] == "男" else "Tingting"), "said by its voice", page.evaluate("() => __said[0]"))
+    page.click('#hsk-read [data-rd="next"]')
+    page.wait_for_function("(id) => rd.id !== id", arg=t4["id"])
+    n = len(page.evaluate("() => __said"))
+    page.wait_for_timeout(900)
+    check(page.evaluate("() => !rd.playing") and len(page.evaluate("() => __said")) == n, "« Texte suivant »: the voice stops")
+    r5 = next(it for it in EXAM4["r5"] if it["id"] not in KEPT)
+    page.evaluate("(id) => rdGo('r5', id)", r5["id"])
+    check(page.evaluate("() => [...document.querySelectorAll('#rd-text .rz, #rd-text .rx')].map(x => x.textContent).join('')") == r5["zh"] and not page.locator("#rd-qs .hsk-mq").count(),
+          "a text of sentences to place: whole, without questions")
+    page.click('#rd-text .rw[data-i="0"]')
+    page.evaluate("() => { state.settings.theme = 'dark'; applyLook(state.settings); }")
+    if page.get_attribute('#hsk-read [data-rd="py"]', "aria-checked") != "true":
+        page.click('#hsk-read [data-rd="py"]')
+    page.click('#rd-text .rw[data-i="2"]')
+    page.wait_for_selector("#rd-pop:not([hidden])")
+    check(page.evaluate(CONTRAST, ".rd-pop-meta, .rd-chips > span, #rd-text .rz") == [], "its texts readable in every theme")
+    shot(page, "hsk-lecture-sombre")
+    page.evaluate("() => { state.settings.theme = 'auto'; state.settings.textSize = 'xl'; applyLook(state.settings); }")
+    last = page.evaluate("() => rd.words.length - 1")
+    page.click('#rd-text .rw[data-i="%d"]' % last)
+    page.wait_for_selector("#rd-pop:not([hidden])")
+    check(inside(page, "#rd-pop"), "the largest text: the bubble inside the screen")
+    no_overflow(page, "reading, the largest text")
+    shot(page, "hsk-lecture-grand")
+    page.evaluate("() => { state.settings.textSize = 'm'; applyLook(state.settings); }")
+    page.click('.tab[data-view="study"]')
+    page.click('.tab[data-view="hsk"]')
+    check(page.is_visible("#rd-text") and page.is_hidden("#rd-pop"), "back to the HSK view: the text again, the bubble closed")
+    held = page.evaluate("() => rdPool('r3').length")
+    page.evaluate("() => { state.hskLog = cleanHskLog([{ start: 5, at: 5, k: 'pap', g: 'sujet-3', ok: ['t1-x'], ko: [], pts: [50, 50, null, null] }, ...state.hskLog]); }")
+    check(page.evaluate("() => rdPool('r3').length") > held, "a paper kept, once passed: its texts come")
+    page.click('#hsk-read [data-rd="list"]')
+    page.evaluate("() => hskBegin('part', 'l3')")
+    page.wait_for_selector("#hsk-run:not([hidden]) #hsk-page .hsk-n")
+    check(page.is_hidden("#hsk-read") and page.evaluate("() => rd.g === null"), "an exercise begun: the reader closed")
+    page.click("#hsk-stop")
+    page.wait_for_selector("#hsk-home:not([hidden]) [data-rd-g]")
+    check(page.is_hidden("#hsk-read"), "the exercise stopped: the home")
+    merged = page.evaluate("""() => { const d = docOf(state), m = mergeDocs({ ...d, lus: { a: 1, b: 1 } }, { ...d, lus: { a: 1, b: 4, c: 2 } }, { ...d, lus: { a: 3, b: 6 } });
+      return [m.lus, normalizeState({ v: 2, lus: { x: 5, y: 'z', w: -3 } }).lus]; }""")
+    check(merged == [{"a": 3, "b": 6, "c": 2}, {"x": 5}], "the texts read: merged (the latest), cleaned", merged)
+    page.evaluate("() => save()")
+    page.reload()
+    wait_ready(page)
+    check(page.evaluate("(id) => storageOK && !!state.lus[id]", T["id"]), "after a reload: the state read again, the text still marked read")
+    ctx.close()
+
+    ctx, page = new_page(browser, errors, size=(1366, 768), mobile=False)
+    ctx.add_init_script(VOICE)
+    page.goto(url)
+    wait_ready(page)
+    open_hsk(page)
+    page.click('[data-rd-g="l3"]')
+    page.click('#hsk-read .rd-list [data-rd-id="%s"]' % DATA["l3"][0]["id"])
+    page.wait_for_selector("#rd-text .rw")
+    page.click('#rd-text .rw[data-i="1"]')
+    page.wait_for_selector("#rd-pop:not([hidden])")
+    w = page.evaluate("() => document.querySelector('#hsk-read').getBoundingClientRect().width")
+    check(w <= 760 and inside(page, "#rd-pop"), "a computer: the text 760 px wide at most, the bubble inside", w)
+    shot(page, "hsk-lecture-ordinateur")
+    ctx.close()
+    httpd.shutdown()
+
+
 def main():
     site = fresh_copy("site-hsk")
     httpd, url = serve(site)
@@ -1906,6 +2170,7 @@ def main():
         lexicon()
         listening_reading(browser, errors)
         paper(browser, errors)
+        reading(browser, errors)
         ctx, page = new_page(browser, errors)
         ctx.add_init_script(VOICE)
         page.goto(url)

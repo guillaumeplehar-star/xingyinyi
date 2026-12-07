@@ -188,7 +188,7 @@ et télécharge une voix de bonne qualité.
   il sera fini à ton rythme, le rythme à tenir avant l’examen, le nombre de mots dans chaque seau
   et les révisions prévues sur la semaine. C’est aussi là que tu lances un **apprentissage**, une **évaluation**, un
   **test complet**, un test **nouveau sens** ou un **entraînement libre** (section 5).
-- **HSK** : les 400 caractères à savoir écrire à la main pour le HSK 4 (3.0), ses fiches de grammaire, l’écoute et la lecture, un atelier d’écriture, l’oral, un examen blanc sur papier et des
+- **HSK** : les 400 caractères à savoir écrire à la main pour le HSK 4 (3.0), ses fiches de grammaire, l’écoute et la lecture, des textes à lire avec le dictionnaire, un atelier d’écriture, l’oral, un examen blanc sur papier et des
   conversations, les questions du HSK 3, partie par partie ou en examen blanc chronométré, et des fiches sur l’ordre des mots avec leurs
   phrases à remettre dans l’ordre ; en haut, le **carnet d’erreurs** fait revoir les questions ratées (section 5, « Les exercices HSK »).
 - **Affichage** : le **thème** (Automatique, qui suit le mode clair ou sombre de l’appareil, Cahier, Papier blanc,
@@ -590,6 +590,25 @@ lettre répond à la question posée. Il se met en pause comme celui du HSK 3 
 Les textes et les questions sont originaux, avec les caractères des niveaux 1 à 4. Une partie est gardée pour l’examen sur papier
 (sujets 3 et 4) : elle ne sort ici qu’une fois ces sujets passés. Pour en ajouter : un lot au format décrit en tête de
 `outils/exam4.py`, puis `py outils\exam4.py ajouter mon-lot.txt`.
+
+**Lire avec le dictionnaire** : les textes de ces exercices, à lire à ton rythme, rangés par genre (petits textes et
+textes plus longs de la lecture, textes entiers de sa partie 3, textes de l’écoute, petits textes du HSK 3). Chaque
+liste marque les textes déjà lus (**Lu**, avec le jour ; partagé par la synchronisation) ; **Lire un texte pas encore
+lu** ouvre le premier. Les textes des sujets gardés pour l’examen sur papier n’y sont qu’une fois ces sujets passés.
+
+Le texte s’affiche en grand, coupé en mots : à chaque caractère, le mot le plus long du dictionnaire de l’appli (toutes
+les listes, tes mots compris), sinon le caractère seul. **Touche un mot** : une bulle donne ses caractères, son pinyin
+et ses sens (parmi des homographes, celui que lit le pinyin du texte ; **Aussi** montre les autres), **Écouter**,
+**Ajouter à une liste** (les mêmes interrupteurs que dans la fiche du mot) et **La fiche**. Un mot absent du
+dictionnaire montre le pinyin du texte et les mots qui le contiennent ; **Ajouter à une liste** ouvre alors le
+formulaire déjà rempli (caractères, pinyin, la phrase du texte et son pinyin) : il ne reste que le français. Quand le
+découpage s’est trompé, **Mot plus long** y ajoute le caractère d’avant ou d’après. Touche le mot de nouveau, ailleurs,
+ou Échap pour fermer la bulle.
+
+Au-dessus du texte : **Pinyin** (au-dessus de chaque mot), **Traduction** (sous le texte) et **Écouter** (phrase par
+phrase, la phrase lue surlignée ; **Arrêter**). Sous le texte, les questions de l’exercice, corrigées tout de suite
+avec leur pinyin et leur traduction (elles ne comptent pas dans les résultats), puis **Texte suivant**. Au clavier :
+Tab jusqu’au texte, les flèches de mot en mot, Entrée ouvre la bulle.
 
 **HSK 4 (3.0) : écriture** : les deux parties de l’examen. Choisis **Sur papier** (comme à l’examen : l’appli
 donne le sujet et le temps, l’écran reste allumé) ou **Dans l’appli** (tu tapes, ou tu écris au doigt avec le clavier
