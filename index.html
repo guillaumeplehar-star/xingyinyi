@@ -674,6 +674,16 @@ input[type=range]{width:120px;accent-color:var(--accent)}
 .gram-fr{margin:-6px 0 14px}
 .gram-fr.big{margin:0 0 14px;font-size:calc(19px * var(--tz,1));line-height:1.45;text-wrap:pretty}
 .hsk-pool span.bloc{display:inline-block}
+/* the error notebook: quiet when nothing is due; its questions by part */
+.err-box.quiet h2{color:var(--pencil);font-size:calc(16px * var(--tz,1))}
+.err-now{margin:0 0 10px}
+.err-groups{margin:12px 0 0}
+.err-group summary small{color:var(--faint);margin-left:6px}
+.err-list{list-style:none;margin:0 0 8px;padding:0}
+.err-list li{display:flex;flex-direction:column;gap:1px;padding:6px 0;border-top:1px dashed var(--rule);font-size:calc(14px * var(--tz,1))}
+.err-q .zh{font-size:calc(17px * var(--tz,1));line-height:1.4}
+.err-list small{color:var(--pencil);font-size:calc(13px * var(--tz,1))}
+.err-q small.zh{font-size:calc(14px * var(--tz,1))}
 /* writing: the word of a picture, the text typed and its checks, the cells of the sheet, the photo, the list to tick */
 .wri-mot{margin:0 0 12px;font-family:var(--zh);font-size:calc(34px * var(--tz,1));line-height:1.3;text-align:center;max-width:520px}
 .wri-qfr{margin:0 0 14px}
@@ -1159,6 +1169,11 @@ try { applyLook((JSON.parse(localStorage.getItem("xingyinyi.v2")) || {}).setting
         <p class="explain" id="test-info" style="margin-top:0"></p>
         <div class="btnrow" id="test-box"></div>
       </div>
+      <div class="section" id="errs-glance" hidden>
+        <h2>Carnet d’erreurs du HSK</h2>
+        <p class="explain" id="errs-info" style="margin-top:0"></p>
+        <div class="btnrow"><button type="button" class="btn" id="errs-go">Revoir</button></div>
+      </div>
       <div class="section">
         <h2>Révisions prévues</h2>
         <p class="sub">Mots des seaux 1 et plus qui reviendront chaque jour de la semaine, plus les mots ratés aujourd’hui.</p>
@@ -1389,7 +1404,7 @@ const SYLL = new Set(("chuang shuang zhuang biang chang cheng chong chuai chuan 
 const LEGACY = ["阿姨","啊","矮","爱好","安静","把","班","搬","办法","办公室","半","帮忙","包","饱","北方","被","鼻子","比较","比赛","笔记本","必须","变化","别人","冰箱","不但","而且","菜单","参加","草","层","差","超市","衬衫","成绩","城市","迟到","除了","船","春","词典","聪明","打扫","打算","带","担心","蛋糕","当然","地","灯","地方","地铁","地图","电梯","电子邮件","东","冬","动物","短","段","锻炼","多么","饿","耳朵","发","发烧","发现","方便","放","放心","分","附近","复习","干净","感冒","感兴趣","刚才","个子","根据","跟","更","公斤","公园","故事","刮风","关","关系","关心","关于","国家","过","过去","还是","害怕","黑板","后来","护照","花","画","坏","欢迎","还","环境","换","黄河","回答","会议","或者","几乎","机会","极","记得","季节","检查","简单","见面","健康","讲","教","角","脚","接","街道","节目","节日","结婚","结束","解决","借","经常","经过","经理","久","旧","句子","决定","可爱","渴","刻","客人","空调","口","哭","裤子","筷子","蓝","老","离开","礼物","历史","脸","练习","辆","聊天","了解","邻居","留学","楼","绿","马","马上","满意","帽子","米","面包","明白","拿","奶奶","南","难","难过","年级","年轻","鸟","努力","爬山","盘子","胖","皮鞋","啤酒","瓶子","其实","其他","奇怪","骑","起飞","起来","清楚","请假","秋","裙子","然后","热情","认为","认真","容易","如果","伞","上网","生气","声音","世界","试","瘦","叔叔","舒服","树","数学","刷牙","双","水平","司机","太阳","特别","疼","提高","体育","甜","条","同事","同意","头发","突然","图书馆","腿","完成","碗","万","忘记","为","为了","位","文化","西","习惯","洗手间","洗澡","夏","先","相信","香蕉","向","像","小心","校长","新闻","新鲜","信用卡","行李箱","熊猫","需要","选择","要求","爷爷","一般","一边","一定","一共","一会儿","一样","一直","以前","音乐","银行","饮料","应该","影响","用","游戏","有名","又","遇到","元","愿意","月亮","越","站","张","长","着急","照顾","照片","照相机","只","只有","才","中间","中文","终于","种","重要","周末","主要","注意","自己","自行车","总是","嘴","最后","最近","作业"];
 const IS_PWA = true;
 const XH = 0.5078;
-const BUILD = "6 décembre 2026 à 13 h 06";
+const BUILD = "7 décembre 2026 à 17 h 53";
 
 /* ---------- utilities ---------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -1566,6 +1581,7 @@ const HSK_NEW = ["hand", "rep", "img", "ask", "dia", "oral", "phr", "txt", "ecr"
 // conversation; a mock speaking test); writing (a sentence, a text; a mock writing test); grammar (a word to choose, a sentence to
 // build; a fiche's questions, or of every fiche); listening (two dialogues, two texts), reading (two sorts of words to place, two of
 // texts, sentences to place), and their mock exam; the exam on paper
+HSK_NEW.push("err");                               // the error notebook's series (state.errs), its questions of every part
 const HSK_EXAM = { exam: 3, ex4: 2, pap: 4 };      // the mock exams in the results, how many marks each has
 const PAP_PH = ["ecoute", "report", "lecture", "ecriture", "fin", "saisie"];   // the exam on paper: its phases (PAP)
 const WRIT = ["phr", "txt"], WRI_MAX = 2000;       // written (exos/ecrit4.json), judged by the learner; characters kept of a text typed
@@ -1688,6 +1704,7 @@ function normalizeState(s) {
   st.ended = [...new Set((Array.isArray(s.ended) ? s.ended : []).map(stamp).filter(Boolean))].sort((a, b) => b - a).slice(0, ENDED_MAX);
   st.hskLog = cleanHskLog(s.hskLog);
   st.hskRun = cleanHskRun(s.hskRun);
+  st.errs = s.errs && typeof s.errs === "object" ? cleanErrs(s.errs) : errsFrom(st.hskLog);   // (a state from before the notebook: made of its results)
   return st;
 }
 function hskG(k, g) { return ["w1", "gram", "hand", "dia", "txt", "pap"].includes(k) && g && typeof g === "string" ? { g } : {}; }   // the fiche practised (writing 1, grammar), the level or the text (by hand), the conversation, the subject, the paper
@@ -1780,6 +1797,39 @@ function cleanLearnLog(a) {
     .map(e => ({ start: stamp(e.start), at: stamp(e.at) || stamp(e.start), rounds: Math.max(1, Math.round(+e.rounds) || 1), ok: strs(e.ok), ko: strs(e.ko) }))
     .filter(e => (e.ok.length || e.ko.length) && !met.has(e.start) && met.add(e.start))
     .sort((x, y) => y.at - x.at || y.start - x.start).slice(0, LEARN_LOG_MAX);
+}
+/* the error notebook (HSK, « Carnet d’erreurs »): each question missed in the exercises, asked again after 1, 3, 7 and 14 days
+   until it is passed each time. state.errs[question id] = {b (its step: 0 to ERR_OUT - 1; ERR_OUT: out of the notebook, kept
+   so that a merge with another device does not bring it back), d (the day it is due; none once out), n (how many times it was
+   missed), at (its last change, ms)}. Shared by the sync; the cards' buckets are another thing. */
+const ERR_DAYS = [1, 3, 7, 14], ERR_OUT = ERR_DAYS.length;
+// the parts whose questions enter it, in the order of its list (the part of a question: the start of its id, as e2-001,
+// hand:爱, t4-003.1); not those the learner judges himself (speaking, writing: they are not asked again alone)
+const ERR_PARTS = ["hand", "gq", "gs", "t1", "t2", "t3", "t4", "r1", "r2", "r3", "r4", "r5", "e2", "e3", "e4", "l1", "l2", "l3", "w1", "w2"];
+function errK(q) {                                 // the part of question q when it may be in the notebook, else null
+  const m = /^([a-z][a-z0-9]*?)[-:]/.exec(q);       // (w2:hsk1:爱: a question of writing 2 from before the characters, by word)
+  return m && ERR_PARTS.includes(m[1]) && !/^w2:.*:/.test(q) ? m[1] : null;
+}
+function cleanErrs(x) {
+  // the notebook as saved; an entry whose question is not known here stays (a part of a newer version of the app)
+  const out = {};
+  for (const [q, e] of Object.entries(x && typeof x === "object" && !Array.isArray(x) ? x : {})) {
+    if (!q || !e || typeof e !== "object") continue;
+    const b = Math.max(0, Math.min(ERR_OUT, Math.round(+e.b) || 0)), n = Math.max(0, Math.round(+e.n) || 0), at = stamp(e.at);
+    out[q] = b < ERR_OUT ? { b, d: Number.isFinite(+e.d) && e.d !== null ? Math.round(+e.d) : dayNum(), n, at } : { b, n, at };
+  }
+  return out;
+}
+function errsFrom(log) {
+  // the notebook of a state from before it, as its results tell (log: the newest first): each question whose last answer was
+  // missed, due the day after; n: how many times it was missed
+  const last = new Map(), n = new Map(), out = {};
+  for (const e of log) {
+    for (const q of e.ok) if (!last.has(q)) last.set(q, 0);
+    for (const q of e.ko) { n.set(q, (n.get(q) || 0) + 1); if (!last.has(q)) last.set(q, e.at); }
+  }
+  for (const [q, at] of last) if (at && errK(q)) out[q] = { b: 0, d: dayNum(at) + ERR_DAYS[0], n: n.get(q), at };
+  return out;
 }
 function loadState() {
   try {
@@ -3452,6 +3502,7 @@ function renderProgress() {
   const fl = fc.map((_, d) => d === 0 ? "auj." : d === 1 ? "dem." : fmtShort.format(dateOfDay(today + d)));
   drawCols($("#forecast"), $("#forecast-axis"), $("#forecast-detail"), fc, fl,
     d => `${dayLabel(today + d, today).replace(/^./, c => c.toUpperCase())}${NB}: ${plural(fc[d], "mot", "mots")} à revoir`);
+  renderErrGlance();
 }
 function drawCols(cols, axis, detail, vals, labels, describe) {
   const max = Math.max(1, ...vals);
@@ -4780,6 +4831,7 @@ function reloadState(raw) {
     if (!("learnLog" in saved)) { s.learn = keep.learn; s.test = keep.test; s.learnLog = keep.learnLog; s.ended = keep.ended; }   // a version from before
     s.hskLog = "hskLog" in saved ? fichesBack(handBack(s.hskLog, keep.hskLog, keptCards(s, keep)), keep.hskLog) : keep.hskLog;
     if (s.hskRun) s.hskRun = fichesBack([s.hskRun], [keep.hskRun])[0];
+    if (!("errs" in saved)) s.errs = keep.errs;    // (a version from before the error notebook)
     if (current === "hsk" && keep.hskRun) s.hskRun = keep.hskRun;   // the HSK exercise on screen here goes on as it is
     const over = x => !!x && !!x.start && s.ended.includes(x.start);
     if (learnLive() && keep.learn) s.learn = s.learn ? learnBoth(keep.learn, s.learn) : over(keep.learn) ? null : keep.learn;
@@ -4808,7 +4860,8 @@ function docOf(st) {
     cards: st.cards, log: st.log, custom: Object.fromEntries(st.custom.map(w => [w.id, w])), lists: Object.fromEntries(st.lists.map(P => [P.id, { nom: P.nom, ids: P.ids }])),
     tel: st.tel, edits: st.edits, listEdits: st.listEdits, sent: st.sent, decks: st.decks, moved: st.moved,
     learn: st.learn && sansPause(st.learn), test: st.test, learnLog: Object.fromEntries(st.learnLog.map(e => [String(e.start), e])), ended: st.ended,
-    hskLog: Object.fromEntries(st.hskLog.map(e => [String(e.start), e])) };   // (the HSK exercise in progress stays this device's)
+    hskLog: Object.fromEntries(st.hskLog.map(e => [String(e.start), e])),   // (the HSK exercise in progress stays this device's)
+    errs: st.errs };
 }
 const sansPause = ({ pause, ...x }) => x;           // whether a learning waits is each device's own
 function stateFromDoc(doc, st) {
@@ -4824,7 +4877,8 @@ function stateFromDoc(doc, st) {
     lists: Object.entries(doc.lists || {}).map(([id, P]) => ({ id, nom: P && P.nom, ids: P && P.ids })), tel: doc.tel,
     listEdits: doc.listEdits, sent: doc.sent, decks: doc.decks, log: doc.log, moved: doc.moved,
     learn, test: has("test") ? doc.test : st.test, learnLog: has("learnLog") ? Object.values(doc.learnLog || {}) : st.learnLog,
-    ended: has("ended") ? doc.ended : st.ended, hskLog: has("hskLog") ? fichesBack(Object.values(doc.hskLog || {}), st.hskLog) : st.hskLog, hskRun: st.hskRun });
+    ended: has("ended") ? doc.ended : st.ended, hskLog: has("hskLog") ? fichesBack(Object.values(doc.hskLog || {}), st.hskLog) : st.hskLog, hskRun: st.hskRun,
+    errs: has("errs") ? doc.errs : st.errs });
 }
 function renameDoc(d, M) {
   // a document as if the words moved to decks/ (moveWord, on any device) had moved here too: old ids become new ones
@@ -4954,7 +5008,17 @@ function mergeDocs(b, l, r) {
     learn: run("learn", learnBoth), test: run("test", testBoth), ended,
     learnLog: capLog(mergeMap(field(b, "learnLog", {}), field(l, "learnLog", {}), field(r, "learnLog", {}), (x, y) => x || y)),
     hskLog: capLog(mergeMap(...hsk.map(m => fichesBack(m, hall)), (x, y) => x || y), HSK_LOG_MAX),
+    errs: mergeMap(field(b, "errs", {}), field(l, "errs", {}), field(r, "errs", {}), (x, y, z) => errBoth(x, y, z, add)),
   };
+}
+function errBoth(l, r, b, add) {
+  // a question of the error notebook changed on both devices: the further step wins (out of it, the furthest of all: it stays
+  // out), then the later due day, then the later change; its misses add up. Taken off on one side (« Tout effacer »): the other's
+  if (!l || !r) return l || r;
+  const k = x => [x.b || 0, x.d || 0, x.at || 0], a = k(l), c = k(r);
+  let win = l;
+  for (let i = 0; i < a.length; i++) if (a[i] !== c[i]) { win = a[i] > c[i] ? l : r; break; }
+  return { ...win, n: add(l.n || 0, r.n || 0, (b && b.n) || 0) };
 }
 function checkDoc(doc) {
   if (!doc || typeof doc !== "object") return null;
@@ -5592,6 +5656,7 @@ const HSK_PARTS = {
   r5: { sec: 1, zh: "阅读 第三部分", nom: "Phrases à replacer", d: "Remets chaque phrase à sa place dans le texte.", n: 7, first: 58, group: true, sizes: [3, 4] },
   ex4: { zh: "模拟考试", nom: "Examen blanc HSK 4", mock: ["t1", "t2", "t3", "t4", "r1", "r2", "r3", "r4", "r5"] },
   pap: { zh: "纸笔考试", nom: "Examen sur papier", mock: ["t1", "t2", "t3", "t4", "r1", "r2", "r3", "r4", "r5"], secs: [0, 1, 2, 3] },
+  err: { zh: "错题本", nom: "Carnet d’erreurs" },   // a series of the error notebook: pages of every part (errPages)
 };
 const EXAM3 = { nom: "Examen blanc", mock: HSK_KEYS };
 const hskExam = k => (HSK_EXAM[k] ? HSK_PARTS[k] || EXAM3 : EXAM3);   // the mock exam of a run or of a result of kind k
@@ -5816,6 +5881,118 @@ function hskNums(run, i) {
 }
 const hskNumText = ns => (ns.length > 1 ? `${ns[0]}–${ns[ns.length - 1]}` : String(ns[0]));
 
+/* the error notebook (state.errs, see errsFrom): what was missed in the exercises comes back after 1, 3, 7 and 14 days, in a
+   series of pages of every part (HSK_PARTS.err), each corrected at once, until passed each time */
+const ERR_SET = 20;                                // the questions of the notebook a series takes (whole pages: a few more)
+const errMap = () => state.errs || (state.errs = {});   // (« Tout effacer » leaves none: an empty one)
+const errIn = x => !!x && x.b < ERR_OUT;           // in the notebook (not out of it)
+const errDue = (x, today = dayNum()) => errIn(x) && x.d <= today;
+function errNote(ok, ko) {
+  // the questions of an exercise finished (any: a practice, a series of the notebook, a mock exam, the exam on paper): a miss
+  // (a wrong answer, none, « Je ne sais pas ») enters the notebook, or goes back to its start, due tomorrow; a question due
+  // and passed goes on to its next step, out of the notebook after the last one (passed before it is due: nothing changes,
+  // just after its correction it proves little). Those the learner judges are not in ERR_PARTS.
+  const E = errMap(), today = dayNum(), now = Date.now();
+  for (const q of ko) if (errK(q)) E[q] = { b: 0, d: today + ERR_DAYS[0], n: (E[q] ? E[q].n : 0) + 1, at: now };
+  for (const q of ok) {
+    const x = E[q], b = x ? x.b + 1 : 0;
+    if (errDue(x, today)) E[q] = b < ERR_OUT ? { b, d: today + ERR_DAYS[b], n: x.n, at: now } : { b: ERR_OUT, n: x.n, at: now };
+  }
+}
+let errChars = null, errCharsOf = null;            // w2, hand: question -> what it is asked on (null: nothing), made once per dictionary
+function errItem(q) {
+  // what question q of the notebook is asked on: {k, id (its page), it (as hskPage takes it)}; null when it cannot be asked
+  // here (its file not arrived, or the lists, for a character; gone since; of a paper kept for the exam on paper)
+  const k = errK(q);
+  if (!k || !HSK) return null;
+  if (k === "w2" || k === "hand") {
+    if (errCharsOf !== DECK) { errChars = new Map([...w2Chars(), ...handPool()].map(x => [x.id, x])); errCharsOf = DECK; }
+    if (!errChars.has(q)) errChars.set(q, k === "hand" ? handAt([{ id: q, ch: q.slice(5), g: "", at: [] }])[0] || null : null);   // (a character of a model text)
+    const it = errChars.get(q);
+    return it ? { k, id: q, it } : null;
+  }
+  const id = HSK_PARTS[k].group ? q.replace(/\.\d+$/, "") : q, it = HSK_BY.get(id);
+  return it && !papHeld().has(id) && hskQids({ k, id }).includes(q) ? { k, id, it } : null;
+}
+const errLive = q => !HSK || (!listsReady && /^(w2|hand):/.test(q)) || !!errItem(q);   // (not known yet: counted)
+function errNow() {                                // the questions in the notebook, those due today, the day the next one is due
+  const E = errMap(), today = dayNum(), all = Object.keys(E).filter(q => errIn(E[q]) && errLive(q));
+  return { all, due: all.filter(q => E[q].d <= today), next: all.length ? Math.min(...all.map(q => E[q].d)) : null, today };
+}
+function errPages() {
+  // the next series: the pages of the questions due, the longest due first, ERR_SET questions of the notebook (or a few more:
+  // a page whole), then mixed; a page of several questions holds those of the notebook not due and others, all answered
+  const E = errMap(), today = dayNum(), met = new Set(), used = new Set(), out = [];
+  let n = 0;
+  for (const q of Object.keys(E).filter(x => errDue(E[x], today)).sort((x, y) => E[x].d - E[y].d || E[x].at - E[y].at)) {
+    const R = n < ERR_SET && errItem(q);
+    if (!R || met.has(R.k + " " + R.id)) continue;
+    met.add(R.k + " " + R.id);
+    const p = hskPage(R.k, R.it, used);            // (w2, hand: a sentence of a word not in the series yet)
+    if (p) { out.push(p); n += hskQids(p).filter(x => errDue(E[x], today)).length; }
+  }
+  return shuffle(out);
+}
+const errWhen = (x, today) => (x.d <= today ? "à revoir aujourd’hui" : x.d === today + 1 ? "revient demain" : `revient le ${longDate(x.d)}`);
+function errGist(q) {
+  // the question in the notebook's list: a few characters of what is asked (of a page of several, the question's own); a
+  // character, with a word of its sentences
+  const R = errItem(q), cut = t => { const c = [...String(t).replace(/\n/g, " ")]; return c.length > 16 ? c.slice(0, 15).join("") + "…" : c.join(""); };
+  const zh = (t, more = "") => `<span class="zh" lang="zh-Hans">${esc(cut(t))}</span>${more}`;
+  if (/^(w2|hand):/.test(q)) { const w = R && R.it.at[0] && R.it.at[0][0]; return zh(q.slice(q.indexOf(":") + 1), w ? ` <small class="zh" lang="zh-Hans">${esc(w.h)}</small>` : ""); }
+  if (!R) return esc(q);
+  const j = +(/\.(\d+)$/.exec(q) || [0, 0])[1], it = R.it;
+  if (it.pairs) return zh(it.pairs[j].a.zh);
+  if (it.items) return zh(it.items[j].zh);
+  if (it.parts) return zh(it.parts[j]);
+  if (it.qs) return zh(it.qs[j].q.zh);
+  return hskGist({ k: R.k, id: R.id }, it);
+}
+function errHomeHTML() {
+  // the top of the HSK view: the questions due today and the series that takes them, those of the notebook by part (a list
+  // each); quiet when nothing is due
+  const E = errMap(), N = errNow();
+  let h = `<div class="section err-box${N.due.length ? "" : " quiet"}" id="err-box"><h2>Carnet d’erreurs</h2>`;
+  if (!N.all.length) return h + `<p class="sub">${esc(frTypo("Vide. Chaque question ratée dans les exercices y entre, puis revient au bout d’un jour, de 3, de 7 et de 14 : réussie à chaque fois, elle en sort."))}</p></div>`;
+  h += `<p class="explain err-now">${esc(frTypo(N.due.length
+    ? `${plural(N.due.length, "question", "questions")} à revoir aujourd’hui, ${plural(N.all.length, "question", "questions")} dans le carnet.${N.due.length > ERR_SET ? ` Par séries de ${ERR_SET} environ.` : ""}`
+    : `Rien à revoir aujourd’hui : ${plural(N.all.length, "question", "questions")} dans le carnet, la prochaine ${errWhen({ d: N.next }, N.today)}.`))}</p>`;
+  if (N.due.length) h += `<div class="btnrow"><button type="button" class="btn primary" data-part="err">Revoir (${N.due.length})</button></div>`;
+  const by = ERR_PARTS.map(k => [k, N.all.filter(q => errK(q) === k).sort((x, y) => E[x].d - E[y].d || E[y].at - E[x].at)]).filter(([, qs]) => qs.length);
+  return h + `<div class="err-groups">${by.map(([k, qs]) => {
+    const P = HSK_PARTS[k], dn = qs.filter(q => E[q].d <= N.today).length;
+    return `<details class="hsk-miss err-group" data-err="${k}"><summary><span class="zh" lang="zh-Hans">${P.zh}</span> ${esc(P.nom + (HSK_KEYS.includes(k) ? " (HSK 3)" : ""))} <small class="num">${dn ? `${dn} à revoir sur ${qs.length}` : qs.length}</small></summary>` +
+      `<ul class="err-list">${qs.map(q => `<li><span class="err-q">${errGist(q)}</span><small>${esc(frTypo(`${plural(Math.max(1, E[q].n), "erreur", "erreurs")}${E[q].b ? ` · ${E[q].b} réussite${E[q].b > 1 ? "s" : ""} sur ${ERR_OUT}` : ""} · ${errWhen(E[q], N.today)}`))}</small></li>`).join("")}</ul></details>`;
+  }).join("")}</div></div>`;
+}
+function errEndHTML(run, T) {
+  // under the result of an exercise: what it did to the notebook (the changes it made, still as it left them)
+  const E = errMap(), mine = q => E[q] && E[q].at >= run.at;
+  const ko = T.ko.filter(q => errK(q) && mine(q) && E[q].b === 0), ok = T.ok.filter(mine), out = ok.filter(q => E[q].b === ERR_OUT), up = ok.length - out.length;
+  const back = dayNum(run.at) + ERR_DAYS[0], today = dayNum(), when = back === today + 1 ? "demain" : back <= today ? "aujourd’hui" : "le " + longDate(back);
+  const say = [ko.length ? `${plural(ko.length, "question ratée", "questions ratées")}, à revoir ${when}` : "",
+    up ? `${plural(up, "question réussie avance", "questions réussies avancent")} d’une étape` : "", out.length ? `${plural(out.length, "question en sort", "questions en sortent")}` : ""].filter(Boolean);
+  return say.length ? `<p class="explain err-end">${esc(frTypo(`Carnet d’erreurs : ${say.join(" ; ")}.`))}</p>` : "";
+}
+const errAgainHTML = () => { const n = errNow().due.length; return n ? `<button type="button" class="btn primary" data-hsk="again">Revoir encore (${n})</button>` : ""; };
+function renderErrGlance() {
+  // Progrès: the notebook at a glance (hidden while it is empty); Revoir opens the series in the HSK view
+  const N = errNow(), box = $("#errs-glance");
+  if (!box) return;
+  box.hidden = !N.all.length;
+  if (!N.all.length) return;
+  $("#errs-info").textContent = frTypo(N.due.length ? `${plural(N.due.length, "question", "questions")} à revoir aujourd’hui, ${plural(N.all.length, "question", "questions")} dans le carnet.`
+    : `Rien à revoir aujourd’hui : ${plural(N.all.length, "question", "questions")} dans le carnet, la prochaine ${errWhen({ d: N.next }, N.today)}.`);
+  const b = $("#errs-go");
+  b.textContent = N.due.length ? `Revoir (${N.due.length})` : "Voir le carnet";   // (not a primary button: Progrès has one, resumeLead)
+  b.onclick = () => {
+    const run = state.hskRun, busy = run && !run.done && !run.pause, go = N.due.length && !busy;
+    showView("hsk");
+    if (busy && N.due.length) toast("Finis d’abord l’exercice en cours.");
+    if (go) hskLoad().then(() => { if (current === "hsk") hskBegin("part", "err"); });
+  };
+}
+
 /* an exercise: begun, paused, finished */
 function hskBegin(kind, k, g) {                    // a mock exam paused asks first: it would be lost
   const run = state.hskRun;
@@ -5828,8 +6005,8 @@ function hskBegin(kind, k, g) {                    // a mock exam paused asks fi
 }
 function hskStart(kind, k, g) {
   const { mock, mix, set } = kind === "exam" ? hskExam(k) : HSK_PARTS[k];
-  const pages = k === "pap" ? papPages(papOf(g)) : mock ? mock.flatMap(x => hskPick(x, HSK_PARTS[x].n, undefined, HSK_PARTS[x].sizes)) : mix ? mix.flatMap(x => hskPick(x, HSK_PRACTICE / mix.length, g)) : hskPick(k, set || HSK_PRACTICE, g);
-  if (!pages.length) { toast("Pas encore de question pour cette partie."); return; }
+  const pages = k === "err" ? errPages() : k === "pap" ? papPages(papOf(g)) : mock ? mock.flatMap(x => hskPick(x, HSK_PARTS[x].n, undefined, HSK_PARTS[x].sizes)) : mix ? mix.flatMap(x => hskPick(x, HSK_PRACTICE / mix.length, g)) : hskPick(k, set || HSK_PRACTICE, g);
+  if (!pages.length) { toast(k === "err" ? "Rien à revoir aujourd’hui dans le carnet d’erreurs." : "Pas encore de question pour cette partie."); return; }
   let t = Date.now();
   while (state.hskLog.some(e => e.start === t)) t++;
   state.hskRun = { kind, k: k || pages[0].k, ...(g ? { g } : {}), start: t, at: t, pages, ans: {}, txt: {}, crit: {}, shown: false, i: 0, chk: [], sec: HSK_PARTS[pages[0].k].sec, ends: 0, left: 0, pause: false, done: false, ...(k === "pap" ? { ph: "ecoute", marks: { ecr: null, oral: null } } : {}) };
@@ -5860,6 +6037,7 @@ function hskFinish() {
   const e = { start: run.start, at: run.at, k: run.kind === "exam" && !HSK_EXAM[run.k] ? "exam" : run.k, g: run.g, ok: T.ok, ko: T.ko };   // (g: kept by cleanHskLog for writing 1)
   if (run.kind === "exam") e.pts = hskPoints(run);
   state.hskLog = cleanHskLog([e, ...state.hskLog.filter(x => x.start !== run.start)]);
+  errNote(T.ok, T.ko);                             // the error notebook: a miss enters it, a question due and passed moves on
   save(); renderHsk();
 }
 function hskPause(away) {                          // a mock exam waits, its time too: « Reprendre » in the HSK view
@@ -7584,7 +7762,7 @@ function examHomeHTML(seen) {                      // HSK 4 (3.0): listening and
 function renderHskHome() {
   // the HSK 4 (3.0): the characters by hand, grammar, listening and reading, writing, speaking, the exam on paper; then the HSK 3 (2.0)
   const seen = hskSeen(), today = dayNum(), exam = dayOfISO(state.settings.exam), left = exam !== null && exam >= today ? exam - today : null;
-  let h = handHomeHTML(seen) + gramHomeHTML(seen) + examHomeHTML(seen) + wriHomeHTML(seen) + oralHomeHTML(seen) + papHomeHTML(seen) + `<div class="section"><h2>HSK 3 (2.0)</h2><p class="explain" style="margin-top:0">${esc(frTypo("Les questions du HSK 3, partie par partie, sauf celles à images (écoute, partie 1). L’écoute passe par la voix de l’appareil : une voix d’homme et une de femme quand il en a deux." +
+  let h = errHomeHTML() + handHomeHTML(seen) + gramHomeHTML(seen) + examHomeHTML(seen) + wriHomeHTML(seen) + oralHomeHTML(seen) + papHomeHTML(seen) + `<div class="section"><h2>HSK 3 (2.0)</h2><p class="explain" style="margin-top:0">${esc(frTypo("Les questions du HSK 3, partie par partie, sauf celles à images (écoute, partie 1). L’écoute passe par la voix de l’appareil : une voix d’homme et une de femme quand il en a deux." +
     (left === null ? "" : left ? ` Examen le ${longDate(exam)} : dans ${plural(left, "jour", "jours")}.` : " L’examen, c’est aujourd’hui !")))}</p></div>`;
   h += `<div class="section"><h2>Examen blanc</h2><p class="explain" style="margin-top:0">${esc(frTypo("Les trois parties à la suite. Écoute : 30 questions, chaque enregistrement deux fois, puis 8 secondes pour répondre. Lecture : 30 questions en 30 minutes. Écriture : 10 questions en 15 minutes. Chaque partie est notée sur 100 ; il faut 180 points sur 300 pour réussir."))}</p>` +
     hskExamBox("exam", "exam") + `</div>`;
@@ -7779,6 +7957,7 @@ function renderHskEnd() {
         return `<tr><td class="nm"><b>${esc(S.nom)}</b><small>${esc(parts)}</small></td><td class="sn">${t.ok.length}/${t.n}</td><td class="sn"><b>${pts[n]}</b>/100</td></tr>`;
       }).join("")}</table><p class="explain">${esc(frTypo(X === EXAM3 ? "Sans les 10 questions à images de l’écoute : chaque partie est ramenée sur 100." : "Écoute et lecture seulement : l’écriture blanche et l’oral blanc se font à part."))}</p>`;
   } else h += `<div class="hsk-score"><b class="num">${T.ok.length}</b><span>${esc(`${HSK_PARTS[run.k].self ? "réussi" : "juste"}${T.ok.length > 1 ? "s" : ""} sur ${T.n}`)}</span></div>`;
+  h += errEndHTML(run, T);
   const miss = pages.filter(p => { const it = hskItem(p); return it && hskQids(p).some((q, j) => !hskRight(p, j, run.ans[q])); });
   h += miss.length ? `<h3 class="exh">À revoir</h3>` + miss.map(p => {
     const it = hskItem(p);
@@ -7787,10 +7966,10 @@ function renderHskEnd() {
   const f = HSK_FICHES.get(run.g), R = HSK_PARTS[run.k], txt = pages.find(p => p.k === "txt"), own = txt && !run.back ? handPool(txt.id).length : 0;
   if (own) h += `<p class="explain">${esc(frTypo(`${plural(own, "caractère", "caractères")} du texte modèle à écrire de mémoire, dix par dix, les ratés d’abord.`))}</p><div class="btnrow"><button type="button" class="btn" data-part="hand" data-g="${esc(txt.id)}">Ses caractères à la main</button></div>`;
   if (run.back) h += `<div class="btnrow"><button type="button" class="btn primary" data-hsk="home">Suite de l’examen</button></div>`;
-  else h += `<div class="btnrow">${exam ? "" : `<button type="button" class="btn primary" data-hsk="again">${f || R.mock || (R.self && run.g) ? "Recommencer" : R.self ? "Encore" : `Encore ${HSK_PRACTICE} ${run.k === "hand" ? "caractères" : "questions"}`}</button>`}` +
+  else h += `<div class="btnrow">${exam ? "" : run.k === "err" ? errAgainHTML() : `<button type="button" class="btn primary" data-hsk="again">${f || R.mock || (R.self && run.g) ? "Recommencer" : R.self ? "Encore" : `Encore ${HSK_PRACTICE} ${run.k === "hand" ? "caractères" : "questions"}`}</button>`}` +
     `${f ? `<button type="button" class="btn" data-fiche="${esc(f.id)}">La fiche</button>` : ""}<button type="button" class="btn${exam ? " primary" : ""}" data-hsk="home">Retour aux exercices</button></div>`;
   $("#hsk-page").innerHTML = h;
-  if (run.k === "hand") handFill();
+  if (run.k === "hand" || run.k === "err") handFill();
 }
 
 /* word order, grammar: a fiche per rule ({id, tag, nom, schemas: [{slots: [[zh, role, 1 = the rule's]], zh, py, fr}], txt, ex,
@@ -7807,7 +7986,7 @@ function hskWhere(run) {                           // the top of an exercise: th
   const X = hskOf(run.g), exam = run.kind === "exam", zh = X && (X.tag || X.zh);   // (a fiche, a conversation: its Chinese, its name)
   if (zh) return `<span class="zh" lang="zh-Hans">${esc(zh)}</span>${hskFr(X.nom)}`;
   if (exam && (run.done || run.k === "pap")) return esc(hskExam(run.k).nom + (X ? " · " + X.nom.toLowerCase() : ""));
-  const P = HSK_PARTS[run.done ? run.k : run.pages[run.i].k], M = !run.done && HSK_PARTS[run.k].mock ? HSK_PARTS[run.k].nom.toLowerCase() : "";
+  const P = HSK_PARTS[run.done ? run.k : run.pages[run.i].k], M = !run.done && (HSK_PARTS[run.k].mock || run.k === "err") ? HSK_PARTS[run.k].nom.toLowerCase() : "";
   return `<span class="zh" lang="zh-Hans">${P.zh}</span>${esc(P.nom + (exam ? " · examen blanc" : M ? " · " + M : run.k === "hand" && X ? " · " + X.nom : ""))}`;
 }
 // the pieces of a fiche, and of the method of writing: its text, its examples (heard), its mistakes

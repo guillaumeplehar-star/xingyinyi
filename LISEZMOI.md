@@ -189,7 +189,7 @@ et télécharge une voix de bonne qualité.
   **test complet**, un test **nouveau sens** ou un **entraînement libre** (section 5).
 - **HSK** : les 400 caractères à savoir écrire à la main pour le HSK 4 (3.0), ses fiches de grammaire, l’écoute et la lecture, un atelier d’écriture, l’oral, un examen blanc sur papier et des
   conversations, les questions du HSK 3, partie par partie ou en examen blanc chronométré, et des fiches sur l’ordre des mots avec leurs
-  phrases à remettre dans l’ordre (section 5, « Les exercices HSK »).
+  phrases à remettre dans l’ordre ; en haut, le **carnet d’erreurs** fait revoir les questions ratées (section 5, « Les exercices HSK »).
 - **Affichage** : le **thème** (Automatique, qui suit le mode clair ou sombre de l’appareil, Cahier, Papier blanc,
   Sépia, Contraste élevé, Tableau noir, Nuit ; un aperçu montre l’effet), la **taille du texte** (petit à très grand :
   listes, fiches, réglages et textes de la carte ; l’en-tête et le menu gardent la leur), la **liste des mots
@@ -517,6 +517,19 @@ seaux. Un mot raté revient à la fin de l’entraînement. **Arrêter** ramène
 
 ### Les exercices HSK
 
+**Carnet d’erreurs** (en haut de l’onglet) : chaque question ratée dans les exercices y entre, quel que soit
+l’exercice : grammaire, écoute et lecture du HSK 4 et du HSK 3, caractères à la main, ordre des mots, caractère d’après son
+pinyin, examens blancs, examen sur papier. Une mauvaise réponse, une question laissée sans réponse ou « Je ne sais pas »
+comptent comme ratées ; ce que tu juges toi-même (l’oral, les phrases et textes de l’écriture) n’y entre pas. Une question
+ratée revient le lendemain, puis au bout de 3, de 7 et de 14 jours : réussie à chaque fois, elle sort du carnet ; ratée
+de nouveau, elle reprend au début. **Revoir (n)** lance une série des questions du jour, toutes parties mélangées (20
+environ), chacune corrigée tout de suite ; l’écran de fin dit ce qu’est devenue chaque question. Une question du carnet à
+revoir, réussie dans un autre exercice, avance aussi d’une étape (réussie avant le jour où elle revient, juste après
+sa correction, elle ne prouve pas grand-chose : rien ne change). La liste, par partie, montre chaque question, ses erreurs,
+ses réussites et le jour où elle revient. Le carnet ne touche pas aux seaux des mots, et passe d’un appareil à l’autre
+avec la synchronisation. À la première ouverture, il reprend le dernier résultat de chaque question déjà faite. Progrès en
+donne un aperçu.
+
 **HSK 4 (3.0) : écrire à la main** : les 400 caractères que le programme d’examen (HSK 考试大纲,
 novembre 2025, liste 书写字) demande de savoir écrire à la main : 100 pour les niveaux 1 et 2, 150 pour
 le niveau 3, 150 pour le niveau 4, ou **Tous mélangés**. Une série de dix : chaque caractère est caché
@@ -813,7 +826,8 @@ maintenant** force l’échange.
 Ce qui passe d’un appareil à l’autre : la progression de chaque mot, l’historique de Progrès, le
 test complet et l’apprentissage en cours ou en pause, les apprentissages terminés, les
 mots, listes et corrections créés sur un appareil, les réglages (listes actives et leur ordre, seaux, nombres de
-mots, date de l’examen, grille, pinyin et couleurs des tons…). Restent propres à chaque appareil : la voix
+mots, date de l’examen, grille, pinyin et couleurs des tons…), les résultats des exercices HSK et le carnet d’erreurs (une
+question ratée d’un côté, réussie de l’autre : l’étape la plus avancée ; sortie du carnet d’un côté : sortie). Restent propres à chaque appareil : la voix
 (prononciation automatique, vitesse), le thème, la taille du texte, la police, les animations, la liste compacte et le jeton GitHub.
 
 **En cas de conflit**, c’est-à-dire un mot travaillé sur les deux appareils entre deux

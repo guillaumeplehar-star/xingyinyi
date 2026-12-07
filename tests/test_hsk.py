@@ -1481,12 +1481,239 @@ def paper(browser, errors):
     httpd.shutdown()
 
 
+SHIFT = "(days) => { for (const x of Object.values(state.errs)) { if (x.d !== undefined) x.d -= days; x.at -= days * 864e5; } save(); }"   # days go by
+ERRS = "(ids) => Object.fromEntries(ids.map(q => [q, state.errs[q] ? { ...state.errs[q] } : null]))"
+
+
+def notebook(browser, errors):
+    """The error notebook: a miss enters it (not what the learner judges), comes back the next day, moves on when passed (in a
+    series or in any exercise, when due), goes out after the last step; a series mixes the parts; the notebook of a state from
+    before it is made of its results; the home and Progrès."""
+    site = fresh_copy("site-hsk-carnet")
+    httpd, url = serve(site)
+    ctx, page = new_page(browser, errors)
+    ctx.add_init_script(VOICE)
+    page.goto(url)
+    wait_ready(page)
+    page.evaluate("() => { hsk.pace = 0.002; }")
+    today = page.evaluate("() => dayNum()")
+
+    print("error notebook: empty")
+    page.click('.tab[data-view="progress"]')
+    check(page.is_hidden("#errs-glance"), "Progrès: nothing about the notebook while it is empty")
+    open_hsk(page)
+    box = nb(page.inner_text("#err-box"))
+    check(page.evaluate("() => document.querySelector('#hsk-home .section') === document.querySelector('#err-box')"), "the notebook on top of the HSK view")
+    check("Vide" in box and page.locator("#err-box.quiet").count() == 1 and page.locator('#err-box [data-part="err"]').count() == 0,
+          "empty: quiet, no button", box)
+
+    print("error notebook: a miss enters it")
+    start_part(page, "e3")
+    c = page.evaluate(CUR)
+    wrong_single(page, c)
+    page.wait_for_selector("#hsk-page .hsk-corr")
+    page.click('#hsk-page [data-hsk="next"]')
+    page.wait_for_function("() => state.hskRun.i === 1")
+    c2 = page.evaluate(CUR)
+    right_single(page, c2)
+    page.wait_for_selector("#hsk-page .hsk-corr")
+    page.click("#hsk-stop")
+    page.wait_for_selector("#hsk-page .hsk-score")
+    e = page.evaluate(ERRS, [c["id"], c2["id"]])
+    x = e[c["id"]]
+    check(x and x["b"] == 0 and x["d"] == today + 1 and x["n"] == 1 and x["at"] > 0 and e[c2["id"]] is None,
+          "a question missed enters, due tomorrow; one passed does not", e)
+    end = nb(page.inner_text("#hsk-page .err-end"))
+    check("Carnet d’erreurs : 1 question ratée, à revoir demain" in end, "the end of the exercise says it", end)
+    page.click('#hsk-page [data-hsk="home"]')
+    page.click('[data-hskw="clavier"]')
+    page.click('.hsk-part[data-part="w2"]')
+    page.wait_for_selector("#hsk-page .hsk-kb")
+    w2 = page.evaluate(CUR)
+    page.click('#hsk-page [data-hsk="idk"]')
+    page.wait_for_selector("#hsk-page .hsk-corr")
+    page.click("#hsk-stop")
+    page.wait_for_selector("#hsk-page .hsk-score")
+    check(page.evaluate("(q) => !!state.errs[q] && state.errs[q].b === 0", w2["id"]), "« Je ne sais pas » enters too", w2["id"])
+    judged = page.evaluate("""() => { errNote([], ['phr-lifa', 'txt-ami', 'rep-001', 'img-pluie', 'ask-001', 'dia-hotel.0', 'w2:hsk1:爱', 'zz-001']);
+        return ['phr-lifa', 'txt-ami', 'rep-001', 'img-pluie', 'ask-001', 'dia-hotel.0', 'w2:hsk1:爱', 'zz-001'].filter(q => q in state.errs); }""")
+    check(judged == [], "what the learner judges (speaking, writing), and what is not a question of a part, stays out", judged)
+    page.click('#hsk-page [data-hsk="home"]')
+    page.wait_for_selector("#err-box")
+    box = nb(page.inner_text("#err-box"))
+    check("Rien à revoir aujourd’hui : 2 questions dans le carnet, la prochaine revient demain." in box and page.locator("#err-box.quiet").count() == 1
+          and page.locator('#err-box [data-part="err"]').count() == 0, "not due yet: quiet, when the next one comes back", box)
+    page.click('.tab[data-view="progress"]')
+    check(page.is_visible("#errs-glance") and "2 questions dans le carnet" in nb(page.inner_text("#errs-info")) and page.inner_text("#errs-go") == "Voir le carnet",
+          "Progrès: the notebook at a glance", page.inner_text("#errs-glance"))
+
+    print("error notebook: the next day, a series")
+    page.evaluate(SHIFT, 1)
+    page.click("#errs-go")
+    page.wait_for_selector("#err-box")
+    check(page.evaluate("() => current") == "hsk" and page.evaluate("() => state.hskRun") is None, "Voir le carnet: the HSK view")
+    box = nb(page.inner_text("#err-box"))
+    check("2 questions à revoir aujourd’hui, 2 questions dans le carnet." in box and page.locator("#err-box.quiet").count() == 0
+          and page.inner_text('#err-box [data-part="err"]') == "Revoir (2)", "due: Revoir (2)", box)
+    groups = page.evaluate("() => [...document.querySelectorAll('#err-box .err-group')].map(d => [d.dataset.err, d.querySelectorAll('li').length])")
+    check(groups == [["e3", 1], ["w2", 1]], "a list by part", groups)
+    page.click('#err-box .err-group[data-err="w2"] summary')
+    item = nb(page.inner_text('#err-box .err-group[data-err="w2"] li'))
+    check(w2["it"]["ch"] in item and "1 erreur" in item and "à revoir aujourd’hui" in item, "each question: what it is, its misses, when it comes back", item)
+    shot(page, "hsk-carnet")
+    low = page.evaluate(CONTRAST, "#err-box .err-list small, #err-box .err-now")
+    check(not low, "the notebook's texts readable in every theme", low)
+    page.click('#err-box [data-part="err"]')
+    page.wait_for_selector("#hsk-run:not([hidden]) #hsk-page .hsk-n")
+    run = page.evaluate("() => ({ k: state.hskRun.k, kind: state.hskRun.kind, ids: state.hskRun.pages.map(p => p.id).sort() })")
+    check(run == {"k": "err", "kind": "part", "ids": sorted([c["id"], w2["id"]])}, "Revoir: a series of the questions due", run)
+    check("carnet d’erreurs" in nb(page.inner_text("#hsk-where")), "the series says it on top", page.inner_text("#hsk-where"))
+    for n in range(2):
+        cur = page.evaluate(CUR)
+        if cur["k"] == "e3":
+            right_single(page, cur)
+        else:
+            wrong = next(x for x in cur["cands"] if x != cur["it"]["ch"]) if len(cur["cands"]) > 1 else None
+            if wrong:
+                page.click('#hsk-page .hsk-kb [data-a="%s"]' % wrong)
+            else:
+                page.click('#hsk-page [data-hsk="idk"]')
+        page.wait_for_selector("#hsk-page .hsk-corr")
+        check(page.evaluate("() => state.hskRun.chk.includes(state.hskRun.i)"), "each page corrected at once (%s)" % cur["k"])
+        page.click('#hsk-page [data-hsk="next"]')
+    page.wait_for_selector("#hsk-page .hsk-score")
+    e = page.evaluate(ERRS, [c["id"], w2["id"]])
+    check(e[c["id"]]["b"] == 1 and e[c["id"]]["d"] == today + 3 and e[c["id"]]["n"] == 1, "passed: the next step, back in 3 days", e[c["id"]])
+    check(e[w2["id"]]["b"] == 0 and e[w2["id"]]["d"] == today + 1 and e[w2["id"]]["n"] == 2, "missed again: back to its start, due tomorrow", e[w2["id"]])
+    end = nb(page.inner_text("#hsk-page .err-end"))
+    check("1 question ratée, à revoir demain" in end and "1 question réussie avance d’une étape" in end, "the end of the series says what moved", end)
+    check(page.evaluate("() => state.hskLog[0].k") == "err" and page.locator('#hsk-page [data-hsk="again"]').count() == 0,
+          "the series in the results; nothing due left: no « Revoir encore »")
+    page.click('#hsk-page [data-hsk="home"]')
+    check("Carnet d’erreurs" in page.inner_text("#hsk-home .hsk-log"), "the last results name the notebook")
+
+    print("error notebook: out after the last step")
+    page.evaluate("(q) => { Object.assign(state.errs[q], { b: 3, d: dayNum() }); save(); renderHsk(); }", c["id"])
+    page.click('#err-box [data-part="err"]')
+    page.wait_for_selector("#hsk-page .hsk-n")
+    check(page.evaluate("() => state.hskRun.pages.map(p => p.id)") == [c["id"]], "only what is due today")
+    right_single(page, page.evaluate(CUR))
+    page.wait_for_selector("#hsk-page .hsk-corr")
+    page.click('#hsk-page [data-hsk="next"]')
+    page.wait_for_selector("#hsk-page .hsk-score")
+    x = page.evaluate(ERRS, [c["id"]])[c["id"]]
+    check(x == {"b": 4, "n": 1, "at": x["at"]}, "passed at the last step: out of the notebook (kept as out, for the sync)", x)
+    check("1 question en sort" in nb(page.inner_text("#hsk-page .err-end")), "the end says it goes out", page.inner_text("#hsk-page .err-end"))
+    page.click('#hsk-page [data-hsk="home"]')
+    check("1 question dans le carnet" in nb(page.inner_text("#err-box")), "no more counted", page.inner_text("#err-box"))
+
+    print("error notebook: passed in another exercise")
+    q1, q2 = DATA["e2"][0]["id"], DATA["e2"][1]["id"]
+    page.evaluate("""([q1, q2]) => { state.errs[q1] = { b: 1, d: dayNum(), n: 2, at: 5 }; state.errs[q2] = { b: 1, d: dayNum() + 2, n: 1, at: 5 };
+        state.hskRun = { kind: 'part', k: 'e2', start: Date.now(), at: 0, pages: [q1, q2].map(id => ({ k: 'e2', id })), ans: {}, i: 0, chk: [], sec: 0, ends: 0, left: 0, pause: false, done: false };
+        save(); renderHsk(true); }""", [q1, q2])
+    for n in range(2):
+        right_single(page, page.evaluate(CUR))
+        page.wait_for_selector("#hsk-page .hsk-corr")
+        page.click('#hsk-page [data-hsk="next"]')
+    page.wait_for_selector("#hsk-page .hsk-score")
+    e = page.evaluate(ERRS, [q1, q2])
+    check(e[q1]["b"] == 2 and e[q1]["d"] == today + 7 and e[q2] == {"b": 1, "d": today + 2, "n": 1, "at": 5},
+          "a practice: due and passed, it moves on; not due yet, nothing changes", e)
+    page.click('#hsk-page [data-hsk="home"]')
+
+    print("error notebook: a series mixes the parts")
+    G = json.load(open(os.path.join(REPO, "exos", "gram4.json"), encoding="utf-8"))
+    l1 = DATA["l1"][0]["id"]
+    free = lambda k: next(x["id"] for x in EXAM4[k] if x["id"] not in KEPT)
+    due = [DATA["e4"][0]["id"], l1 + ".1", l1 + ".3", G["gq"][0]["id"], G["gs"][0]["id"], DATA["w1"][0]["id"], free("t1"), free("r4") + ".1",
+           free("r5") + ".0", "w2:" + w2["it"]["ch"]]
+    kept = next(iter(KEPT)) if KEPT else None
+    mix = page.evaluate("""([due, kept]) => {
+        state.errs = {}; for (const q of [...due, ...(kept ? [kept] : [])]) state.errs[q] = { b: 0, d: dayNum(), n: 1, at: 1 };
+        save(); renderHsk();
+        const pages = errPages(), set = Array.from({ length: 30 }, (_, i) => 'e3-' + String(i + 1).padStart(3, '0'));
+        state.errs = {}; for (const q of set) state.errs[q] = { b: 0, d: dayNum() - 1, n: 1, at: 1 };
+        const big = errPages().length; state.errs = {}; for (const q of due) state.errs[q] = { b: 0, d: dayNum(), n: 1, at: 1 }; save();
+        return { pages: pages.map(p => p.k + ' ' + p.id), big, kept: kept ? pages.some(p => kept.startsWith(p.id)) : false }; }""", [due, kept])
+    ks = sorted({p.split(" ")[0] for p in mix["pages"]})
+    check(len(mix["pages"]) == 9 and ks == ["e4", "gq", "gs", "l1", "r4", "r5", "t1", "w1", "w2"],
+          "one page per question due (the two of a page of reading 1 on one), of every part", mix["pages"])
+    check(not mix["kept"], "not the exercises of a paper kept for the exam on paper")
+    check(mix["big"] == 20, "a series takes 20 questions at most", mix["big"])
+    page.evaluate("() => { renderHsk(); }")
+    check(page.inner_text('#err-box [data-part="err"]') == "Revoir (10)", "Revoir (10)", page.inner_text("#err-box"))
+    page.click('#err-box [data-part="err"]')
+    page.wait_for_selector("#hsk-page .hsk-n")
+    check(nb(page.inner_text("#hsk-page .hsk-n")).endswith("sur %d" % page.evaluate("() => state.hskRun.pages.reduce((s, p) => s + hskQids(p).length, 0)")),
+          "numbered through the series", page.inner_text("#hsk-page .hsk-n"))
+    for n in range(9):                                  # every page answered: « Je ne sais pas », or checked empty
+        cur = page.evaluate(CUR)
+        if page.locator('#hsk-page [data-hsk="idk"]').count():
+            page.click('#hsk-page [data-hsk="idk"]')
+        elif page.locator('#hsk-page [data-hsk="check"]').count():
+            page.click('#hsk-page [data-hsk="check"]')
+        elif page.locator('#hsk-page [data-hsk="g-show"]').count():
+            page.click('#hsk-page [data-hsk="g-show"]')
+            page.click('#hsk-page [data-hsk="g-rate"][data-v="0"]')
+        else:                                       # a wrong answer (grammar: the right word is the first)
+            page.click('#hsk-page .hsk-opt:not([data-a="%s"])' % (0 if cur["k"] == "gq" else cur["it"]["ans"]))
+        if cur["k"] != "gs" or not page.evaluate("() => state.hskRun.done"):
+            page.wait_for_function("(i) => state.hskRun.done || state.hskRun.chk.includes(i) || state.hskRun.i > i", arg=cur["i"])
+        if not page.evaluate("() => state.hskRun.done") and page.evaluate("(i) => state.hskRun.i === i", cur["i"]):
+            page.click('#hsk-page [data-hsk="next"]')
+    page.wait_for_selector("#hsk-page .hsk-score")
+    n_ko = page.evaluate("() => state.hskLog[0].ko.length")
+    e = page.evaluate("() => Object.values(state.errs).filter(x => x.b === 0 && x.n === 2).length")
+    check(n_ko >= 10 and e == 10, "every question of the series missed: back to its start", (n_ko, e))
+    others = page.evaluate("() => Object.entries(state.errs).filter(([q, x]) => x.n === 1).map(([q]) => q).sort()")
+    check(len(others) == n_ko - 10 and all(q.startswith((l1, free("r4"), free("r5"))) for q in others),
+          "the other questions of their pages, missed, enter it", others)
+    page.click('#hsk-page [data-hsk="home"]')
+
+    print("error notebook: from the results of before")
+    old = page.evaluate("""() => {
+        const log = [{ start: 9, at: dayStart(dayNum() - 2) + 3600e3, k: 'e2', ok: ['e2-001'], ko: ['e2-002'] },
+                     { start: 8, at: 8e11, k: 'exam', ok: ['e2-002'], ko: ['e2-001', 'e3-005', 'w2:hsk1:爱'], pts: [1, 2, 3] },
+                     { start: 7, at: 7e11, k: 'oral', ok: [], ko: ['rep-001', 'img-pluie'] },
+                     { start: 6, at: 6e11, k: 'l1', ok: [], ko: ['l1-001.3', 'e2-002'] },
+                     { start: 5, at: 5e11, k: 'hand', g: 'h3', ok: [], ko: ['hand:把'] }];
+        const s = normalizeState({ v: 2, sched: 1, settings: { delays: [1, 3] }, hskLog: log });
+        const again = normalizeState({ ...JSON.parse(JSON.stringify(s)), hskLog: log, errs: {} });
+        return { errs: s.errs, again: again.errs, at: dayNum(log[0].at) }; }""")
+    E = old["errs"]
+    check(sorted(E) == ["e2-002", "e3-005", "hand:把", "l1-001.3"], "the questions whose last answer was missed (not what the learner judges, nor an old id)", sorted(E))
+    check(E["e2-002"]["n"] == 2 and E["e2-002"]["d"] == old["at"] + 1 and E["e2-002"]["b"] == 0, "due the day after its last miss, its misses counted", E["e2-002"])
+    check(old["again"] == {}, "made once: an empty notebook stays empty")
+    page.evaluate("""() => { const raw = JSON.parse(localStorage.getItem(KEY)); delete raw.errs;
+        raw.hskLog = [{ start: 3, at: Date.now() - 3 * 864e5, k: 'e4', ok: [], ko: ['e4-002'] }]; localStorage.setItem(KEY, JSON.stringify(raw)); }""")
+    page.reload()
+    wait_ready(page)
+    open_hsk(page)
+    check(page.evaluate("() => Object.keys(state.errs)") == ["e4-002"] and page.inner_text('#err-box [data-part="err"]') == "Revoir (1)",
+          "the app updated: its notebook made of the results kept", page.evaluate("() => state.errs"))
+    kept = page.evaluate("""() => { const was = clone(state.errs), raw = JSON.parse(localStorage.getItem(KEY)); delete raw.errs;
+        raw.hskLog = []; reloadState(JSON.stringify(raw)); return [same(state.errs, was), 'errs' in docOf(state)]; }""")
+    check(kept == [True, True], "another window of a version from before: the notebook stays; shared by the sync", kept)
+    page.click('.tab[data-view="progress"]')
+    check(page.inner_text("#errs-go") == "Revoir (1)" and "1 question à revoir aujourd’hui" in nb(page.inner_text("#errs-info")), "Progrès: Revoir (1)")
+    page.locator("#errs-glance").scroll_into_view_if_needed()
+    shot(page, "hsk-carnet-progres")
+    page.click("#errs-go")
+    page.wait_for_selector("#hsk-run:not([hidden]) #hsk-page .hsk-n")
+    check(page.evaluate("() => state.hskRun.k === 'err' && state.hskRun.pages[0].id === 'e4-002'"), "Progrès › Revoir: the series in the HSK view")
+    page.click("#hsk-stop")
+    ctx.close()
+    httpd.shutdown()
+
+
 def main():
     site = fresh_copy("site-hsk")
     httpd, url = serve(site)
     errors = []
     with sync_playwright() as p:
         browser = p.chromium.launch()
+        notebook(browser, errors)
         by_hand(browser, errors)
         speaking(p, errors)
         writing(browser, errors)

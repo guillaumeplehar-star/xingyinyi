@@ -9,7 +9,8 @@ serveur perdue (rien compté deux fois), deux fenêtres sur l'ordinateur, mot du
 et révisé sur l'autre, arrêt pendant un échange, test complet partagé (repris sur l'autre appareil, réponses des deux
 côtés gardées, abandon suivi), apprentissage partagé (en pause sur un appareil, repris sur l'autre, écran qui suit, le
 plus avancé en cas de conflit, abandon qui l'emporte), apprentissages terminés, document d'une version d'avant, règles
-de fusion de l'apprentissage et du test, ordre de « Ajoutés ici », hors ligne,
+de fusion de l'apprentissage et du test, ordre de « Ajoutés ici », carnet d'erreurs du HSK (l'étape la plus avancée, une
+sortie qui reste une sortie, erreurs additionnées, document d'une version d'avant), hors ligne,
 synchronisation au démarrage et à la mise en arrière-plan, version plus récente refusée, copies du serveur, arrêt, code
 tapé que personne n'utilise, bouton Installer.
 Lancer depuis la racine du dépôt :  py tests\\test_sync.py      (demande Node 22.13 ou plus)
@@ -533,6 +534,49 @@ def main():
             tels = [P.evaluate("() => state.tel") for P in (A, B)]
             check(server_doc(SURL, code)["v"] == va and tels[0] == tels[1] and "u-ta" in tels[0] and "u-tb" in tels[0],
                   "a word added on each side: the same order everywhere, then no more writes", tels)
+
+            # ------------------------------------------------------------ the error notebook of the HSK
+            print("== carnet d'erreurs")
+            QS = ["e2-001", "e3-002", "e4-003", "l1-001.2"]
+            ERRS = "(qs) => Object.fromEntries(qs.map(q => [q, state.errs[q] ? { ...state.errs[q] } : null]))"
+            DUE = "(q) => { state.errs[q].d = dayNum(); save(); }"         # (as if the days had gone by)
+            A.evaluate("(qs) => { errNote([], qs); save(); }", QS[:3])
+            A.evaluate(SYNC)
+            B.evaluate(SYNC)
+            ea = A.evaluate(ERRS, QS)
+            check(B.evaluate(ERRS, QS) == ea and ea["e2-001"]["b"] == 0 and server_doc(SURL, code)["data"]["errs"]["e3-002"] == ea["e3-002"],
+                  "a question missed on A: in the notebook of B", ea)
+            for P in (A, B):                               # the same day due on both devices, the same base
+                P.evaluate("(qs) => { for (const q of qs) state.errs[q].d = dayNum(); save(); }", QS[:3])
+            A.evaluate(SYNC)
+            B.evaluate(SYNC)
+            A.evaluate(SYNC)
+            A.evaluate("() => { errNote(['e2-001'], []); save(); }")                                  # A: passed, step 1
+            B.evaluate("() => { errNote([], ['e2-001']); save(); }")                                  # B: missed again
+            A.evaluate("() => { state.errs['e3-002'].b = 3; save(); errNote(['e3-002'], []); save(); }")   # A: out of it
+            B.evaluate("() => { errNote([], ['e3-002']); save(); }")                                  # B: missed again
+            B.evaluate("() => { errNote(['e4-003'], ['l1-001.2']); save(); }")                    # B only
+            A.evaluate(SYNC)
+            B.evaluate(SYNC)
+            A.evaluate(SYNC)
+            ea, eb = A.evaluate(ERRS, QS), B.evaluate(ERRS, QS)
+            check(ea == eb, "after the merge both devices agree", (ea, eb))
+            check(ea["e2-001"]["b"] == 1 and ea["e2-001"]["n"] == 2, "passed on A, missed again on B: the further step, the misses added", ea["e2-001"])
+            check(ea["e3-002"]["b"] == 4 and "d" not in ea["e3-002"], "out of the notebook on A, missed again on B: it stays out", ea["e3-002"])
+            check(ea["e4-003"]["b"] == 1 and ea["l1-001.2"]["b"] == 0, "changed on B only: B's", (ea["e4-003"], ea["l1-001.2"]))
+            # an older version of the app writes the document without the notebook: nothing lost
+            d = server_doc(SURL, code)
+            server_put(SURL, code, d["v"], {k: v for k, v in d["data"].items() if k != "errs"})
+            B.evaluate("() => { errNote([], ['e3-005']); save(); }")
+            B.evaluate(SYNC)
+            A.evaluate(SYNC)
+            d2 = server_doc(SURL, code)["data"]
+            check(A.evaluate(ERRS, QS) == ea and A.evaluate("() => !!state.errs['e3-005']") and set(QS) <= set(d2.get("errs", {})),
+                  "a document of a version from before (no notebook): the devices put it back", sorted(d2.get("errs", {})))
+            first = A.evaluate("""() => { const E = (b, n) => ({ b, d: 5, n, at: 1 }), D = errs => ({ fmt: 1, sched: 1, settings: {}, cards: {}, log: {}, errs });
+                const m = mergeDocs(null, D({ a: E(0, 1), c: E(2, 1) }), D({ b: E(1, 1), c: E(1, 3) })).errs;
+                return [Object.keys(m).sort(), m.c.b, m.c.n]; }""")
+            check(first == [["a", "b", "c"], 2, 3], "the first sync of a device (no base): both notebooks, the further step", first)
 
             # ------------------------------------------------------------ offline
             print("== hors ligne")
