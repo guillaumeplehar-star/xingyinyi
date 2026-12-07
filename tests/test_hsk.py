@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Onglet HSK : les caractères à écrire à la main, l'oral, l'atelier d'écriture, les fiches de grammaire, l'écoute et la lecture, l'examen sur papier (HSK 4, 3.0 ; micro simulé), les parties du HSK 3 (2.0) sans les images, en exercice
+"""Onglet HSK : les caractères à écrire à la main, l'oral, l'atelier d'écriture, les fiches de grammaire, les mots qui se confondent et les classificateurs, l'écoute et la lecture, l'examen sur papier (HSK 4, 3.0 ; micro simulé), les parties du HSK 3 (2.0) sans les images, en exercice
 (corrigé à chaque question) et en examen blanc.
 
     py tests\\test_hsk.py
@@ -755,7 +755,7 @@ def grammar(browser, errors):
     open_hsk(page)
     home = nb(page.inner_text("#hsk-home"))
     check("%d fiches" % len(data["gram"]) in home and page.locator(".gram-group").count() == len(tool.GROUPS) and "Relier deux idées 0 sur 11 fiches" in home.replace("\n", " "), "the home: the groups of fiches")
-    check(page.locator('.gram-group [data-fiche]').count() == len(data["gram"]) and page.locator('.hsk-part[data-fiche]').count() == len(data["gram"]) + len(DATA["fiches"]), "every fiche in a group, those of word order apart")
+    check(page.locator('.gram-group [data-fiche]').count() == len(data["gram"]) and page.locator('.hsk-part[data-fiche]:not([data-fiche^=mots-])').count() == len(data["gram"]) + len(DATA["fiches"]), "every fiche in a group, those of word order apart")
     no_overflow(page, "home, grammar")
     wide = page.evaluate("""() => { const out = []; for (const f of HSK_FICHES.values()) if (f.k === 'gram') { hskFiche(f.id); const b = document.querySelector('.panel') || document.querySelector('#sheet');
         if (b.scrollWidth > b.clientWidth + 1) out.push(f.id); closeSheet(); } return out; }""")
@@ -872,6 +872,109 @@ def grammar(browser, errors):
         return { log: L.map(x => [x.k, x.g || null]), run: [run.g, run.pages[0].m, run.pages[1].m || null], set: normalizeState({ v: 2, sched: 1, settings: { delays: [1], hskGram: 'x' } }).settings.hskGram, doc: docOf(state).settings.hskGram,
                  back: Object.keys(handBack({ 7: e('phr', 7) }, { 41: e('gram', 41) }, true)) }; }""")
     check(res["log"] == [["gq", None], ["gram", "gram-ji"]] and res["run"] == ["gram-ji", "trad", None] and res["set"] == "ordre" and res["doc"] == "trad" and res["back"] == ["7", "41"], "results and exercise cleaned; the choice is shared", res)
+    ctx.close()
+    httpd.shutdown()
+
+
+def words(browser, errors):
+    """HSK 4 (3.0): words that are mixed up and measure words (a fiche per group, ten questions, those missed first)."""
+    site = fresh_copy("site-hsk-mots")
+    httpd, url = serve(site)
+    ctx, page = new_page(browser, errors)
+    ctx.add_init_script(VOICE)
+    page.goto(url)
+    wait_ready(page)
+    print("HSK 4 (3.0): words mixed up, measure words")
+    sys.path.insert(0, os.path.join(REPO, "outils"))
+    import mots as tool
+    data = tool.load()
+    check(tool.problems(data) == [], "exos/mots4.json: no problem", tool.problems(data)[:3])
+    sorts = {k: [f for f in data["mots"] if f["k"] == k] for k in ("conf", "clf")}
+    per = {f["id"]: sum(1 for x in data[f["k"]] if x["g"] == f["id"]) for f in data["mots"]}
+    check(len(sorts["conf"]) >= 30 and len(sorts["clf"]) >= 25 and min(per.values()) >= 3, "30 groups of words, 25 measure words, three questions each at least",
+          {k: len(v) for k, v in sorts.items()})
+    check(all(2 <= len(it["opts"]) <= 4 and it["x"] and it["fr"] and it["py"] for k in ("conf", "clf") for it in data[k]), "two to four words, the French, why, the pinyin")
+    open_hsk(page)
+    box = page.locator('.section:has([data-part="conf"])')
+    text = nb(box.inner_text()).replace("\n", " ")
+    check("(%d groupes)" % len(sorts["conf"]) in text and "Caractères qui se ressemblent 0 sur %d fiches" % sum(1 for f in sorts["conf"] if f["gr"] == "forme") in text and "Pour compter les fois" in text,
+          "the home: its groups", text[:300])
+    check(box.locator('.mots-groups[data-mots="conf"] details').count() == 3 and box.locator('.mots-groups[data-mots="clf"] details').count() == 2 and box.locator(".hsk-part[data-fiche]").count() == len(data["mots"]),
+          "a row per group, in its sort")
+    no_overflow(page, "home, words")
+    wide = page.evaluate("""() => { const out = []; for (const f of HSK_FICHES.values()) if (MOTS.includes(f.k)) { hskFiche(f.id); const b = document.querySelector('.panel') || document.querySelector('#sheet');
+        if (b.scrollWidth > b.clientWidth + 1) out.push(f.id); closeSheet(); } return out; }""")
+    check(wide == [], "no fiche too wide for a phone", wide)
+    res = page.evaluate("""() => ({ right: [...HSK.conf, ...HSK.clf].filter(it => !hskRight({ k: it.id.split('-')[0], id: it.id }, 0, 0) || hskRight({ k: it.id.split('-')[0], id: it.id }, 0, 1)).map(it => it.id),
+        log: cleanHskLog([{ start: 5, at: 5, k: 'conf', g: 'mots-yi-ji', ok: ['conf-001'], ko: [] }, { start: 6, at: 6, k: 'clf', g: 'mots-ben-shu', ok: [], ko: ['clf-001'] }]).map(e => [e.k, e.g]),
+        run: cleanHskRun({ kind: 'part', k: 'clf', g: 'mots-ben-shu', pages: [{ k: 'clf', id: 'clf-001', perm: [1, 0, 3, 2] }] }).g })""")
+    check(res["right"] == [] and res["log"] == [["clf", "mots-ben-shu"], ["conf", "mots-yi-ji"]] and res["run"] == "mots-ben-shu", "the first word right, the others wrong; the group kept", res)
+
+    # a group: its fiche, then its questions
+    g = "mots-yi-ji"
+    n = per[g]
+    page.click('.mots-groups[data-mots="conf"] summary >> nth=0')
+    page.click('[data-fiche="%s"]' % g)
+    page.wait_for_selector(".fiche-schema")
+    body = nb(page.inner_text("#sheet"))
+    check("已 · 己" in body and "%d phrases à compléter" % n in body and page.locator(".fiche-ex").count() >= 2 and page.locator(".fiche-trap").count() == 1, "the fiche: the difference, examples, a mistake, its questions", body[:200])
+    shot(page, "hsk_mots_fiche")
+    page.click("[data-fgo]")
+    page.wait_for_selector("#hsk-page .hsk-opt")
+    run = page.evaluate("() => ({ k: state.hskRun.k, g: state.hskRun.g, ks: state.hskRun.pages.map(p => p.k), gs: state.hskRun.pages.every(p => hskItem(p).g === '%s') })" % g)
+    check(run["k"] == "conf" and run["g"] == g and run["ks"] == ["conf"] * min(n, 10) and run["gs"], "the questions of the group", run)
+    check("已 · 己" in page.inner_text("#hsk-where"), "the group at the top", page.inner_text("#hsk-where"))
+    c = page.evaluate(CUR)
+    text = nb(page.inner_text("#hsk-page"))
+    check(c["it"]["zh"] not in text and c["it"]["fr"] in text and page.locator(".mots-opts .hsk-opt").count() == len(c["it"]["opts"]), "the word hidden, the French, the words to choose")
+    check(page.locator("#hsk-page [data-fiche]").count() == 1 and page.locator('#hsk-page > .btnrow [data-fiche="%s"]' % g).count() == 1, "the fiche at hand, below")
+    no_overflow(page, "a word to choose")
+    shot(page, "hsk_mots_question")
+    wrong = [o for o in c["perm"] if o != 0][0]
+    page.keyboard.press("abcd"[c["perm"].index(wrong)])
+    page.wait_for_selector(".hsk-verdict.ko")
+    text = nb(page.inner_text("#hsk-page"))
+    check(c["it"]["zh"] in text and c["it"]["opts"][wrong] in page.inner_text(".hsk-yours") and "Pourquoi" in text and nb(page.inner_text(".mots-why")) == nb(page.evaluate("(s) => frTypo(s)", c["it"]["x"])).replace("**", ""),
+          "wrong (by its letter): the sentence, the word chosen, why", text[:300])
+    check(text.count(c["it"]["fr"]) == 1 and page.locator('.hsk-corr [data-fiche="%s"]' % g).count() == 1 and page.locator("#hsk-page mark").inner_text() == c["it"]["mot"], "the French once, the word marked, the fiche")
+    shot(page, "hsk_mots_correction")
+    missed = c["id"]
+    for _ in range(min(n, 10) - 1):
+        page.click('[data-hsk="next"]')
+        page.click('#hsk-page .hsk-opt[data-a="0"]')
+        check(page.inner_text("#hsk-page .hsk-verdict") == "Juste", "the first word of opts: right")
+    page.click('[data-hsk="next"]')
+    page.wait_for_selector(".hsk-score")
+    log = page.evaluate("() => state.hskLog[0]")
+    check(log["k"] == "conf" and log["g"] == g and log["ko"] == [missed] and len(log["ok"]) == min(n, 10) - 1, "its result", log)
+    check(page.locator('#hsk-page [data-hsk="again"]').inner_text() == "Recommencer" and page.locator('#hsk-page > .btnrow [data-fiche="%s"]' % g).count() == 1, "again, the fiche")
+    no_overflow(page, "words, results")
+    page.click('[data-hsk="home"]')
+    text = nb(page.inner_text("#hsk-home")).replace("\n", " ")
+    check("Caractères qui se ressemblent 1 sur" in text and "已 · 己" in page.inner_text(".hsk-log") and "Mots qui se confondent" in page.inner_text(".hsk-log"), "counted in its group, in the results")
+
+    # measure words, all mixed: ten; those missed come back first
+    page.click('[data-part="clf"]')
+    page.wait_for_selector("#hsk-page .hsk-opt")
+    first = page.evaluate("() => ({ g: state.hskRun.g, ids: state.hskRun.pages.map(p => p.id), ks: state.hskRun.pages.map(p => p.k), gs: new Set(state.hskRun.pages.map(p => hskItem(p).g)).size })")
+    check(first["g"] is None and first["ks"] == ["clf"] * 10 and first["gs"] > 3, "all mixed: ten measure words of several groups", first)
+    check("Classificateurs" in page.inner_text("#hsk-where"), "the part at the top")
+    bad = []
+    for i in range(10):
+        c = page.evaluate(CUR)
+        if i < 3:
+            page.click('#hsk-page .hsk-opt[data-a="1"]')
+            bad.append(c["id"])
+        else:
+            page.click('#hsk-page .hsk-opt[data-a="0"]')
+        page.click('[data-hsk="next"]')
+    page.wait_for_selector(".hsk-score")
+    check(sorted(page.evaluate("() => state.hskLog[0].ko")) == sorted(bad) and page.locator('#hsk-page [data-hsk="again"]').inner_text() == "Encore 10 questions", "three missed; ten more")
+    page.click('#hsk-page [data-hsk="again"]')
+    page.wait_for_selector("#hsk-page .hsk-opt")
+    ids = page.evaluate("() => state.hskRun.pages.map(p => p.id)")
+    check(set(bad) <= set(ids) and not (set(first["ids"]) - set(bad)) & set(ids), "those missed again, then new ones; none passed", ids)
+    page.click("#hsk-stop")
     ctx.close()
     httpd.shutdown()
 
@@ -1491,6 +1594,7 @@ def main():
         speaking(p, errors)
         writing(browser, errors)
         grammar(browser, errors)
+        words(browser, errors)
         lexicon()
         listening_reading(browser, errors)
         paper(browser, errors)
@@ -1512,7 +1616,7 @@ def main():
         open_hsk(page)
         parts = page.evaluate("() => HSK_KEYS.filter(k => document.querySelector('.hsk-part[data-part=' + k + ']')).length")
         check(parts == 8, "eight parts (the listening without its pictures)", parts)
-        check(page.locator(".hsk-part[data-fiche]:not([data-fiche^=gram-])").count() == len(fiches), "a row per fiche of word order", page.locator(".hsk-part[data-fiche]").count())
+        check(page.locator(".hsk-part[data-fiche]:not([data-fiche^=gram-]):not([data-fiche^=mots-])").count() == len(fiches), "a row per fiche of word order", page.locator(".hsk-part[data-fiche]").count())
         rows = nb(page.evaluate("() => document.querySelector('.hsk-part[data-part=e2]').closest('ul').innerText"))
         check("0 sur 30 faites" in rows and "Caractère d’après son pinyin" in rows, "each part with its questions done", rows[:200])
         check("Examen le" in nb(page.inner_text("#hsk-home")), "the exam's date and the days left", page.inner_text("#hsk-home")[:300])
