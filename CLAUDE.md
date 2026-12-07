@@ -31,7 +31,7 @@ compilation : `index.html` contient tout le HTML, le CSS et le JavaScript. C'est
 | `traits/`, `outils/traits.py` | Ordre des traits : `00.json`…`31.json` (caractère rangé par code % 32 → contours SVG des traits et lignes médianes, repère 1024 × 1024, y vers le haut, base à 900), `index.json` (version `v`), `ARPHICPL.TXT` (licence Arphic Public License, à garder telle quelle). Produits par `py outils\traits.py <graphics.txt>` depuis Make Me a Hanzi (github.com/skishore/makemeahanzi, fichier non gardé dans le dépôt) pour les caractères de `COVER`. |
 | `outils/cles.py` | Clés (部首) des caractères pour la recherche par clé : lit la base Unihan d'Unicode (`Unihan.zip` et `CJKRadicals.txt` de unicode.org, non gardés dans le dépôt ; licence Unicode) et réécrit la ligne `const CLES = …;` de `index.html` pour les caractères de `COVER` et de `decks/` ; le nombre de traits d'un caractère vient de `traits/` (Unihan compte 艹, 辶… comme les formes anciennes : 草 10 au lieu de 9), sinon traits de la clé + traits restants. Formes de côté (`FORMS` : 亻 pour 人…) et traits des formes simplifiées (`STROKES` : 艹 3, 辶 3, 阝 2…) fixés dans l'outil. |
 | `outils/sync/` | Serveur de synchronisation des appareils : `worker.mjs` (Cloudflare Worker + base D1 liée sous le nom `DB`, un document versionné par code, 409 sur une version dépassée, une copie par jour, 30 au plus), `serveur_local.mjs` (le même avec `node:sqlite`, pour les tests et pour essayer), `LISEZMOI.md` (adresses ; mise en place : `LISEZMOI.md` principal, section 7.4). |
-| `tests/` | Tests Playwright (`test_seance.py`, `test_seaux.py`, `test_listes.py`, `test_dico.py`, `test_affichage.py` (onglet Affichage), `test_dessin.py` (recherche en dessinant et par clé), `test_tons.py` (tons d'un mot dit, voix de synthèse, micro simulé), `test_hsk.py` (onglet HSK, voix factice ; les caractères à la main sur les vraies listes de `decks/` ; l'oral avec un micro simulé par Chromium ; l'atelier d'écriture ; la grammaire ; l'écoute et la lecture ; l'examen sur papier ; le lexique du pinyin automatique), `test_sync.py` deux appareils et le serveur local, avec le test et l'apprentissage partagés, aides communes dans `commun.py`) et `test_serveur_sync.mjs` (le serveur seul, Node) ; `tests/donnees/decks` est une copie figée des listes d'origine, avec les anciens champs `mode`/`parJour` (ne pas la synchroniser avec `decks/` ni la modifier). |
+| `tests/` | Tests Playwright (`test_seance.py`, `test_seaux.py`, `test_listes.py`, `test_dico.py`, `test_affichage.py` (onglet Affichage), `test_dessin.py` (recherche en dessinant et par clé), `test_tons.py` (tons d'un mot dit, voix de synthèse, micro simulé ; la série de dix mots, au micro et à l'oreille), `test_hsk.py` (onglet HSK, voix factice ; les caractères à la main sur les vraies listes de `decks/` ; l'oral avec un micro simulé par Chromium ; l'atelier d'écriture ; la grammaire ; l'écoute et la lecture ; l'examen sur papier ; le lexique du pinyin automatique), `test_sync.py` deux appareils et le serveur local, avec le test et l'apprentissage partagés, aides communes dans `commun.py`) et `test_serveur_sync.mjs` (le serveur seul, Node) ; `tests/donnees/decks` est une copie figée des listes d'origine, avec les anciens champs `mode`/`parJour` (ne pas la synchroniser avec `decks/` ni la modifier). |
 | `LISEZMOI.md` | Guide de l'utilisateur, en français. À tenir à jour quand une fonction visible change. |
 
 ## Commandes (PowerShell : une commande par ligne, pas de `&&`)
@@ -44,7 +44,7 @@ py tests\test_listes.py                # listes du téléphone, publication GitH
 py tests\test_dico.py                  # dictionnaire : renvois, mot de plusieurs listes, Afficher, partage, publication
 py tests\test_affichage.py             # Affichage : thèmes, taille du texte, police, grille, pinyin en chiffres, tons, animations
 py tests\test_dessin.py                # Mots : caractère dessiné (reconnaissance sans ordre des traits ; vérification d'un dessin), au doigt et à la souris
-py tests\test_tons.py                  # Tes tons : jugement des tons d'un mot de deux à quatre syllabes sur des voix de synthèse, « Dire » et le panneau avec un micro simulé
+py tests\test_tons.py                  # Tes tons : jugement des tons d'un mot de deux à quatre syllabes sur des voix de synthèse (aussi comme au téléphone), « Dire » et le panneau avec un micro simulé, la série de dix mots (onglet HSK)
 py tests\test_hsk.py                   # HSK : caractères à la main, grammaire, écoute et lecture, examen sur papier, écriture, oral et conversations (HSK 4), chaque partie, fiches d'ordre des mots, examen blanc (pause, reprise, temps), synchronisation des résultats, hors ligne
 py tests\test_sync.py                  # deux appareils synchronisés par le serveur local (demande Node 22.13 ou plus)
 node tests\test_serveur_sync.mjs       # le serveur de synchronisation seul
@@ -104,8 +104,9 @@ l'iPhone : Réglages › Appli › Vérifier. Le téléphone peut lui aussi écr
   (`{v, doc}` : le dernier document échangé avec le serveur, base de la fusion), `xingyinyi.sync-pending` (empreintes
   `docHash` des derniers envois : un envoi reçu par le serveur dont la réponse s'est perdue devient la base, `ours`), `xingyinyi.avant-seaux` (`KEY_OLD` : copie brute de l'état d'avant les seaux, écrite une seule fois par
   `loadState` lors de la migration, lue par aucun code ; à garder pour pouvoir récupérer l'ancienne progression).
-- **État** : `{v:2, sched:1, settings, cards, edits, custom, lists, tel, listEdits, sent, decks, log, moved, test, learn, learnLog, ended, hskLog, hskRun}`
-  (les deux derniers : onglet HSK, `cleanHskLog`, `cleanHskRun`, voir Exercices HSK). `custom` :
+- **État** : `{v:2, sched:1, settings, cards, edits, custom, lists, tel, listEdits, sent, decks, log, moved, test, learn, learnLog, ended, hskLog, hskRun, toneLog}`
+  (`hskLog`, `hskRun` : onglet HSK, `cleanHskLog`, `cleanHskRun`, voir Exercices HSK ; `toneLog` : séries de Tes tons,
+  `cleanToneLog`, voir Tes tons). `custom` :
   mots créés sur le téléphone (définitions, ids `u-…` ; `c` copié pour l'ordinateur, `m` corrigé, en ms) ; `lists` :
   listes du téléphone `{id, nom, ids}` ; `tel` : ids de « Ajoutés ici » ; `listEdits[id] = {add, del}` : mots ajoutés à
   une liste de decks/ non figée ou retirés, en attente de publication ; `sent[id]` : ids qu'une liste du téléphone a
@@ -384,18 +385,30 @@ l'iPhone : Réglages › Appli › Vérifier. Le téléphone peut lui aussi écr
   `mic.ok()`) :
   bouton `[data-talk]` « Dire » de la face 音 (`showTones` : dans la fiche du mot, défile jusqu'à `#sheet-tones` et écoute ;
   sinon une feuille avec le seul panneau, qui écoute tout de suite) et `#sheet-tones` de la fiche du mot. Les boutons de la face
-  音 restent sur une ligne : `.speaks.tight`, puis `.icons` (sans leurs mots), posés par `fit()`. `tonesPanel(el, w, go)` :
+  音 restent sur une ligne : `.speaks.tight`, puis `.icons` (sans leurs mots), posés par `fit()`. `tonesPanel(el, w, go, onJudge)` :
   courbe `toneChartSVG(w, r)` (tons attendus épais `.tg` aux couleurs des tons, voix `.tv`, cinq niveaux de Chao), `.tone-msg`
   (aria-live), `.tone-res` (`toneVerdict` : une ligne par syllabe, `ok` √, `near` ≈, `unsure` ?, `ko` ×), boutons `data-tn` =
   `rec` (« Dire le mot », « Arrêter », « Recommencer »), `model` (voix de l'appareil), `mine` (l'enregistrement). `tonesRec`
-  (`mic.start(…, { quiet: 7, pcm: true })` : fin 0,7 s après la voix, `TONE_MAX` au plus), `tonesEnd`, `tonesQuiet` (arrêt :
-  `openSheet`, `closeSheet`, appli en arrière-plan), `tonesForget` (l'enregistrement oublié). État en mémoire `tones`. `mic` :
+  (`mic.start(…, { quiet: 8, pcm: true })` : fin 0,8 s après la voix, plus que la pause de 0,7 s de `toneSylls`, `TONE_MAX` au plus), `tonesEnd`, `tonesQuiet` (arrêt :
+  `openSheet`, `closeSheet`, appli en arrière-plan), `tonesForget` (l'enregistrement oublié). État en mémoire `tones`
+  (`onJudge` : la série qui attend le verdict). Série de dix mots (onglet HSK, `toneHomeHTML` sous les conversations, dans
+  `oralHomeHTML` ; `[data-drill]` = `say` au micro, désactivé sans `mic.ok()`, ou `ear` à l'oreille, sans `tts.ok`) : `drillOpen(k,
+  ids)` (une feuille ; `ids` pour les tests, sinon `tonePick(k)` : `TONE_SET` mots des listes actives, sinon du dictionnaire, six
+  au plus avec l'une des trois paires les moins justes, sous 80 % sur trois fois au moins), état en mémoire `drill` (`k`, `ids`,
+  `i`, `start`, `w` résultats, `pick` tons choisis), `drillShow`, `drillClick` (`data-dr` = `hear`, `check`, `next`, `again`,
+  `close` ; `data-ear`/`data-t` : le ton d'une syllabe, `toneSyl` la syllabe avec ce ton), `drillJudged` (au micro : le premier
+  verdict sans `unsure`, `near` juste), à l'oreille juste = le ton écrit, ou 2 pour un 3 devant un 3, `drillEarHTML` ;
+  `drillKeep` écrit la série dans `state.toneLog` à chaque mot (`cleanToneLog`, `TONE_LOG_MAX` = 100 : `{start, at, k, w:
+  [[id, tons "30", syllabes justes "10"]]}`), `drillEndHTML` (score, `tonePairs(k, log)` de la série, mots), `pairName`
+  (« 3e + 4e »), `tonePairsHTML`. `mic` :
   `opt.pcm` garde les échantillons par un AudioWorklet (`GRAB`, module chargé d'un Blob, vers un gain nul relié à la sortie),
   sinon `stop()` décode l'enregistrement (`decodeAudioData`) ; `stop()` rend `{url, sec, pcm: {data, rate}}`. Analyse, tout sur
-  l'appareil : `pitchTrack` (YIN, son ramené vers 16 kHz, toutes les 10 ms, `db`), `pitchClean` (demi-tons, octaves rattrapées,
-  médiane), `toneSylls(st, db, tones)` (le mot coupé en autant de syllabes que de tons là où le son faiblit : silence d'une
-  consonne, la coupure portée au plus faible du son autour (`edge`) et sur les trames calmes (`quiet`), ou creux d'une nasale
-  (`dip`) ; près de la fin attendue de chaque syllabe, un neutre plus court (`cutNeutral`) ; la meilleure coupure qui laisse à
+  l'appareil : `pitchTrack` (YIN, son ramené vers 16 kHz, toutes les 10 ms, `db` ; une période deux ou trois fois plus longue
+  nettement meilleure l'emporte : le micro d'un téléphone coupe les graves et laisse les harmoniques), `pitchClean` (demi-tons,
+  sauts d'une ou deux octaves ou du triple de la hauteur rattrapés, médiane), `toneSylls(st, db, tones)` (le mot : la plus
+  longue suite de voix, trous de 0,3 s, ou de 0,7 s entre deux syllabes, la pause d'un élève ; coupé en autant de syllabes que
+  de tons là où le son faiblit : silence d'une consonne, la coupure portée au plus faible du son autour (`edge`) et sur les
+  trames calmes (`quiet`), ou creux d'une nasale (`dip`) ; près de la fin attendue de chaque syllabe, un neutre plus court (`cutNeutral`) ; la meilleure coupure qui laisse à
   chaque syllabe sa longueur (`minSyl`, moins dans un mot plus long) et trois trames de voix ; pas une voix éraillée, qui reste
   dans sa syllabe), `sylCurve` (`TONE_FIT.k` points), `toneLevels(keys, k)` (niveaux de
   `TONE_SHAPE` ; neutre : `NEUTRAL_AT[ton d'avant]`, après un autre neutre un peu plus bas ; début de chaque syllabe tiré vers
@@ -407,8 +420,9 @@ l'iPhone : Réglages › Appli › Vérifier. Le téléphone peut lui aussi écr
   la bonne lecture assez proche de la meilleure ; `unsure` ; `lost` : mot mal entendu ; `near` : 3e ton entier devant un ton,
   ton plein pour un neutre quand `soft[i]` = aucun autre mot, `toneTwins` : 东西 dōngxi et dōngxī). Réglages `TONE_SHAPE`,
   `TONE_FIT` choisis sur des voix de synthèse (`test_tons.py` : quatre voix, consonne sourde ou nasale, bruit, voix éraillée,
-  fautes, deux à quatre syllabes) : y toucher demande de
-  relancer ce test, qui mesure la part des mots justes acceptés et des fautes trouvées.
+  fautes, deux à quatre syllabes ; comme au téléphone, `phoneWord` : voyelles, graves coupés, pièce, pauses entre les syllabes,
+  hauteur poussée après une consonne) : y toucher demande de relancer ce test, qui mesure la part des mots justes acceptés et
+  des fautes trouvées.
 - **Caractères à la main** (HSK 4, 3.0 ; en haut de l'onglet HSK, `handHomeHTML`) : partie `hand` (dans `HSK_ALL`, pas dans
   `HSK_KEYS` : ni examen blanc ni « Par partie »), `HANDS` (les 400 书写字 du programme de novembre 2025, vérifiés dans le PDF
   officiel : `h2` niveaux 1 et 2, `h3`, `h4`), `handPool(g)` (une question par caractère, id `"hand:" + caractère`, `at` : les
@@ -529,7 +543,7 @@ l'iPhone : Réglages › Appli › Vérifier. Le téléphone peut lui aussi écr
 - **Synchronisation des appareils** (Réglages › `#sync-box`, `renderSync`, `renderSyncStatus`, `syncJoin`, `copiesSheet`) :
   `docOf(state)` donne le document partagé (pris comme après un rechargement, `normalizeState` : ce qu'il complète n'est pas
   un changement ; tout sauf `DEVICE_SETTINGS` = `autoAudio`, `rate`, `theme`, `textSize`, `motion`, `compact`, `zhFont`, `hskPen`, `hskBook`, et sauf la `pause` de l'apprentissage (`sansPause`), le jeton GitHub ; `custom`, `lists`,
-  `learnLog` et `hskLog` (par `start`) en maps par id ; `listsAt` ; pas `hskRun`), `stateFromDoc` l'inverse (un champ absent du document, version
+  `learnLog`, `hskLog` et `toneLog` (par `start`) en maps par id ; `listsAt` ; pas `hskRun`), `stateFromDoc` l'inverse (un champ absent du document, version
   d'avant ou copie du serveur, garde celui de l'appareil ; un apprentissage venu d'ailleurs est en pause ici), `applyDoc` l'applique (`recomputeDue` si les délais changent, `mergeTel`,
   `afterDeckChange`). `mergeDocs(base, ici, serveur)` : `mergeMap` (une clé changée d'un seul côté prend ce côté, même plus
   bas, suppression comprise ; changée des deux côtés : la règle de la collection, même à valeur égale), `mergeCard` (la
@@ -540,7 +554,7 @@ l'iPhone : Réglages › Appli › Vérifier. Le téléphone peut lui aussi écr
   celles d'ici d'abord, et les mots que personne n'a passés ; le côté qui a déjà toutes les réponses de l'autre est pris
   tel quel, sinon deux fenêtres s'échangeraient l'ordre sans fin ; deux `start` différents : `laterRun`, le plus récent ;
   abandonné d'un côté et avancé de l'autre : il reste, sauf si son `start` est dans `ended`, union des deux côtés),
-  `learnLog` et `hskLog` (union, `capLog` ; `fichesBack` pour `g`), un champ absent d'un document (version d'avant) compté comme inchangé (`field`),
+  `learnLog`, `hskLog` et `toneLog` (union, `capLog` ; `fichesBack` pour `g`), un champ absent d'un document (version d'avant) compté comme inchangé (`field`),
   réglages : ceux de l'appareil qui fusionne ; sans base (premier code sur un appareil) : maximum,
   union, réglages du côté le plus avancé. `syncNow` : sans changement ici, `GET ?have=v` ; sinon `PUT {v de la base}` ; un 409
   apporte le document du serveur, fusion, nouvel envoi ; les changements faits pendant l'échange restent (`mergeDocs(local, now,

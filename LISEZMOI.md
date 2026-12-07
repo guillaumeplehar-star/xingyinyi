@@ -148,11 +148,12 @@ et télécharge une voix de bonne qualité.
   accents ou français) parcourt tout le dictionnaire, listes masquées comprises. Filtres
   d’avancement : À voir, En cours, Acquis (les deux derniers seaux). La fiche d’un mot indique ses
   listes, son seau et sa prochaine révision ; **Listes…** l’ajoute à une de tes listes ou l’en retire.
-  **Tes tons** (mots de deux à quatre syllabes, s’il y a un micro) : **Dire le mot**, puis dis-le seul, près du micro ;
-  l’enregistrement s’arrête de lui-même après le mot. L’appli mesure la hauteur de ta voix et la pose sur les
-  tons attendus : les tons en couleur, épais, ta voix en trait fin par-dessus. Pour chaque syllabe : √ juste,
-  ≈ presque (un 3e ton qui remonte devant un autre ton, ou un ton plein à la place d’un ton neutre), ? pas sûr
-  (réécoute-toi avec **Ma voix** et compare avec **Écouter**), × faux, avec le ton entendu et celui attendu.
+  **Tes tons** (mots de deux à quatre syllabes, s’il y a un micro) : **Dire le mot**, puis dis-le seul, près du micro,
+  avec au besoin une petite pause entre les syllabes (moins d’une demi-seconde) ; l’enregistrement s’arrête de lui-même
+  après le mot. L’appli mesure la hauteur de ta voix et la pose sur les tons attendus : les tons en couleur, épais, ta
+  voix en trait fin par-dessus. Pour chaque syllabe : √ juste, ≈ presque (un 3e ton qui remonte devant un autre ton, ou un
+  ton plein à la place d’un ton neutre), ? pas sûr (réécoute-toi avec **Ma voix** et compare avec **Écouter**), × faux,
+  avec le ton entendu et celui attendu.
   Les règles sont comptées : deux 3e tons de suite (nǐ hǎo se dit ní hǎo), trois ou quatre 3e tons de suite (zhǎnlǎnguǎn
   se dit zhánlánguǎn ; selon le mot, le premier peut aussi rester bas : zhǐ láohǔ ; jamais deux 3e tons bas de suite :
   qǐ yǒu cǐ lǐ se dit qí yǒu cí lǐ ou qí yóu cí lǐ), le 3e ton bas devant un autre ton, le 2e ton qui peut s’aplatir
@@ -631,6 +632,15 @@ réécoutes tout à la fin. **Arrêter** montre ce que tu as déjà dit.
 Les textes, questions, images et conversations sont originaux, avec les caractères des niveaux 1 à 4.
 Pour en ajouter : un lot au format décrit en tête de `outils/oral.py`, puis
 `py outils\oral.py ajouter mon-lot.txt`.
+
+**Tes tons** (sous les conversations) : dix mots de tes listes actives, de deux à quatre syllabes.
+**Dire dix mots** : chaque mot s’affiche avec ses tons attendus ; tu le dis au micro et l’appli le juge comme
+dans la fiche du mot. Seul ton premier essai compte (un « pas sûr » ne compte pas : recommence) ; **Mot suivant**
+passe au mot d’après. **Dix mots à l’oreille** : la voix de l’appareil dit le mot sans le montrer ; tu choisis le ton
+de chaque syllabe, écrite avec chacun des tons, puis **Vérifier** montre le mot. Deux 3e tons de suite : un 2e ton pour
+le premier compte juste, c’est ce que tu entends. À la fin, ton score et les paires de tons de la série
+(« 3e + 4e : 50 % ») ; sous les boutons, tes paires de tons les moins sûres, au micro et à l’oreille. Elles
+reviennent plus souvent dans les séries suivantes. Les résultats sont partagés entre tes appareils synchronisés.
 
 **HSK 4 (3.0) : examen sur papier** : l’examen complet, comme le jour même. Tu écris sur du papier, l’appli fait passer
 l’épreuve :

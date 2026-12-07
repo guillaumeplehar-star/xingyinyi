@@ -6,7 +6,8 @@ tiré vers la fin du précédent ; bruit de fond ; voix éraillée au bas du 3e 
 quatre tons, juste puis avec des fautes : la part des mots justes acceptés et des fautes trouvées est mesurée. Puis l'interface : le
 bouton « Dire » de la face 音 et le panneau de la fiche du mot, avec un micro simulé qui dit un mot de synthèse
 (enregistrement par l'AudioWorklet, et par le décodage de l'enregistrement là où il manque), micro refusé, pas de
-micro, feuille fermée pendant l'enregistrement, ton neutre qui ferait un autre mot (东西 dōngxi et dōngxī).
+micro, feuille fermée pendant l'enregistrement, ton neutre qui ferait un autre mot (东西 dōngxi et dōngxī). Enfin la série
+de dix mots de l'onglet HSK, au micro et à l'oreille (voix factice), ses paires de tons, sa synchronisation.
 Lancer depuis la racine du dépôt :  py tests\\test_tons.py
 """
 import os
@@ -17,7 +18,8 @@ from commun import check, serve, fresh_copy, new_page, wait_ready, shot, finish,
 
 # a word said by a synthetic voice: spec = [{t: tone (0 neutral), at: height of a neutral one, full: a third tone that
 # rises though not last}, …]; opt: seed, voice {f0, u}, join "gap" or "nasal" (or one per boundary), noise, creak, decl
-# (semitones over the word), d2 (length of the last syllable)
+# (semitones over the word), d2 (length of the last syllable), pause [shortest, longest] (s, between syllables after a
+# consonant), env (each syllable louder in its middle), micro (semitones higher at a syllable's start after a consonant)
 SYNTH = r"""
 window.synthWord = (spec, opt) => {
   let s0 = opt.seed >>> 0;
@@ -36,7 +38,8 @@ window.synthWord = (spec, opt) => {
   const dur = [];
   let full = 0;                                      // a neutral syllable: shorter than the last full one
   spec.forEach((x, i) => { dur.push(!x.t ? full * (0.45 + 0.2 * R()) : i === n - 1 ? opt.d2 || 0.3 + 0.1 * R() : i ? 0.24 + 0.08 * R() : 0.26 + 0.08 * R()); if (x.t) full = dur[i]; });
-  const gap = joins.map(k => (k === "nasal" ? 0 : 0.05 + 0.05 * R())), lead = opt.lead ?? 0.25, tail = 0.3;
+  const gap = joins.map(k => (k === "nasal" ? 0 : opt.pause ? opt.pause[0] + (opt.pause[1] - opt.pause[0]) * R() : 0.05 + 0.05 * R()));
+  const lead = opt.lead ?? 0.25, tail = 0.3;
   const lv = spec.map((x, i) => (x.t ? real(x, i === n - 1) : [x.at, x.at - 0.3])), ends = lv.map(l => interp(l, 1));
   const st0 = [];
   let at = 0;
@@ -61,7 +64,13 @@ window.synthWord = (spec, opt) => {
       if (joins[k] === "nasal" && t >= e - 0.04 && t < e + 0.04) { const q = (t - e + 0.04) / 0.08; lev = ends[k] * (1 - q) + lv[k + 1][0] * q; amp = 0.25; }
     }
     if (lev !== null) {
-      const st = u * (lev - 3) + decl * (t / total) + 0.15 * Math.sin(t * 37) + j() * 0.1;
+      let mp = 0;
+      for (let i = 0; i < n; i++) {
+        const d = t - st0[i];
+        if (opt.micro && d >= 0 && d < 0.06 && (!i || joins[i - 1] !== "nasal")) mp = opt.micro * (1 - d / 0.06);
+        if (opt.env && d >= 0 && d < dur[i]) amp *= 0.35 + 0.65 * Math.sin(Math.PI * d / dur[i]);
+      }
+      const st = mp + u * (lev - 3) + decl * (t / total) + 0.15 * Math.sin(t * 37) + j() * 0.1;
       let f = f0 * Math.pow(2, st / 12);
       if (opt.creak && lev < 1.6) { if ((Math.floor(t / 0.012) * 2654435761 >>> 0) % 3 === 0) f *= 0.5; amp *= 0.5; }
       ph += 2 * Math.PI * f / rate;
@@ -95,7 +104,31 @@ window.voiced = keys => {
   let nh = 0;
   return keys.map((k, i) => { if (k) return { t: k }; nh = keys[i - 1] ? NEUTRAL_AT[keys[i - 1] === 3 ? 33 : keys[i - 1]] : nh - 0.5; return { t: 0, at: nh }; });
 };
+// a sound as a phone hears it: o.vowel [F1, F2] (the mouth's resonances), o.hp (Hz: the low sounds cut), o.room (echoes)
+window.harsh = (x, o, rate = 48000) => {
+  const biquad = (x, type, f, q) => {
+    const w = 2 * Math.PI * f / rate, al = Math.sin(w) / (2 * q), c = Math.cos(w), a0 = 1 + al, a1 = -2 * c, a2 = 1 - al;
+    const [b0, b1, b2] = type === "hp" ? [(1 + c) / 2, -(1 + c), (1 + c) / 2] : [al, 0, -al];
+    const y = new Float32Array(x.length); let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+    for (let i = 0; i < x.length; i++) { const v = (b0 * x[i] + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2) / a0; x2 = x1; x1 = x[i]; y2 = y1; y1 = v; y[i] = v; }
+    return y;
+  };
+  let y = x;
+  if (o.vowel) { const a = biquad(y, "bp", o.vowel[0], 5), b = biquad(y, "bp", o.vowel[1], 6); y = y.map((v, i) => 0.3 * v + 2 * a[i] + 1.2 * b[i]); }
+  if (o.hp) y = biquad(biquad(y, "hp", o.hp, 0.707), "hp", o.hp, 0.707);
+  if (o.room) {
+    const z = new Float32Array(y.length), taps = [[0.011, 0.5], [0.023, 0.35], [0.037, 0.25], [0.061, 0.15]].map(([d, g]) => [Math.round(d * rate), g]);
+    for (let i = 0; i < y.length; i++) { z[i] = y[i]; for (const [lag, g] of taps) if (i >= lag) z[i] += g * o.room * z[i - lag] * 0.6; }
+    y = z;
+  }
+  return y;
+};
+// a word said as through a phone: vowels, low sounds cut at 150 Hz, a room, pauses between syllables up to 0.45 s, each
+// syllable louder in its middle, its pitch higher just after a consonant (k: which vowel)
+window.phoneWord = (spec, opt, k) => harsh(synthWord(spec, { ...opt, env: true, micro: 1.5, pause: [0.05, 0.45], noise: 0.01 }),
+  { vowel: VOWELS[k % 4], hp: 150, room: 0.5 });
 window.VOICES = [{ f0: 110, u: 1.8 }, { f0: 210, u: 2.6 }, { f0: 160, u: 1.4 }, { f0: 240, u: 3.2 }];
+window.VOWELS = [[700, 1200], [300, 2300], [450, 900], [550, 1700]];
 """
 
 # the fake microphone: says window.__say (spec, opt), 0.2 s after it opens
@@ -112,19 +145,30 @@ navigator.mediaDevices.getUserMedia = async () => {
 };
 """
 
+# the device's voice, a fake one that notes what it says
+VOICE = r"""
+window.__said = [];
+(() => {
+  const stub = { getVoices: () => [{ name: "Tingting", lang: "zh-CN" }], cancel() {}, addEventListener() {},
+    speak(u) { __said.push(u.text); setTimeout(() => u.onend && u.onend(), 15); } };
+  Object.defineProperty(window, "speechSynthesis", { value: stub, configurable: true });
+  window.SpeechSynthesisUtterance = function (t) { this.text = t; };
+})();
+"""
+
 ENGINE = r"""(opt) => {
   // right words of opt.n syllables: every set of tones, every voice, both joins, one in opt.keep of them (opt.off: which);
   // mistakes: two syllables, every other pair of full tones said for each word; three or four, each word said with one
-  // syllable wrong, one in opt.mkeep of them
+  // syllable wrong; one in opt.mkeep of them; opt.phone: all said as through a phone (phoneWord)
   const n = opt.n, keep = opt.keep || 1, W = [1, 2, 3, 4], N2 = [1, 2, 3, 4, 0], WT = [1000, 100, 7, 13], sum = a => a.reduce((s, x) => s + x, 0);
   const R = { n: 0, right: 0, ko: 0, unsure: 0, unheard: 0, near: 0 }, M = { n: 0, caught: 0, unsure: 0, passed: 0, unheard: 0, where: 0 };
-  const bad = [], st = r => r.sylls.map(s => s.state);
+  const bad = [], st = r => r.sylls.map(s => s.state), say = (spec, o, k) => (opt.phone ? phoneWord(spec, o, k) : synthWord(spec, o));
   let pats = W.map(a => [a]);
   for (let i = 1; i < n; i++) pats = pats.flatMap(p => N2.map(x => [...p, x]));
   pats.forEach((t, pi) => { for (let v = 0; v < 4; v++) for (const join of ["gap", "nasal"]) {
     if ((v * 2 + (join === "gap" ? 0 : 1) + pi * 3) % keep !== (opt.off || 0) % keep) continue;
     const seed = 9 + t.reduce((s, x, i) => s + x * WT[i], 0) + v * 10 + (join === "nasal" ? 5000 : 0) + (opt.seed || 0);
-    const r = toneJudge(synthWord(spoken(t), { seed, voice: VOICES[v], join, decl: v % 3, noise: opt.noise, creak: opt.creak }), 48000, t);
+    const r = toneJudge(say(spoken(t), { seed, voice: VOICES[v], join, decl: v % 3, noise: opt.noise, creak: opt.creak }, pi + v), 48000, t);
     R.n++;
     if (!r.heard) { R.unheard++; continue; }
     const q = st(r);
@@ -134,7 +178,7 @@ ENGINE = r"""(opt) => {
   } });
   const wrong = (t, sp, bads, seed, v, join) => {
     // the word of tones t said sp, wrong on the syllables bads
-    const r = toneJudge(synthWord(sp, { seed, voice: VOICES[v], join, d2: 0.3 }), 48000, t);
+    const r = toneJudge(say(sp, { seed, voice: VOICES[v], join, d2: 0.3 }, seed), 48000, t);
     M.n++;
     if (!r.heard) { M.unheard++; return; }
     const q = st(r);
@@ -142,12 +186,13 @@ ENGINE = r"""(opt) => {
     else if (q.includes("unsure")) M.unsure++;
     else M.passed++;
   };
+  let c = 0;
   if (opt.mistakes && n === 2) for (const t1 of W) for (const t2 of N2) for (const s1 of W) for (const s2 of W) {
+    if (c++ % (opt.mkeep || 1)) continue;
     const want = toneWants([t1, t2]), sp = spoken([s1, s2]), bads = [0, 1].filter(i => i ? !t2 || !want[1].includes(sp[1].t) : !want[0].includes(sp[0].t));
     const v = (s1 + s2) % 2 ? 1 : 3;
     if (bads.length) wrong([t1, t2], sp, bads, 77 + t1 * 1000 + t2 * 100 + s1 * 10 + s2, v, v === 1 ? "nasal" : "gap");
   }
-  let c = 0;
   if (opt.mistakes && n > 2) for (const t of pats) {
     const want = toneWants(t), base = spoken(t);
     for (let i = 0; i < n; i++) for (const s of W) {
@@ -213,7 +258,7 @@ def run_engine(page):
           "toneWants : quatre syllabes (quatre 3e tons, 2e tons entre deux tons, 3e ton au milieu)", got)
     check(page.evaluate("() => [toneLow([3, 3, 3, 3], [33, 33, 2, 3], 0), toneLow([3, 3, 3, 3], [2, 33, 2, 3], 1), toneLow([3, 3, 3, 3], [33, 2, 2, 3], 0)]")
           == [True, False, False], "toneLow : deux 3e tons bas de suite, pas un 3e ton bas devant un 2e")
-    for n, keep, mkeep, few in ((2, 1, 1, 2), (3, 2, 2, 4), (4, 8, 12, 16)):
+    for n, keep, mkeep, few, pkeep in ((2, 1, 1, 2, 2), (3, 2, 2, 4, 8), (4, 8, 12, 16, 48)):
         t0 = page.evaluate("() => performance.now()")
         res = page.evaluate(ENGINE, {"n": n, "mistakes": True, "keep": keep, "mkeep": mkeep})
         ms = page.evaluate("() => performance.now()") - t0
@@ -231,6 +276,16 @@ def run_engine(page):
             r = page.evaluate(ENGINE, dict(opt, n=n, keep=few))["R"]
             check(r["unheard"] <= 0.01 * r["n"] and r["right"] >= need * r["n"] and r["ko"] <= 0.02 * r["n"],
                   "%d syllabes, %s : %d %% des mots justes acceptés au moins, 1 %% mal entendus au plus" % (n, name, need * 100), r)
+        # as through a phone: vowels, the low sounds cut (the pitch's octave slips), a room, pauses between syllables
+        res = page.evaluate(ENGINE, {"n": n, "phone": True, "mistakes": True, "keep": few, "off": 3, "seed": 3, "mkeep": pkeep})
+        R, M = res["R"], res["M"]
+        print("     %d syllabes, comme au téléphone : %d sur %d justes acceptés, %d refusés ; %d fautes sur %d trouvées, %d acceptées"
+              % (n, R["right"], R["n"], R["ko"], M["caught"], M["n"], M["passed"]))
+        check(R["unheard"] <= 0.01 * R["n"] and R["right"] >= 0.93 * R["n"] and R["ko"] <= 0.03 * R["n"],
+              "%d syllabes, comme au téléphone (voyelles, graves coupés, pièce, pauses) : 93 %% des mots justes acceptés au moins, "
+              "3 %% refusés et 1 %% mal entendus au plus" % n, res)
+        check(M["unheard"] <= 0.01 * M["n"] and M["caught"] >= 0.9 * M["n"] and M["passed"] <= 0.03 * M["n"],
+              "%d syllabes, comme au téléphone : 90 %% des fautes trouvées au moins, 3 %% acceptées et 1 %% mal entendues au plus" % n, M)
     # what is said for each case
     one = """([t, spec, soft, opt]) => { const r = toneJudge(synthWord(spec, Object.assign({ seed: 31, voice: VOICES[1], join: 'gap' }, opt || {})), 48000, t, soft);
       return r.heard ? r.sylls.map(s => s.state + ':' + s.heard).join(' ') : 'mal entendu'; }"""
@@ -280,6 +335,15 @@ def run_engine(page):
       for (let i = 0; i < y.length; i++) y[i] = x[Math.floor(i * 48000 / 44100)];
       const r = toneJudge(y, 44100, [4, 3]); return r.heard && r.sylls.map(s => s.state).join(' '); }""")
     check(got == "ok ok", "电脑 enregistré à 44,1 kHz : juste", got)
+    # a learner's pause between the syllables; a low voice through a phone that cuts the low sounds (octave slips)
+    got = [page.evaluate(one, [[3, 3], [{"t": 2}, {"t": 3}], [], {"pause": [p, p]}]) for p in (0.35, 0.6)]
+    check(all(g.startswith("ok:2 ok:") for g in got), "你好 dit en marquant une pause de 0,35 s ou 0,6 s entre les syllabes : juste", got)
+    got = page.evaluate("""() => [[3, 2], [2, 4]].map(t => {
+      const x = harsh(synthWord(spoken(t), { seed: t[0] === 3 ? 10 : 9, voice: VOICES[2], join: 'gap' }), { vowel: [300, 2300], hp: 250 });
+      const r = toneJudge(x, 48000, t), v = r.st.filter(a => a !== null);
+      return [r.heard && r.sylls.map(s => s.state + ':' + s.heard).join(' '), Math.round(Math.max(...v) - Math.min(...v))]; })""")
+    check(got[0][0] in ("ok:33 ok:2", "near:3 ok:2") and got[1][0] == "ok:2 ok:4" and got[0][1] < 8 and got[1][1] < 8,
+          "voix grave, graves coupés à 250 Hz (le micro d’un téléphone) : la hauteur sans saut d’octave, 起床 et 学校 justes", got)
 
 
 def run_ui(browser, url, errors, scheme):
@@ -397,6 +461,122 @@ def run_ui(browser, url, errors, scheme):
     ctx.close()
 
 
+def run_drill(browser, url, errors):
+    print("\n-- Tes tons en série (onglet HSK) : au micro, à l’oreille, les paires de tons")
+    ctx, page = new_page(browser, errors)
+    ctx.add_init_script(SYNTH + FAKE_MIC + VOICE)
+    page.goto(url)
+    wait_ready(page)
+    # the series kept: cleaned, the pairs of tones counted
+    got = page.evaluate("""() => JSON.stringify(cleanToneLog([
+      { start: 5, at: 9, k: 'say', w: [['a', '34', '10'], ['b', '3', '1'], ['c', '35', '11'], ['d', '30', '1'], ['e', '21', '11', 'x']] },
+      { start: 5, at: 8, k: 'say', w: [['f', '11', '11']] }, { start: 6, at: 10, k: 'ear', w: [] }, { start: 7, k: 'read', w: [['g', '11', '11']] },
+      { start: 8, at: 7, k: 'ear', w: [['h', '4100', '1101']] }]))""")
+    check(got == '[{"start":5,"at":9,"k":"say","w":[["a","34","10"],["e","21","11"]]},{"start":8,"at":7,"k":"ear","w":[["h","4100","1101"]]}]',
+          "cleanToneLog : tons de deux à quatre syllabes, une marque par syllabe, une série par début, la plus récente d’abord", got)
+    check(page.evaluate("() => cleanToneLog(Array.from({ length: 150 }, (_, i) => ({ start: i + 1, k: 'ear', w: [['a', '12', '11']] }))).length") == 100,
+          "cleanToneLog : 100 séries au plus")
+    got = page.evaluate("""() => tonePairs('say', [{ k: 'say', w: [['a', '34', '10'], ['b', '34', '11'], ['c', '130', '111'], ['d', '3434', '1111']] },
+      { k: 'ear', w: [['e', '34', '00']] }]).map(p => `${pairName(p.key)} ${p.ok}/${p.n}`).join(', ')""")
+    check(got == "3e + 4e 3/4, 1er + 3e 1/1, 3e + neutre 1/1, 4e + 3e 1/1", "tonePairs : les paires de tons d’un genre, la moins juste d’abord", got)
+    # the words of a series: from the lists under review, more of them with the pair least right
+    got = page.evaluate("""() => { state.toneLog = cleanToneLog([{ start: 1, k: 'say', w: [['x', '41', '00'], ['y', '41', '00'], ['z', '41', '10']] }]);
+      const has = w => { const t = toneWord(w); return t.slice(1).some((x, i) => `${t[i]}${x}` === '41'); }, ids = tonePick('say'), W = ids.map(id => BYID.get(id));
+      return { n: ids.length, uniq: new Set(ids).size, ok: W.every(w => toneWord(w) && onLine(w)), weak: W.filter(has).length,
+        avail: DECK.filter(w => onLine(w) && toneWord(w) && has(w)).length }; }""")
+    check(got["n"] == 10 and got["uniq"] == 10 and got["ok"] and got["weak"] >= min(6, got["avail"]),
+          "tonePick : dix mots des listes révisées, dont six avec la paire la moins juste (4e + 1er)", got)
+    # the buttons of each syllable: the syllable with each tone; the word's own one is its syllable
+    got = page.evaluate("""() => { const bad = []; let n = 0;
+      for (const w of DECK) { const tw = toneWord(w); if (!tw) continue; n++;
+        parsePinyin(w.p).filter(t => !t.sep).forEach((x, i) => { const y = toneSyl(x.s, tw[i]); if (y.toLowerCase() !== x.s.toLowerCase()) bad.push(`${w.h} ${x.s} ${y}`); }); }
+      return [n, bad.slice(0, 8)]; }""")
+    check(got[0] > 300 and not got[1], "toneSyl : la syllabe avec chacun des tons (tous les mots de deux à quatre syllabes)", got)
+    # said at the microphone
+    page.evaluate("() => { state.toneLog = []; drillOpen('say', ['perso:你好', 'hsk1:电脑']); }")
+    page.wait_for_selector("#drill #sheet-tones [data-tn=rec]")
+    check(nb(page.inner_text("#sheet-title")) == "Tes tons au micro" and nb(page.inner_text("#drill .hsk-n")) == "Mot 1 sur 2"
+          and "你好" in page.inner_text("#drill .drill-w"), "au micro : la feuille, « Mot 1 sur 2 », le mot et son panneau")
+    say(page, [{"t": 2}, {"t": 3}])
+    msg = record(page)
+    log = page.evaluate("() => state.toneLog")
+    check(msg == "Bien dit !" and len(log) == 1 and log[0]["k"] == "say" and log[0]["w"] == [["perso:你好", "33", "11"]],
+          "你好 bien dit : compté juste, la série gardée tout de suite", (msg, log))
+    say(page, [{"t": 3}, {"t": 3}], seed=7)
+    record(page)
+    check(page.evaluate("() => state.toneLog[0].w") == [["perso:你好", "33", "11"]], "dit une seconde fois : seul le premier essai compte")
+    page.click('#drill [data-dr="next"]')
+    page.wait_for_selector("#drill #sheet-tones [data-tn=rec]")
+    check(nb(page.inner_text("#drill .hsk-n")) == "Mot 2 sur 2" and nb(page.inner_text('#drill [data-dr="next"]')) == "Voir le score",
+          "le dernier mot : « Voir le score »")
+    say(page, [{"t": 2}, {"t": 3}], seed=8)
+    msg = record(page)
+    w = page.evaluate("() => state.toneLog[0].w")
+    check(msg == "Pas encore." and len(w) == 2 and w[1][:2] == ["hsk1:电脑", "43"] and w[1][2][0] == "0", "电脑 dit avec un 2e ton : la faute comptée", (msg, w))
+    page.click('#drill [data-dr="next"]')
+    end = nb(page.inner_text("#drill"))
+    check(nb(page.inner_text("#drill .drill-score")) == "1 sur 2" and "4e + 3e" in end and "3e + 3e" in end and page.locator("#drill .drill-words li").count() == 2,
+          "le score : un mot sur deux, les paires de tons de la série, les mots", end)
+    # by ear
+    page.evaluate("() => { __said.length = 0; drillOpen('ear', ['perso:你好', 'hsk1:电脑']); }")
+    page.wait_for_selector("#drill .ear-opts")
+    got = page.eval_on_selector_all("#drill .ear-opts", "els => els.map(e => [...e.querySelectorAll('button')].map(b => b.textContent))")
+    check(page.evaluate("() => __said") == ["你好"] and got == [["nī", "ní", "nǐ", "nì"], ["hāo", "háo", "hǎo", "hào", "hao"]] and "你好" not in page.inner_text("#drill"),
+          "à l’oreille : le mot dit, ses syllabes avec chaque ton (pas de neutre au début), le mot caché", got)
+    check(page.is_disabled('#drill [data-dr="check"]'), "« Vérifier » attend un ton pour chaque syllabe")
+    page.click('#drill [data-ear="0"][data-t="2"]')
+    page.click('#drill [data-ear="1"][data-t="3"]')
+    check(page.get_attribute('#drill [data-ear="0"][data-t="2"]', "aria-pressed") == "true" and not page.is_disabled('#drill [data-dr="check"]'),
+          "les tons choisis marqués, « Vérifier » prêt")
+    page.click('#drill [data-dr="check"]')
+    res = page.eval_on_selector_all("#drill .tone-res li", "els => els.map(e => e.className)")
+    check(page.evaluate("() => state.toneLog[0]") ["w"] == [["perso:你好", "33", "11"]] and res == ["ok", "ok"] and "你好" in page.inner_text("#drill .drill-w")
+          and "comme un 2e" in page.inner_text("#drill .tone-res"), "你好 entendu 2e + 3e : juste (deux 3e tons de suite), le mot montré", res)
+    page.click('#drill [data-dr="next"]')
+    page.click('#drill [data-ear="0"][data-t="4"]')
+    page.click('#drill [data-ear="1"][data-t="2"]')
+    page.click('#drill [data-dr="check"]')
+    res = page.eval_on_selector_all("#drill .tone-res li", "els => els.map(e => e.className)")
+    check(page.evaluate("() => [state.toneLog[0].w[1], __said.at(-1) === (BYID.get('hsk1:电脑').s || '电脑')]") == [["hsk1:电脑", "43", "10"], True]
+          and res == ["ok", "ko"] and page.get_attribute('#drill [data-ear="1"][data-t="2"]', "class").split()[-1] == "ko"
+          and "ok" in page.get_attribute('#drill [data-ear="1"][data-t="3"]', "class").split(), "电脑 : le 3e ton pris pour un 2e, la faute et le bon ton marqués", res)
+    shot(page, "tons_serie_oreille")
+    page.click('#drill [data-dr="next"]')
+    check(nb(page.inner_text("#drill .drill-score")) == "1 sur 2", "à l’oreille : le score")
+    page.click('#drill [data-dr="again"]')
+    page.wait_for_selector("#drill .ear-opts")
+    check(page.evaluate("() => [drill.ids.length, drill.k, __said.length]") == [10, "ear", 3], "« Encore dix mots » : une nouvelle série, son premier mot dit")
+    page.click('#drill [data-ear="0"][data-t="1"]')
+    page.click("#sheet .close")
+    # the HSK tab: the buttons, the pairs least right (twice at least)
+    page.evaluate("""() => { state.toneLog = cleanToneLog([{ start: 1, k: 'say', w: [['a', '34', '10'], ['b', '34', '11'], ['c', '12', '11'], ['d', '12', '11']] },
+      { start: 2, k: 'ear', w: [['e', '30', '10']] }]); save(); }""")
+    page.click('.tab[data-view="hsk"]')
+    page.wait_for_selector('#hsk-home [data-drill="say"]')
+    rows = page.eval_on_selector_all("#hsk-home .tone-pairs li", "els => els.map(e => e.innerText.replace(/\\s+/g, ' '))")
+    check(not page.is_disabled('#hsk-home [data-drill="say"]') and not page.is_disabled('#hsk-home [data-drill="ear"]') and len(rows) == 2
+          and nb(rows[0]).startswith("3e + 4e 50 %") and nb(rows[1]).startswith("1er + 2e 100 %"),
+          "onglet HSK : « Dire dix mots », « Dix mots à l’oreille », les paires vues deux fois, la moins juste d’abord", rows)
+    page.click('#hsk-home [data-drill="say"]')
+    page.wait_for_selector("#drill #sheet-tones")
+    check(page.evaluate("() => drill.k === 'say' && drill.ids.length === 10"), "« Dire dix mots » ouvre une série de dix mots")
+    page.click("#sheet .close")
+    # shared: the merge, a document or a window of a version from before
+    got = page.evaluate("""() => { const e = (start, k) => ({ start, at: start, k, w: [['perso:你好', '33', '11']] }), d = docOf(state);
+      const b = { ...d, toneLog: { 1: e(1, 'say') } }, l = { ...d, toneLog: { 1: e(1, 'say'), 2: e(2, 'ear') } }, r = { ...d, toneLog: { 1: e(1, 'say'), 3: e(3, 'say') } };
+      const old = { ...r }; delete old.toneLog;
+      const keys = m => Object.keys(m.toneLog).sort().join(' ');
+      const back = stateFromDoc({ ...d, toneLog: { 9: e(9, 'ear') } }, state).toneLog.map(x => x.start).join(' ');
+      const kept = stateFromDoc(old, state).toneLog.map(x => x.start).join(' ');
+      state.toneLog = cleanToneLog([e(4, 'say')]);
+      const raw = JSON.parse(JSON.stringify(state)); delete raw.toneLog; reloadState(JSON.stringify(raw));
+      const win = state.toneLog.map(x => x.start).join(' ');
+      return [keys(mergeDocs(b, l, r)), keys(mergeDocs(b, l, old)), Object.keys(docOf(state).toneLog).join(' '), back, kept, win]; }""")
+    check(got == ["1 2 3", "1 2", "4", "9", "2 1", "4"],
+          "synchronisation : les séries des deux côtés gardées, un document ou une fenêtre d’une version d’avant n’efface rien", got)
+    ctx.close()
+
+
 def run_narrow(browser, url, errors):
     print("\n-- petit écran : les boutons de la face 音 sur une ligne")
     for ts, want in (("m", "tight"), ("xl", "icons")):
@@ -420,6 +600,11 @@ def run_nomic(browser, url, errors):
     wait_ready(page)
     word_sheet(page, "perso:你好")
     check(not page.query_selector("#sheet-tones") and not page.query_selector("#sheet [data-talk]"), "pas de micro : ni panneau ni « Dire »")
+    page.click("#sheet .close")
+    page.click('.tab[data-view="hsk"]')
+    page.wait_for_selector('#hsk-home [data-drill="say"]')
+    check(page.is_disabled('#hsk-home [data-drill="say"]') and not page.is_disabled('#hsk-home [data-drill="ear"]'),
+          "pas de micro : la série au micro désactivée, à l’oreille possible")
     ctx.close()
 
 
@@ -436,6 +621,7 @@ def main():
         ctx.close()
         run_ui(browser, url, errors, "light")
         run_ui(browser, url, errors, "dark")
+        run_drill(browser, url, errors)
         run_narrow(browser, url, errors)
         run_nomic(browser, url, errors)
         browser.close()
