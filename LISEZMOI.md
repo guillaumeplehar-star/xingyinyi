@@ -202,8 +202,8 @@ et télécharge une voix de bonne qualité.
   absente de l’appareil ne peut pas être choisie (Song n’existe pas sur l’iPhone).
 - **Réglages** : les listes rangées en HSK 2.0, HSK 3.0 et Mes listes ; pour chaque liste, **Réviser** (elle entre dans la file) et **Afficher** (ses mots
   apparaissent dans Mots › Toutes) et l’ordre du premier tour (↑ et ↓) ; seaux et délais, nombre de mots par apprentissage et par évaluation, date de l’examen,
-  publication sur GitHub, voix, mise à jour de l’appli (Appli › Vérifier), synchronisation des appareils et prononciation
-  vérifiée en ligne (oral du HSK 4), sauvegarde.
+  publication sur GitHub, voix, mise à jour de l’appli (Appli › Vérifier), synchronisation des appareils, prononciation
+  vérifiée en ligne (oral du HSK 4) et rappel chaque jour, sauvegarde.
 
 Le premier tour suit l’ordre des listes actives : d’abord celles créées sur le téléphone (dont
 « Ajoutés ici »), puis Perso, HSK 3, HSK 2 et HSK 1, dans l’ordre de `decks/decks.json`. Dans
@@ -847,7 +847,7 @@ test complet et l’apprentissage en cours ou en pause, les apprentissages termi
 mots, listes et corrections créés sur un appareil, les réglages (listes actives et leur ordre, seaux, nombres de
 mots, date de l’examen, grille, pinyin et couleurs des tons…). Restent propres à chaque appareil : la voix
 (prononciation automatique, vitesse), le thème, la taille du texte, la police, les animations, la liste compacte, la
-vérification de la prononciation en ligne et le jeton GitHub.
+vérification de la prononciation en ligne, le rappel chaque jour et le jeton GitHub.
 
 **En cas de conflit**, c’est-à-dire un mot travaillé sur les deux appareils entre deux
 synchronisations, le mot garde sa progression **la plus avancée** (le seau le plus haut, puis la
@@ -865,6 +865,21 @@ d’elles, pour tous les appareils (ce qui a été fait depuis est perdu).
 **Arrêter sur cet appareil** le détache du code : sa progression reste, celle du serveur aussi.
 Attention : « Effacer toute la progression » et « Restaurer » valent pour tous les appareils
 synchronisés ; pour repartir de zéro sur un seul, arrête d’abord la synchronisation sur celui-là.
+
+**Rappel chaque jour.** Réglages › Synchroniser les appareils › **Rappel chaque jour** : une notification à
+l’heure choisie (de quart d’heure en quart d’heure, à l’heure de l’appareil), même l’appli fermée, par exemple
+« Aujourd’hui : 12 mots à revoir et 340 à voir. Carnet d’erreurs : 3 questions à revoir. » Ou, si tu as déjà
+révisé : « Déjà 45 révisions aujourd’hui ; encore 3 mots à revoir et 340 à voir. » La toucher ouvre Réviser.
+Il faut un code commun et, sur l’iPhone, l’appli installée sur l’écran d’accueil (iOS 16.4 ou plus) ; la
+première fois, l’iPhone demande s’il peut afficher des notifications : réponds **Autoriser** (refusé par
+erreur : Réglages de l’iPhone › Notifications › 形音义). **Envoyer un essai** la montre tout de suite. Le
+rappel se règle appareil par appareil : l’allumer sur l’iPhone seulement suffit, il compte aussi ce que tu fais
+sur l’ordinateur. Les nombres viennent de la progression partagée : chaque appareil y ajoute, quand il
+l’envoie, le nombre de mots à voir et de mots à revoir pour les deux semaines à venir ; le serveur y lit aussi
+le carnet d’erreurs. Un iPhone éteint ou sans réseau à l’heure du rappel le reçoit en se rallumant, jusqu’à
+12 heures après. Ce que garde le serveur : l’adresse de notification de l’appareil (donnée par Apple), ses
+clés de chiffrement, l’heure, le fuseau horaire et le jour du dernier envoi ; le message est chiffré pour
+l’appareil, Apple le transmet sans pouvoir le lire. Arrêter la synchronisation coupe aussi le rappel.
 
 Le code sert de clé : quiconque le connaît peut lire et changer ta progression. Préfère celui que
 propose « Créer un code » à un mot facile à deviner. Le serveur ne reçoit jamais le code lui-même,
@@ -924,10 +939,44 @@ Secrets » du programme, comme `MAX_CODES` : `EAR_CALLS` (vérifications par
 défaut) et `EAR_MIN` (minutes d’écoute par jour pour tout le serveur, 150 par défaut). Le tableau de
 bord « AI » › « Workers AI » de Cloudflare montre ce qui a été utilisé.
 
+**Le rappel chaque jour** demande trois choses de plus au programme : sa nouvelle version (étape 6, si
+ce n’est pas déjà fait), deux clés pour signer les notifications (clés « VAPID », qui prouvent à Apple
+qu’elles viennent bien de ton serveur), et un déclencheur qui le réveille tous les quarts d’heure (96 fois
+par jour : l’offre gratuite en permet bien plus). Une fois pour toutes :
+
+9. **Fabriquer les clés** : à la racine du dépôt (Node 22.13 ou plus) :
+
+   ```powershell
+   node outils\sync\cles_vapid.mjs
+   ```
+
+   Deux lignes s’affichent : `VAPID_PUBLIC` puis `VAPID_PRIVATE`, chacune suivie d’une longue suite de
+   lettres et de chiffres. Garde la fenêtre ouverte jusqu’à l’étape 10. La clé privée ne va que dans
+   Cloudflare : ni dans le dépôt, ni dans un message.
+10. **Les mettre en secrets** : dans le programme `xingyinyi-sync`, « Settings » › « Variables and
+    Secrets » › « Add » ; « Type » : « Secret » ; « Variable name » : `VAPID_PUBLIC` ; « Value » : la
+    suite de la première ligne ; « Deploy ». De même pour `VAPID_PRIVATE`, avec la suite de la seconde
+    ligne. Les noms s’écrivent en majuscules, avec le trait bas.
+11. **Le déclencheur** : toujours dans « Settings », « Trigger Events » (selon la version du tableau de
+    bord : « Triggers » › « Cron Triggers ») › « Add » › « Cron Triggers » ; choisis l’écriture « Cron »
+    et tape `*/15 * * * *` (toutes les 15 minutes) ; « Add », puis « Deploy » si Cloudflare le propose.
+12. **Vérifier** : publie l’appli, puis sur l’iPhone : Réglages › Appli › **Vérifier** (la nouvelle
+    version), Réglages › Synchroniser les appareils › **Rappel chaque jour**, **Autoriser**, puis **Envoyer
+    un essai** : la notification arrive en quelques secondes. Sinon, le message dit ce qui manque : « le
+    serveur n’a pas encore cette fonction » (étape 6), « il manque les clés VAPID » (étape 10, noms en
+    majuscules), « clés VAPID illisibles » (une clé mal copiée : refais les étapes 9 et 10). L’essai arrive
+    mais pas le rappel à son heure : c’est le déclencheur (étape 11) ; l’onglet « Logs » du programme
+    montre ses passages.
+
+Facultatif : la variable `VAPID_SUBJECT` (ordinaire, pas secrète) donne aux services de notifications un
+moyen de contact, sous la forme `https://…` ou `mailto:…` ; sans elle, le serveur donne l’adresse du site de
+l’appli. Changer les clés oblige à couper puis rallumer le rappel sur chaque appareil.
+
 Pour essayer sans Cloudflare, le même serveur tourne sur l’ordinateur (Node 22.13 ou plus) :
 `node outils/sync/serveur_local.mjs`, adresse `http://localhost:8787` (la progression s’y perd à
 l’arrêt, sauf avec `--base fichier.sqlite`). Son Whisper est factice : il rend toujours le même texte
-(`--whisper "你好。"`).
+(`--whisper "你好。"`). Il fabrique ses propres clés VAPID à chaque démarrage, et son service de notifications
+aussi est factice : il garde ce qu’il reçoit, sans rien afficher (voir `outils/sync/LISEZMOI.md`).
 
 
 ## 8. Installer une nouvelle version de l’appli

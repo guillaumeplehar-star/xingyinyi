@@ -11,7 +11,9 @@ côtés gardées, abandon suivi), apprentissage partagé (en pause sur un appare
 plus avancé en cas de conflit, abandon qui l'emporte), apprentissages terminés, document d'une version d'avant, règles
 de fusion de l'apprentissage et du test, ordre de « Ajoutés ici », hors ligne,
 synchronisation au démarrage et à la mise en arrière-plan, version plus récente refusée, copies du serveur, arrêt, code
-tapé que personne n'utilise, bouton Installer.
+tapé que personne n'utilise, bouton Installer ; rappel chaque jour (notification envoyée par le serveur : abonnement, plan
+du document, essai déchiffré, heure, déclencheur Cron, notification du service worker et Réviser au toucher, abonnement
+expiré, coupé avec la synchronisation).
 Lancer depuis la racine du dépôt :  py tests\\test_sync.py      (demande Node 22.13 ou plus)
 """
 import hashlib
@@ -76,10 +78,12 @@ def device(browser, errors, name, size, mobile, scheme="light"):
     return ctx, watch(ctx.new_page(), errors, name)
 
 
-def watch(page, errors, name):
+def watch(page, errors, name, expected=None):
     def on_console(m):
         # the server's 409 (a write on an old version, merged again) and the offline step are expected
-        if m.type in ("error", "warning") and not re.search(r"409|Conflict|ERR_INTERNET_DISCONNECTED|Failed to fetch|net::", m.text):
+        # (expected: messages this page expects too)
+        if m.type in ("error", "warning") and not re.search(r"409|Conflict|ERR_INTERNET_DISCONNECTED|Failed to fetch|net::", m.text) \
+                and not (expected and re.search(expected, m.text)):
             errors.append("%s %s: %s" % (name, m.type, m.text))
     page.on("console", on_console)
     page.on("pageerror", lambda e: errors.append("%s pageerror: %s" % (name, e)))
@@ -132,6 +136,55 @@ MERGES = """() => {
             stateFromDoc((({ learn, test, learnLog, ended, ...x }) => x)(d), st).learn.start],
   };
 }"""
+
+# the reminder: a push subscription made in the page (the browser's push service is not reachable here), whose address is
+# the fake push service of the local server (/__push/<name>); its private key stays in the page, to decrypt what arrives
+FAKE_PUSH = r"""() => {
+  const P = window.__push = { cur: null, n: 0, gone: [] };
+  const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  PushManager.prototype.getSubscription = async function () { return P.cur; };
+  PushManager.prototype.subscribe = async function (opt) {
+    const pair = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"]);
+    const pub = new Uint8Array(await crypto.subtle.exportKey("raw", pair.publicKey)), auth = crypto.getRandomValues(new Uint8Array(16));
+    const name = "c" + (++P.n), endpoint = syncCfg().url + "/__push/" + name, key = new Uint8Array(opt.applicationServerKey).slice().buffer;
+    const sub = { endpoint, options: { applicationServerKey: key, userVisibleOnly: opt.userVisibleOnly },
+      toJSON: () => ({ endpoint, expirationTime: null, keys: { p256dh: b64(pub), auth: b64(auth) } }),
+      unsubscribe: async () => { if (P.cur === sub) P.cur = null; P.gone.push(name); return true; } };
+    Object.assign(P, { cur: sub, name, priv: pair.privateKey, pub, auth });
+    return sub;
+  };
+}"""
+OPEN_PUSH = r"""async (body64) => {
+  const P = window.__push, body = Uint8Array.from(atob(body64), c => c.charCodeAt(0));
+  const enc = s => new TextEncoder().encode(s);
+  const cat = (...a) => { const o = new Uint8Array(a.reduce((n, x) => n + x.length, 0)); let i = 0; for (const x of a) { o.set(x, i); i += x.length; } return o; };
+  const hk = async (salt, ikm, info, n) => new Uint8Array(await crypto.subtle.deriveBits({ name: "HKDF", hash: "SHA-256", salt, info },
+    await crypto.subtle.importKey("raw", ikm, "HKDF", false, ["deriveBits"]), n * 8));
+  const salt = body.slice(0, 16), idlen = body[20], as = body.slice(21, 21 + idlen), ct = body.slice(21 + idlen);
+  const asKey = await crypto.subtle.importKey("raw", as, { name: "ECDH", namedCurve: "P-256" }, false, []);
+  const secret = new Uint8Array(await crypto.subtle.deriveBits({ name: "ECDH", public: asKey }, P.priv, 256));
+  const ikm = await hk(P.auth, secret, cat(enc("WebPush: info\0"), P.pub, as), 32);
+  const key = await crypto.subtle.importKey("raw", await hk(salt, ikm, enc("Content-Encoding: aes128gcm\0"), 16), "AES-GCM", false, ["decrypt"]);
+  const plain = new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: await hk(salt, ikm, enc("Content-Encoding: nonce\0"), 12) }, key, ct));
+  let end = plain.length - 1;
+  while (end > 0 && plain[end] === 0) end--;
+  return { delim: plain[end], msg: JSON.parse(new TextDecoder().decode(plain.slice(0, end))) };
+}"""
+
+
+def local_json(url, path, method="GET", data=None):
+    req = urllib.request.Request(url + path, method=method, data=None if data is None else json.dumps(data).encode("utf-8"),
+                                 headers={"Content-Type": "application/json"})
+    return json.loads(urllib.request.urlopen(req).read())
+
+
+def jwt_claims(auth):
+    import base64
+    m = re.fullmatch(r"vapid t=([\w-]+)\.([\w-]+)\.([\w-]+), k=([\w-]+)", auth or "")
+    if not m:
+        return {}, ""
+    part = m.group(2) + "=" * (-len(m.group(2)) % 4)
+    return json.loads(base64.urlsafe_b64decode(part)), m.group(4)
 
 
 def main():
@@ -601,6 +654,147 @@ def main():
             back_a, back_b = A.evaluate(CARDS, a3 + [x, y, u2]), B.evaluate(CARDS, a3 + [x, y, u2])
             check(back_a == back_b and back_a[a3[0]] == cards_a[a3[0]] and back_a[y] is None and back_a[u2] is None,
                   "copy taken back: both devices return to version 1", back_a)
+
+            # ------------------------------------------------------------ the daily reminder
+            print("== rappel chaque jour")
+            # the full Chromium (its new headless mode): the service worker may show notifications there
+            browser_c = p.chromium.launch(channel="chromium")
+            ctx_c = browser_c.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True, locale="fr-FR")
+            ctx_c.grant_permissions(["notifications"])
+            C = watch(ctx_c.new_page(), errors, "C", r"status of 404|status of 410")   # an old server, an expired subscription: expected
+            C.goto(url_a)
+            wait_ready(C)
+            C.evaluate(FAKE_PUSH)
+            C.click(".tab[data-view='settings']")
+            check(C.evaluate("() => document.querySelector('#sw-remind').disabled") and C.is_hidden("#remind-box") and
+                  "Demande un code commun" in nb(C.text_content("#remind-info")), "no code: the reminder waits for one", C.text_content("#remind-info"))
+            no_push = C.evaluate("""() => { const P = window.PushManager, ua = Object.getOwnPropertyDescriptor(Navigator.prototype, 'userAgent');
+                delete window.PushManager; renderRemind(); const pc = document.querySelector('#remind-info').textContent;
+                Object.defineProperty(navigator, 'userAgent', { get: () => 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)', configurable: true });
+                renderRemind(); const ios = document.querySelector('#remind-info').textContent;
+                delete navigator.userAgent; window.PushManager = P; renderRemind(); return [pc, ios]; }""")
+            check("Ce navigateur ne reçoit pas" in nb(no_push[0]) and "seulement dans l’appli installée sur l’écran d’accueil" in nb(no_push[1]),
+                  "no Web Push: why (in Safari on iPhone: the app installed on the home screen)", no_push)
+            C.fill("#sync-code", code)
+            C.click("[data-sync='join']")
+            C.wait_for_function("() => { const c = syncCfg(); return c && c.at > 0; }")
+            C.evaluate(FREEZE)
+            check(not C.evaluate("() => document.querySelector('#sw-remind').disabled") and C.evaluate("() => document.querySelector('#sw-remind').getAttribute('aria-checked')") == "false",
+                  "with a code: the switch, off at first")
+            info = nb(C.text_content("#remind-info"))
+            check("Cloudflare" in info and "fuseau horaire" in info and "mots à voir et à revoir" in info, "it says what it sends and what the server keeps", info)
+            # a server not deployed again: a clear message
+            C.route("**/rappel", lambda route: route.fulfill(status=404, content_type="application/json", headers={"Access-Control-Allow-Origin": "*"},
+                                                           body='{"error":"adresse inconnue"}'))
+            C.click("#sw-remind")
+            C.wait_for_function("() => document.querySelector('#toast').textContent.includes('redéployer')")
+            check(C.evaluate("() => !remindCfg().on") and C.is_hidden("#remind-box"), "an old server: « il faut le redéployer », the switch stays off",
+                  C.text_content("#toast"))
+            C.unroute("**/rappel")
+            C.wait_for_timeout(300)
+            # on: subscribed, the server told
+            C.click("#sw-remind")
+            C.wait_for_function("() => remindCfg().on && !remindBusy")
+            r = C.evaluate("() => ({ ...remindCfg(), cur: window.__push.cur && window.__push.cur.endpoint })")
+            check(r["cur"] and r["ep"] == r["cur"] and r["at"] == 19 * 60 and r["key"] == key_of(code) and r["tz"] == C.evaluate("() => Intl.DateTimeFormat().resolvedOptions().timeZone"),
+                  "on: subscribed, the server told (address, 19:00, the device's time zone)", r)
+            check(C.is_visible("#remind-box") and C.input_value("#remind-h") == "19" and C.input_value("#remind-m") == "0" and
+                  "Chaque jour à 19 h 00" in nb(C.text_content("#remind-status")), "the hour, the minutes, what happens", C.text_content("#remind-status"))
+            check("Rappel chaque jour à 19 h 00" in nb(C.text_content("#toast")), "a toast says it", C.text_content("#toast"))
+            key_srv = local_json(SURL, "/__push")["key"]
+            check(C.evaluate("() => { const k = window.__push.cur.options.applicationServerKey; return btoa(String.fromCharCode(...new Uint8Array(k))).replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/, ''); }") == key_srv,
+                  "subscribed with the server's public key")
+            plan = server_doc(SURL, code)["data"].get("plan") or {}
+            mine = C.evaluate("() => remindPlan(state.cards)")
+            check(plan.get("day") == mine["day"] and plan.get("voir") == mine["voir"] and plan.get("due") == mine["due"] and len(mine["due"]) == 14 and mine["voir"] > 0,
+                  "the server's document has the plan: words to see, words to review today and the next 13 days", (plan, mine))
+            check(C.evaluate("() => !('plan' in JSON.parse(localStorage.getItem('xingyinyi.sync-base')).doc)") and
+                  A.evaluate("async () => { await syncNow(false); return !('plan' in JSON.parse(localStorage.getItem('xingyinyi.sync-base')).doc); }"),
+                  "the plan is left out of the documents received: never a change to merge")
+            C.evaluate("() => document.querySelector('#remind-row').scrollIntoView()")
+            shot(C, "sync-07-rappel")
+            # « Envoyer un essai »: decrypted in the page, with the key it gave the server
+            local_json(SURL, "/__push", "PUT", {"clear": True})
+            C.click("[data-remind='test']")
+            C.wait_for_function("() => document.querySelector('#toast').textContent.includes('Essai envoyé')")
+            got = [g for g in local_json(SURL, "/__push")["got"] if g["to"] == r["ep"].rsplit("/", 1)[1]]
+            o = C.evaluate(OPEN_PUSH, got[-1]["body"]) if got else {}
+            msg = o.get("msg") or {}
+            body = nb(msg.get("body", ""))
+            want = ("%d mot" % mine["due"][0]) if mine["due"][0] else "Rien à revoir"
+            check(len(got) == 1 and o.get("delim") == 2 and msg.get("title") == "Révisions du jour" and want in body and "%d à voir" % mine["voir"] in body.replace("mots à voir", "à voir"),
+                  "the trial arrives, encrypted for this device: today's words to review and to see", (o, mine["due"][0], mine["voir"]))
+            claims, k = jwt_claims(got[-1]["headers"]["authorization"] if got else "")
+            check(k == key_srv and claims.get("aud") == SURL and claims.get("sub", "").startswith("http://127.0.0.1:") and got[-1]["headers"]["content-encoding"] == "aes128gcm",
+                  "signed with the server's VAPID key, for the push service's origin", (claims, k == key_srv))
+            # the hour: 7:30, then the cron of tomorrow 7:15 (nothing) and 7:30 (the reminder)
+            C.select_option("#remind-h", "7")
+            C.select_option("#remind-m", "30")
+            C.wait_for_function("() => remindCfg().at === 450 && !remindBusy && !remindPend")
+            check("Chaque jour à 7 h 30" in nb(C.text_content("#remind-status")), "7:30 chosen", C.text_content("#remind-status"))
+            local_json(SURL, "/__push", "PUT", {"clear": True})
+            at715, at730 = C.evaluate("() => [15, 30].map(m => { const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(7, m, 0, 0); return d.getTime(); })")
+            r715 = local_json(SURL, "/__cron", "POST", {"at": at715})
+            r730 = local_json(SURL, "/__cron", "POST", {"at": at730})
+            got = local_json(SURL, "/__push")["got"]
+            o = C.evaluate(OPEN_PUSH, got[-1]["body"]) if got else {}
+            check(r715["sent"] == 0 and r730["sent"] == 1 and len(got) == 1 and (o.get("msg") or {}).get("title") == "Révisions du jour",
+                  "the cron: tomorrow 7:15 nothing, 7:30 the reminder (the server told of the new hour)", (r715, r730, o))
+            # the service worker: a push shows the notification; touched, it opens Réviser
+            for _ in range(50):
+                if ctx_c.service_workers:
+                    break
+                C.wait_for_timeout(100)
+            cdp = ctx_c.new_cdp_session(C)
+            regs, vers = [], []
+            cdp.on("ServiceWorker.workerRegistrationUpdated", lambda e: regs.extend(e["registrations"]))
+            cdp.on("ServiceWorker.workerVersionUpdated", lambda e: vers.extend(e["versions"]))
+            cdp.send("ServiceWorker.enable")
+            for _ in range(30):
+                if any(not g["isDeleted"] for g in regs):
+                    break
+                C.wait_for_timeout(100)
+            reg_id = [g for g in regs if not g["isDeleted"]][-1]["registrationId"]
+            # a trusted push event, as the push service would deliver it (the service worker is started if it sleeps)
+            cdp.send("ServiceWorker.deliverPushMessage", {"origin": url_a.rstrip("/"), "registrationId": reg_id,
+                                                          "data": json.dumps(o.get("msg") or {}, ensure_ascii=False)})
+            notes = []
+            for _ in range(60):
+                notes = C.evaluate("async () => (await (await navigator.serviceWorker.ready).getNotifications()).map(n => [n.title, n.body, n.tag])")
+                if notes:
+                    break
+                C.wait_for_timeout(100)
+            check(len(notes) == 1 and notes[0][0] == "Révisions du jour" and notes[0][1] == (o.get("msg") or {}).get("body") and notes[0][2] == "rappel",
+                  "sw.js: a push event shows the notification (one at a time: tag « rappel »)", (notes, regs, [(v["registrationId"], v["status"], v["runningStatus"]) for v in vers]))
+            sw = ctx_c.service_workers[-1]
+            C.click(".tab[data-view='settings']")
+            sw.evaluate("() => self.registration.getNotifications().then(ns => ns.forEach(n => n.close())).then(() => openStudy())")
+            C.wait_for_function("() => !document.querySelector('#view-study').hidden")
+            check(C.is_visible("#view-study"), "touched: the app opens Réviser")
+            # a subscription the push service no longer knows; off; on again, then the sync stopped
+            C.click(".tab[data-view='settings']")
+            local_json(SURL, "/__push", "PUT", {"status": {r["ep"].rsplit("/", 1)[1]: 410}})
+            C.click("[data-remind='test']")
+            C.wait_for_function("() => document.querySelector('#toast').textContent.includes('Essai impossible')")
+            check("abonnement expiré" in nb(C.text_content("#remind-status")) and C.evaluate("() => document.querySelector('#remind-status').classList.contains('err')"),
+                  "an expired subscription: said, the server dropped it", C.text_content("#remind-status"))
+            C.click("#sw-remind")
+            C.wait_for_function("() => !remindCfg().on && !window.__push.cur")
+            check(C.is_hidden("#remind-box") and "Rappel coupé" in nb(C.text_content("#toast")), "off: unsubscribed here", C.text_content("#toast"))
+            C.click("#sw-remind")
+            C.wait_for_function("() => remindCfg().on && !remindBusy && !!window.__push.cur")
+            check(C.evaluate("() => remindCfg().at") == 450 and C.evaluate("() => window.__push.n") == 2, "on again: a new subscription, the same hour")
+            C.emulate_media(color_scheme="dark")
+            C.evaluate("() => document.querySelector('#remind-row').scrollIntoView()")
+            shot(C, "sync-08-rappel-sombre")
+            C.click("[data-sync='stop']")
+            C.click("[data-sync='stop-yes']")
+            C.wait_for_function("() => !window.__push.cur")
+            check(C.evaluate("() => !remindCfg().on") and C.evaluate("() => document.querySelector('#sw-remind').disabled"),
+                  "the sync stopped: the reminder too (unsubscribed, the server told)")
+            local_json(SURL, "/__push", "PUT", {"clear": True})
+            check(local_json(SURL, "/__cron", "POST", {"at": at730 + 86400000})["due"] == 0, "nothing sent any more")
+            browser_c.close()
 
             # ------------------------------------------------------------ stop, install
             print("== arrêter, installer")

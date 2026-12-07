@@ -752,6 +752,11 @@ input[type=range]{width:120px;accent-color:var(--accent)}
 .hear-key{font-size:calc(13px * var(--tz,1));color:var(--pencil);line-height:1.7}
 .hear-key .zh{font-size:calc(16px * var(--tz,1));line-height:1}
 .hear-note{font-size:calc(13px * var(--tz,1));color:var(--pencil);text-wrap:pretty}
+/* Réglages › Rappel chaque jour (renderRemind) */
+#remind-box{padding:4px 0 12px;border-bottom:1px solid var(--rule)}
+#remind-box .set{border-bottom:0;padding-bottom:4px}
+.remind-time{display:flex;align-items:center;gap:6px;flex:none}
+.remind-time select{border:1.5px solid var(--rule);background:var(--page);border-radius:10px;padding:6px 8px;min-height:36px;font-size:max(16px, calc(16px * var(--tz,1)))}
 .dia-you{margin-top:6px;padding:12px 0 4px;border-top:1px solid var(--rule)}
 .dia-you .hsk-opt{width:100%;margin:0 0 8px}
 .dia-m{width:100%;margin:0 0 8px}
@@ -1359,6 +1364,11 @@ try { applyLook((JSON.parse(localStorage.getItem("xingyinyi.v2")) || {}).setting
           <div class="t"><b id="lbl-hear">Vérifier ma prononciation en ligne</b><small id="hear-info"></small></div>
           <button type="button" class="switch" role="switch" id="sw-hear" aria-labelledby="lbl-hear" aria-describedby="hear-info" aria-checked="false"></button>
         </div>
+        <div class="set" id="remind-row">
+          <div class="t"><b id="lbl-remind">Rappel chaque jour</b><small id="remind-info"></small></div>
+          <button type="button" class="switch" role="switch" id="sw-remind" aria-labelledby="lbl-remind" aria-describedby="remind-info" aria-checked="false"></button>
+        </div>
+        <div id="remind-box" hidden></div>
       </section>
       <section class="sgroup">
         <p class="group-title">Sauvegarde</p>
@@ -1411,7 +1421,7 @@ const SYLL = new Set(("chuang shuang zhuang biang chang cheng chong chuai chuan 
 const LEGACY = ["阿姨","啊","矮","爱好","安静","把","班","搬","办法","办公室","半","帮忙","包","饱","北方","被","鼻子","比较","比赛","笔记本","必须","变化","别人","冰箱","不但","而且","菜单","参加","草","层","差","超市","衬衫","成绩","城市","迟到","除了","船","春","词典","聪明","打扫","打算","带","担心","蛋糕","当然","地","灯","地方","地铁","地图","电梯","电子邮件","东","冬","动物","短","段","锻炼","多么","饿","耳朵","发","发烧","发现","方便","放","放心","分","附近","复习","干净","感冒","感兴趣","刚才","个子","根据","跟","更","公斤","公园","故事","刮风","关","关系","关心","关于","国家","过","过去","还是","害怕","黑板","后来","护照","花","画","坏","欢迎","还","环境","换","黄河","回答","会议","或者","几乎","机会","极","记得","季节","检查","简单","见面","健康","讲","教","角","脚","接","街道","节目","节日","结婚","结束","解决","借","经常","经过","经理","久","旧","句子","决定","可爱","渴","刻","客人","空调","口","哭","裤子","筷子","蓝","老","离开","礼物","历史","脸","练习","辆","聊天","了解","邻居","留学","楼","绿","马","马上","满意","帽子","米","面包","明白","拿","奶奶","南","难","难过","年级","年轻","鸟","努力","爬山","盘子","胖","皮鞋","啤酒","瓶子","其实","其他","奇怪","骑","起飞","起来","清楚","请假","秋","裙子","然后","热情","认为","认真","容易","如果","伞","上网","生气","声音","世界","试","瘦","叔叔","舒服","树","数学","刷牙","双","水平","司机","太阳","特别","疼","提高","体育","甜","条","同事","同意","头发","突然","图书馆","腿","完成","碗","万","忘记","为","为了","位","文化","西","习惯","洗手间","洗澡","夏","先","相信","香蕉","向","像","小心","校长","新闻","新鲜","信用卡","行李箱","熊猫","需要","选择","要求","爷爷","一般","一边","一定","一共","一会儿","一样","一直","以前","音乐","银行","饮料","应该","影响","用","游戏","有名","又","遇到","元","愿意","月亮","越","站","张","长","着急","照顾","照片","照相机","只","只有","才","中间","中文","终于","种","重要","周末","主要","注意","自己","自行车","总是","嘴","最后","最近","作业"];
 const IS_PWA = true;
 const XH = 0.5078;
-const BUILD = "7 décembre 2026 à 0 h 53";
+const BUILD = "7 décembre 2026 à 13 h 05";
 
 /* ---------- utilities ---------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -3615,6 +3625,7 @@ function renderSettings() {
   renderGh();
   renderSync();
   renderHear();
+  renderRemind();
   $("#app-title").hidden = $("#app-row").hidden = !IS_PWA;
   $("#install-row").hidden = !installEvt;
   $("#app-version").textContent = BUILD ? `Version du ${BUILD}.` : "";
@@ -4984,7 +4995,7 @@ function checkDoc(doc) {
   if (!doc || typeof doc !== "object") return null;
   if ((doc.fmt || 1) > SYNC_FMT || (doc.sched || 1) > SCHED)
     throw Object.assign(new Error("la progression partagée vient d’une version plus récente de l’appli : mets cet appareil à jour (Réglages › Appli › Vérifier)"), { keep: true });
-  return doc;                                      // (a new SCHED will have to migrate an older document here, as normalizeState does)
+  return planLess(doc);                            // (a new SCHED will have to migrate an older document here, as normalizeState does)
 }
 function applyDoc(doc) {
   // (the caller has noted the document's lists first, noteLists: listsBehind must know them while mergeTel runs)
@@ -5094,7 +5105,7 @@ async function syncNow(manual) {
       const text = JSON.stringify(merged);
       if (text.length > 1e6) throw Object.assign(new Error(SYNC_ERRORS[413]), { keep: true });
       writePending(docHash(merged));
-      const put = await syncCall(cfg, "PUT", "", { v: rdoc ? remote.v : 0, data: merged });
+      const put = await syncCall(cfg, "PUT", "", { v: rdoc ? remote.v : 0, data: withPlan(merged) });
       if (!still()) return null;
       if (put.conflict) { remote = { v: put.v, doc: put.data || null }; continue; }
       result = { v: put.v, doc: merged };
@@ -5242,6 +5253,178 @@ async function copiesSheet() {
       } catch (x) { yes.disabled = false; toast("Copie impossible à reprendre : " + (x.message || x) + ".", 5000); }
     });
   }, true);
+}
+
+/* ---------- the daily reminder (Web Push from the sync server) ---------- */
+// Réglages › Rappel chaque jour: this device subscribes to notifications (Web Push; on iPhone only in the app installed on the
+// home screen, iOS 16.4 or later) and gives the sync server its address, the hour chosen and its time zone; the server's cron
+// (outils/sync/worker.mjs) sends the reminder at that hour with what the shared document says. remindPlan: the words to see
+// and to review, added to each document this device sends (syncNow) and left out of each one it receives (checkDoc): it is
+// never a change to merge. sw.js shows the notification and, touched, opens Réviser (message « rappel »).
+const RKEY = "xingyinyi.rappel";                   // {on, at (minutes after midnight), ep (the subscription's address), key (the code's), tz, err}; never in backups
+const REMIND_AT = 19 * 60, REMIND_DAYS = 14;
+const REMIND_OLD = "le serveur n’a pas encore cette fonction : il faut le redéployer (LISEZMOI, section 7.4)";
+const REMIND_DENIED = "notifications refusées sur cet appareil : autorise-les (iPhone : Réglages › Notifications › 形音义), puis réessaie";
+let remindBusy = false, remindPend = false, remindTried = "";
+function remindCfg() { try { const r = JSON.parse(localStorage.getItem(RKEY) || "null"); return r && typeof r === "object" ? r : {}; } catch (e) { return {}; } }
+function writeRemind(r) { try { localStorage.setItem(RKEY, JSON.stringify(r)); } catch (e) {} }
+function remindAt(r) { return Number.isInteger(r.at) && r.at >= 0 && r.at < 1440 ? r.at - (r.at % 15) : REMIND_AT; }
+function remindTz() { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"; } catch (e) { return "UTC"; } }
+function pushOK() { return "serviceWorker" in navigator && "PushManager" in window && "Notification" in window; }
+const remindTime = m => `${Math.floor(m / 60)}${NB}h${NB}${String(m % 60).padStart(2, "0")}`;
+function remindPlan(cards) {
+  // what the reminder says: the words to see (first pass) and, for today and each of the next days, the words to review by
+  // then (a missed word every day), on the active lists as the line counts them; null before the lists are in
+  if (!listsReady) return null;
+  const today = dayNum(), due = Array(REMIND_DAYS).fill(0), met = new Set();
+  let voir = 0;
+  for (const L of LISTS) {
+    if (!deckOn(L.id)) continue;
+    for (const w of L.words) {
+      if (met.has(w.id)) continue;
+      met.add(w.id);
+      const c = cards[w.id];
+      if (!c || (c.b === 0 && !c.k)) voir++;
+      else if (c.b === 0) due[0]++;
+      else if (c.d - today < REMIND_DAYS) due[Math.max(0, c.d - today)]++;
+    }
+  }
+  for (let i = 1; i < REMIND_DAYS; i++) due[i] += due[i - 1];
+  return { day: today, at: Date.now(), voir, due };
+}
+function withPlan(doc) { const plan = remindPlan(doc.cards || {}); return plan ? { ...doc, plan } : doc; }
+function planLess(doc) { const { plan, ...d } = doc; return d; }
+const remindBytes = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4)), c => c.charCodeAt(0));
+function sameBytes(a, b) { if (!a) return false; a = new Uint8Array(a); return a.length === b.length && a.every((x, i) => x === b[i]); }
+async function remindCall(cfg, method, suffix, body) {
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 20000);
+  let res, json = null;
+  try {
+    res = await fetch(cfg.url + "/p/" + cfg.key + "/rappel" + suffix, { method, cache: "no-store", signal: ctl.signal,
+      headers: body ? { "Content-Type": "application/json" } : {}, body: body ? JSON.stringify(body) : undefined });
+    json = await res.json();
+  } catch (e) { if (!res) throw new Error("pas de connexion avec le serveur"); }
+  finally { clearTimeout(timer); }
+  if (!res.ok) throw new Error(res.status === 404 && json && json.error === "adresse inconnue" ? REMIND_OLD : (json && json.error) || `erreur du serveur ${res.status}`);
+  return json || {};
+}
+function remindReg() {
+  return Promise.race([navigator.serviceWorker.ready, new Promise((ok, no) => setTimeout(() => no(new Error("service worker absent : recharge l’appli")), 10000))]);
+}
+async function remindSub(cfg, r) {
+  // this device subscribed (again) with the server's key, and the server told: its address, the hour, its time zone, its plan
+  const { key } = await remindCall(cfg, "GET", "");
+  const want = remindBytes(String(key || "")), reg = await remindReg();
+  let sub = await reg.pushManager.getSubscription();
+  if (sub && !sameBytes(sub.options && sub.options.applicationServerKey, want)) { await sub.unsubscribe().catch(() => {}); sub = null; }   // the server's keys changed
+  if (!sub) {
+    try { sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: want }); }
+    catch (e) { throw new Error("l’appareil refuse l’abonnement aux notifications" + (e && e.name ? ` (${e.name})` : "")); }
+  }
+  const j = sub.toJSON(), tz = remindTz(), at = remindAt(r), plan = remindPlan(state.cards);
+  await remindCall(cfg, "PUT", "", { sub: { endpoint: j.endpoint, keys: j.keys }, at, tz, ...(r.ep && r.ep !== j.endpoint ? { old: r.ep } : {}), ...(plan ? { plan } : {}) });
+  writeRemind({ ...remindCfg(), on: true, at: remindAt(remindCfg()), ep: j.endpoint, key: cfg.key, tz, err: "" });   // (an hour chosen meanwhile stays)
+}
+async function remindOn() {
+  // the switch: the permission asked first, while the touch still counts (Safari asks only then)
+  const cfg = syncCfg();
+  if (!cfg || !pushOK() || remindBusy) return;
+  remindBusy = true; renderRemind();
+  try {
+    const perm = Notification.permission === "granted" ? "granted"
+      : await new Promise(ok => { const p = Notification.requestPermission(ok); if (p && p.then) p.then(ok, () => ok("default")); });
+    if (perm !== "granted") throw new Error(perm === "denied" ? REMIND_DENIED : "notifications pas autorisées");
+    await remindSub(cfg, remindCfg());
+    toast(`Rappel chaque jour à ${remindTime(remindAt(remindCfg()))}. « Envoyer un essai » le montre tout de suite.`, 4000);
+  } catch (e) {
+    writeRemind({ ...remindCfg(), on: false, err: "" });
+    toast("Rappel impossible : " + (e.message || e) + ".", 6000);
+  } finally { remindBusy = false; renderRemind(); }
+}
+async function remindOff(cfg = syncCfg(), quiet = false) {
+  // off on this device: the server forgets it, and the push service too (an address it no longer knows: the server drops it anyway)
+  const r = remindCfg();
+  writeRemind({ ...r, on: false, err: "" }); renderRemind();
+  if (cfg && r.ep) await remindCall(cfg, "PUT", "", { endpoint: r.ep, off: true }).catch(() => {});
+  try { const reg = pushOK() && await remindReg(), sub = reg && await reg.pushManager.getSubscription(); if (sub) await sub.unsubscribe(); } catch (e) {}
+  if (!quiet) toast("Rappel coupé sur cet appareil.");
+}
+async function remindCheck() {
+  // at start, back online, a code changed: the subscription still there, and the server knows its address, code and time zone
+  const r = remindCfg(), cfg = syncCfg();
+  if (!r.on || remindBusy || !pushOK() || navigator.onLine === false) return;
+  if (!cfg) { remindOff(null, true); return; }
+  remindBusy = true;
+  try {
+    if (Notification.permission !== "granted") throw new Error(REMIND_DENIED);
+    const reg = await remindReg(), sub = await reg.pushManager.getSubscription();
+    if (!sub || sub.endpoint !== r.ep || r.key !== cfg.key || r.tz !== remindTz() || r.err) await remindSub(cfg, r);
+  } catch (e) { writeRemind({ ...remindCfg(), err: (e && e.message) || String(e) }); }
+  finally { remindBusy = false; renderRemind(); }
+}
+async function remindHour() {
+  // the hour or the minutes changed: told to the server (a change made meanwhile goes after)
+  const r = remindCfg(), cfg = syncCfg(), at = +$("#remind-h").value * 60 + +$("#remind-m").value;
+  writeRemind({ ...r, at });
+  if (!r.on || !cfg) return;
+  if (remindBusy) { remindPend = true; return; }
+  remindBusy = true; renderRemind();
+  try { await remindSub(cfg, remindCfg()); if (!remindPend) toast(`Rappel à ${remindTime(at)}.`); }
+  catch (e) { writeRemind({ ...remindCfg(), err: (e && e.message) || String(e) }); toast("Heure pas enregistrée sur le serveur : " + (e.message || e) + ".", 5000); }
+  finally { remindBusy = false; renderRemind(); if (remindPend) { remindPend = false; remindHour(); } }
+}
+async function remindTest(btn) {
+  const r = remindCfg(), cfg = syncCfg();
+  if (!r.on || !cfg || remindBusy) return;
+  remindBusy = true; renderRemind();
+  try {
+    await syncNow(false);                          // what changed here, on the server first
+    const plan = remindPlan(state.cards);
+    await remindCall(cfg, "POST", "/essai", { endpoint: r.ep, ...(plan ? { plan } : {}) });
+    writeRemind({ ...remindCfg(), err: "" });
+    toast("Essai envoyé : la notification arrive dans quelques secondes.", 4000);
+  } catch (e) {
+    writeRemind({ ...remindCfg(), err: (e && e.message) || String(e) });
+    toast("Essai impossible : " + (e.message || e) + ".", 6000);
+  } finally { remindBusy = false; renderRemind(); }
+}
+function renderRemind() {                         // Réglages › Rappel chaque jour
+  const sw = $("#sw-remind"), box = $("#remind-box"), r = remindCfg(), cfg = syncCfg(), ok = pushOK();
+  const denied = ok && Notification.permission === "denied", on = !!r.on && !!cfg && ok;
+  const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform || ""));
+  sw.disabled = !cfg || !ok || remindBusy || (denied && !on);
+  sw.setAttribute("aria-checked", String(on));
+  const why = !ok ? (ios ? "Sur iPhone, seulement dans l’appli installée sur l’écran d’accueil (iOS 16.4 ou plus). " : "Ce navigateur ne reçoit pas de notifications. ")
+    : !cfg ? "Demande un code commun (ci-dessus). " : denied && !on ? "Notifications refusées sur cet appareil : autorise-les dans ses réglages (iPhone : Réglages › Notifications › 形音义). " : "";
+  $("#remind-info").textContent = frTypo(why + "Une notification à l’heure choisie : les mots à voir et à revoir, le carnet d’erreurs. Le serveur de synchronisation l’envoie (Cloudflare, le compte de Guillaume) : il garde l’adresse de notification de cet appareil, l’heure et le fuseau horaire.");
+  box.hidden = !on;
+  if (!on) { box.innerHTML = ""; return; }
+  const at = remindAt(r);
+  if (!$("#remind-h", box)) {
+    const opt = (v, t) => `<option value="${v}">${t}</option>`;
+    box.innerHTML = `<div class="set"><div class="t"><b id="lbl-remind-at">Heure du rappel</b><small id="remind-tz"></small></div>
+      <span class="remind-time" role="group" aria-labelledby="lbl-remind-at"><select id="remind-h" aria-label="Heures">${Array.from({ length: 24 }, (x, h) => opt(h, h)).join("")}</select><span aria-hidden="true">h</span><select id="remind-m" aria-label="Minutes">${[0, 15, 30, 45].map(m => opt(m, String(m).padStart(2, "0"))).join("")}</select></span></div>
+      <p class="explain" id="remind-status" role="status"></p>
+      <div class="btnrow"><button type="button" class="btn" data-remind="test">Envoyer un essai</button></div>`;
+  }
+  for (const [id, v] of [["#remind-h", Math.floor(at / 60)], ["#remind-m", at % 60]]) { const el = $(id, box); if (document.activeElement !== el) el.value = String(v); }
+  $("#remind-tz", box).textContent = frTypo(`Heure de cet appareil (${remindTz().replace(/_/g, " ")}).`);
+  const st = $("#remind-status", box);
+  st.textContent = frTypo(remindBusy ? "Échange avec le serveur…" : r.err ? `Dernier essai : ${r.err}.`
+    : `Chaque jour à ${remindTime(at)}, même l’appli fermée, si l’appareil est allumé et en ligne. Toucher la notification ouvre Réviser.`);
+  st.classList.toggle("err", !!r.err && !remindBusy);
+  $("[data-remind='test']", box).disabled = remindBusy;
+  if (!remindBusy && cfg && r.key !== cfg.key && remindTried !== cfg.key) { remindTried = cfg.key; setTimeout(remindCheck, 0); }   // another code: the subscription follows it (once)
+}
+function bindRemind() {
+  $("#sw-remind").addEventListener("click", () => { if (remindCfg().on) remindOff(); else remindOn(); });
+  const box = $("#remind-box");
+  box.addEventListener("change", e => { if (e.target.closest("#remind-h, #remind-m")) remindHour(); });
+  box.addEventListener("click", e => { const b = e.target.closest("[data-remind='test']"); if (b) remindTest(b); });
+  // the notification touched while the app is open (sw.js): to Réviser
+  if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", e => { if (e.data && e.data.rappel && current !== "study") showView("study"); });
+  window.addEventListener("online", () => setTimeout(remindCheck, 2000));
+  setTimeout(remindCheck, 6000);
 }
 
 /* ---------- publish from the phone (GitHub API) ---------- */
@@ -8434,9 +8617,10 @@ function init() {
     if (a === "copies") copiesSheet();
     if (a === "stop") box.innerHTML = `<div class="confirm"><p>Arrêter la synchronisation sur cet appareil${NB}? Sa progression reste ici, et celle du serveur reste pour les autres appareils.</p><div class="btnrow"><button type="button" class="btn danger" data-sync="stop-yes">Arrêter</button><button type="button" class="btn" data-sync="cancel">Annuler</button></div></div>`;
     if (a === "cancel") box.innerHTML = "";
-    if (a === "stop-yes") { writeSyncCfg(null); writeBase(0, null); clearTimeout(syncTimer); syncTimer = 0; syncDirtyAt = 0; renderSettings(); toast("Synchronisation arrêtée sur cet appareil"); }
+    if (a === "stop-yes") { if (remindCfg().on) remindOff(syncCfg(), true); writeSyncCfg(null); writeBase(0, null); clearTimeout(syncTimer); syncTimer = 0; syncDirtyAt = 0; renderSettings(); toast("Synchronisation arrêtée sur cet appareil"); }
   });
   $("#sw-auto").addEventListener("click", () => { state.settings.autoAudio = !state.settings.autoAudio; save(); renderSettings(); });
+  bindRemind();
   $("#sw-hear").addEventListener("click", () => {
     if (!syncOn()) return;
     state.settings.hskHear = !state.settings.hskHear; save(); renderHear();
