@@ -21,6 +21,7 @@ Ce que contient le dossier :
 | `exos/hsk3.json`, `outils/exos.py` | les exercices au format du HSK 3 et les fiches sur l’ordre des mots (onglet HSK), et l’outil qui en ajoute |
 | `exos/oral4.json`, `outils/oral.py`, `outils/scenes.py` | l’oral du HSK 4 et les conversations (onglet HSK), l’outil qui en ajoute, les images |
 | `exos/gram4.json`, `outils/gram.py` | les fiches de grammaire du HSK 4 (onglet HSK), l’outil qui en ajoute |
+| `exos/mots4.json`, `outils/mots.py` | les mots qui se confondent et les classificateurs du HSK 4 (onglet HSK), l’outil qui en ajoute |
 | `exos/exam4.json`, `outils/exam4.py` | l’écoute et la lecture du HSK 4 (onglet HSK), les sujets de l’examen sur papier, l’outil qui en ajoute |
 | `exos/ecrit4.json`, `outils/ecrit.py`, `outils/scenes_ecrit.py` | l’atelier d’écriture du HSK 4 (onglet HSK), l’outil qui y ajoute des phrases et des textes, les images |
 | `fonts/` | polices LXGW WenKai et Andika (licence libre, voir `fonts/OFL.txt`) |
@@ -188,7 +189,7 @@ et télécharge une voix de bonne qualité.
   il sera fini à ton rythme, le rythme à tenir avant l’examen, le nombre de mots dans chaque seau
   et les révisions prévues sur la semaine. C’est aussi là que tu lances un **apprentissage**, une **évaluation**, un
   **test complet**, un test **nouveau sens** ou un **entraînement libre** (section 5).
-- **HSK** : les 400 caractères à savoir écrire à la main pour le HSK 4 (3.0), ses fiches de grammaire, l’écoute et la lecture, des textes à lire avec le dictionnaire, un atelier d’écriture, l’oral, un examen blanc sur papier et des
+- **HSK** : les 400 caractères à savoir écrire à la main pour le HSK 4 (3.0), ses fiches de grammaire, les mots qui se confondent et les classificateurs, l’écoute et la lecture, des textes à lire avec le dictionnaire, un atelier d’écriture, l’oral, un examen blanc sur papier et des
   conversations, les questions du HSK 3, partie par partie ou en examen blanc chronométré, et des fiches sur l’ordre des mots avec leurs
   phrases à remettre dans l’ordre ; en haut, le **carnet d’erreurs** fait revoir les questions ratées (section 5, « Les exercices HSK »).
 - **Affichage** : le **thème** (Automatique, qui suit le mode clair ou sombre de l’appareil, Cahier, Papier blanc,
@@ -587,6 +588,22 @@ construire, au choix :
 d’abord, puis les ratées. La correction donne la phrase à écouter et **La règle**. Les phrases sont originales, avec
 les caractères des niveaux 1 à 4 ; pour en ajouter : un lot au format décrit en tête de `outils/gram.py`, puis
 `py outils\gram.py ajouter mon-lot.txt`.
+
+**HSK 4 (3.0) : mots qui se confondent, classificateurs** : 53 groupes de caractères ou de mots qu’on mélange
+facilement, en trois familles :
+
+- **Caractères qui se ressemblent** : 已 et 己, 买 et 卖, 大, 太, 天 et 夫, 人, 入 et 八, 本, 末 et 未, 休 et 体… ;
+- **Même son, ou presque** : 在 et 再, 做, 作, 坐 et 座, 那 et 哪, 带 et 戴, 道 et 到… ;
+- **Sens proches** : 以后, 后来 et 然后, 又, 再 et 还, 刚 et 刚才, 一点儿 et 有点儿, 认识 et 知道, 会, 能 et
+  可以, 的, 地 et 得, 二 et 两, 不 et 没…
+
+et 31 classificateurs : pour compter les choses (一本书, 一辆车, 一件衣服, 一条裤子, 一张纸…) et les fois (次, 遍,
+趟, 顿, 场). Chaque groupe a sa fiche : la différence, des exemples à écouter, une faute à éviter, puis
+**S’entraîner** : ses phrases à compléter, en choisissant parmi deux à quatre mots (la traduction guide). La
+correction dit **pourquoi** et donne **La fiche**. **Tous les mots mélangés** et **Tous les classificateurs
+mélangés** tirent dix questions : celles ratées la dernière fois d’abord (cinq au plus), puis celles que tu n’as
+jamais faites. Les phrases sont originales, avec les caractères des niveaux 1 à 4 ; pour en ajouter : un lot au
+format décrit en tête de `outils/mots.py`, puis `py outils\mots.py ajouter mon-lot.txt`.
 
 **HSK 4 (3.0) : écoute et lecture** : les questions 1 à 64 de l’examen, au format du sujet d’exemple officiel, partie par
 partie (dix questions environ, celles que tu n’as pas encore faites d’abord, puis les ratées) :
