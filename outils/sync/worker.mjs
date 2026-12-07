@@ -72,6 +72,8 @@ function tables(db) {
 }
 const current = (db, k) => db.prepare("SELECT v, data FROM docs WHERE k = ?").bind(k).first();
 const docText = row => `{"v":${row.v},"data":${row.data}}`;
+const known = (db, k) => db.prepare("SELECT 1 AS x FROM docs WHERE k = ?").bind(k).first();   // a code that has a document
+const UNKNOWN = "code inconnu du serveur : synchronise d’abord cet appareil";
 
 function wavInfo(buf) {
   // a WAV of PCM, 16 bits, one or two channels: {sec, rate}, or null
@@ -88,17 +90,25 @@ function wavInfo(buf) {
   if (!fmt || fmt.tag !== 1 || fmt.bits !== 16 || fmt.ch < 1 || fmt.ch > 2 || fmt.rate < 8000 || fmt.rate > 48000 || !data) return null;
   return { sec: data / (fmt.rate * fmt.ch * 2), rate: fmt.rate };
 }
+const B64 = new TextEncoder().encode("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/");
 function base64(buf) {
-  const u = new Uint8Array(buf);
-  let s = "";
-  for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
-  return btoa(s);
+  // a recording in base64, by a table (btoa over a string of its bytes takes twice the CPU time, and a request has little)
+  const u = new Uint8Array(buf), n = u.length, out = new Uint8Array(Math.ceil(n / 3) * 4);
+  let i = 0, j = 0;
+  for (; i + 2 < n; i += 3) {
+    const x = (u[i] << 16) | (u[i + 1] << 8) | u[i + 2];
+    out[j++] = B64[x >> 18]; out[j++] = B64[(x >> 12) & 63]; out[j++] = B64[(x >> 6) & 63]; out[j++] = B64[x & 63];
+  }
+  if (i < n) {                                     // one or two bytes left: padded with =
+    const two = i + 1 < n, x = (u[i] << 16) | ((two ? u[i + 1] : 0) << 8);
+    out[j++] = B64[x >> 18]; out[j++] = B64[(x >> 12) & 63]; out[j++] = two ? B64[(x >> 6) & 63] : 61; out[j++] = 61;
+  }
+  return new TextDecoder().decode(out);
 }
 async function ear(req, env, k) {
   // what Whisper understood of a recording, for a code the server knows, within the limits of the day
   if (!env.AI) return send({ error: "reconnaissance vocale non liée (liaison Workers AI, variable AI)" }, 501);
-  if (!(await env.DB.prepare("SELECT 1 AS x FROM docs WHERE k = ?").bind(k).first()))
-    return send({ error: "code inconnu du serveur : synchronise d’abord cet appareil" }, 403);
+  if (!(await known(env.DB, k))) return send({ error: UNKNOWN }, 403);
   if (+(req.headers.get("Content-Length") || 0) > EAR_BYTES) return send({ error: "enregistrement trop long" }, 413);
   const buf = await req.arrayBuffer();
   if (buf.byteLength > EAR_BYTES) return send({ error: "enregistrement trop long" }, 413);
@@ -233,8 +243,13 @@ function cleanPlan(p) {
   return { day: p.day, at: Number.isFinite(p.at) ? p.at : Date.now(), voir: n(p.voir), due: p.due.map(n) };
 }
 async function docOfCode(env, k) {
-  const row = await env.DB.prepare("SELECT data FROM docs WHERE k = ?").bind(k).first();
-  try { return row ? JSON.parse(row.data) : null; } catch (e) { return null; }
+  // what remindText reads of a code's document: its plan, its days, its error notebook (SQLite takes them out: the whole
+  // document, up to 1 MB, would be parsed for so little); null without one
+  try {
+    const row = await env.DB.prepare("SELECT json_extract(data, '$.plan') AS plan, json_extract(data, '$.log') AS log, json_extract(data, '$.errs') AS errs FROM docs WHERE k = ?").bind(k).first();
+    const of = t => (typeof t === "string" ? JSON.parse(t) : null);
+    return row ? { plan: of(row.plan), log: of(row.log), errs: of(row.errs) } : null;
+  } catch (e) { return null; }
 }
 const gone = status => status === 404 || status === 410;     // the push service no longer knows this device
 async function remind(req, env, k, test) {
@@ -242,9 +257,8 @@ async function remind(req, env, k, test) {
   let v;
   try { v = await vapid(env); } catch (e) { return send({ error: "clés VAPID illisibles (secrets VAPID_PUBLIC et VAPID_PRIVATE du Worker)" }, 500); }
   if (!v) return send({ error: "rappel pas installé sur le serveur : il manque les clés VAPID (secrets VAPID_PUBLIC et VAPID_PRIVATE du Worker)" }, 501);
-  if (req.method !== (test ? "POST" : req.method === "GET" ? "GET" : "PUT")) return send({ error: "méthode refusée" }, 405);
-  if (!(await env.DB.prepare("SELECT 1 AS x FROM docs WHERE k = ?").bind(k).first()))
-    return send({ error: "code inconnu du serveur : synchronise d’abord cet appareil" }, 403);
+  if (test ? req.method !== "POST" : !["GET", "PUT"].includes(req.method)) return send({ error: "méthode refusée" }, 405);
+  if (!(await known(env.DB, k))) return send({ error: UNKNOWN }, 403);
   if (req.method === "GET") return send({ key: v.pub });
   const text = await req.text();
   let body = null;
@@ -307,15 +321,17 @@ async function remindAll(env, t) {
     try { L = localOf(t, row.tz); } catch (e) { continue; }
     if (row.last !== L.date && L.min >= row.at && L.min < row.at + REMIND_LATE) due.push([row, L]);
   }
-  const docs = new Map();
+  // the documents read once per code, the pushes sent together, what they did written in one batch
+  const docs = new Map(await Promise.all([...new Set(due.map(([row]) => row.k))].map(async k => [k, await docOfCode(env, k)])));
+  const got = await Promise.all(due.map(([row]) => pushTo(row, remindText(docs.get(row.k), t, row.tz), env, v)));
   let sent = 0;
-  for (const [row, L] of due) {
-    if (!docs.has(row.k)) docs.set(row.k, await docOfCode(env, row.k));
-    const status = await pushTo(row, remindText(docs.get(row.k), t, row.tz), env, v);
-    if (gone(status)) await env.DB.prepare("DELETE FROM rappels WHERE ep = ?").bind(row.ep).run();
-    else if (status >= 200 && status < 300) { sent++; await env.DB.prepare("UPDATE rappels SET last = ?, err = '' WHERE ep = ?").bind(L.date, row.ep).run(); }
-    else await env.DB.prepare("UPDATE rappels SET err = ? WHERE ep = ?").bind(String(status || "pas de réponse"), row.ep).run();   // tried again at the next cron
-  }
+  const writes = due.map(([row, L], i) => {
+    const status = got[i];
+    if (gone(status)) return env.DB.prepare("DELETE FROM rappels WHERE ep = ?").bind(row.ep);
+    if (status >= 200 && status < 300) { sent++; return env.DB.prepare("UPDATE rappels SET last = ?, err = '' WHERE ep = ?").bind(L.date, row.ep); }
+    return env.DB.prepare("UPDATE rappels SET err = ? WHERE ep = ?").bind(String(status || "pas de réponse"), row.ep);   // tried again at the next cron
+  });
+  if (writes.length) await env.DB.batch(writes);
   return { due: due.length, sent };
 }
 

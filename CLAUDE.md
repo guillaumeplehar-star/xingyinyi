@@ -31,7 +31,7 @@ compilation : `index.html` contient tout le HTML, le CSS et le JavaScript. C'est
 | `outils/version_appli.py` | À lancer après toute modification de l'appli (voir plus bas). |
 | `traits/`, `outils/traits.py` | Ordre des traits : `00.json`…`31.json` (caractère rangé par code % 32 → contours SVG des traits et lignes médianes, repère 1024 × 1024, y vers le haut, base à 900), `index.json` (version `v`), `ARPHICPL.TXT` (licence Arphic Public License, à garder telle quelle). Produits par `py outils\traits.py <graphics.txt>` depuis Make Me a Hanzi (github.com/skishore/makemeahanzi, fichier non gardé dans le dépôt) pour les caractères de `COVER`. |
 | `outils/cles.py` | Clés (部首) des caractères pour la recherche par clé : lit la base Unihan d'Unicode (`Unihan.zip` et `CJKRadicals.txt` de unicode.org, non gardés dans le dépôt ; licence Unicode) et réécrit la ligne `const CLES = …;` de `index.html` pour les caractères de `COVER` et de `decks/` ; le nombre de traits d'un caractère vient de `traits/` (Unihan compte 艹, 辶… comme les formes anciennes : 草 10 au lieu de 9), sinon traits de la clé + traits restants. Formes de côté (`FORMS` : 亻 pour 人…) et traits des formes simplifiées (`STROKES` : 艹 3, 辶 3, 阝 2…) fixés dans l'outil. |
-| `outils/sync/` | Serveur de synchronisation des appareils : `worker.mjs` (Cloudflare Worker + base D1 liée sous le nom `DB`, un document versionné par code, 409 sur une version dépassée, une copie par jour, 30 au plus ; `POST /p/<clé>/ecoute` : Whisper de Workers AI, liaison `AI`, pour la prononciation vérifiée en ligne, comptes du jour dans la table `ecoute`, limites `EAR_CALLS` et `EAR_MIN` ; rappel chaque jour : `GET`/`PUT /p/<clé>/rappel` (clé publique, abonnement, désabonnement), `POST /p/<clé>/rappel/essai`, table `rappels`, `scheduled` pour le déclencheur Cron `*/15 * * * *`, Web Push chiffré (RFC 8291, `pushBody`) et signé (VAPID, RFC 8292, `vapidAuth` ; secrets `VAPID_PUBLIC`, `VAPID_PRIVATE`, variable `VAPID_SUBJECT`) avec WebCrypto, texte `remindText` d'après `plan`, `log` et `errs` du document), `serveur_local.mjs` (le même avec `node:sqlite`, un Whisper factice, `--whisper`, `--sans-ia`, réglé par les tests sur `/__whisper`, des clés VAPID neuves, `--sans-vapid`, un faux service de notifications `/__push` et `/__cron` qui lance le déclencheur, pour les tests et pour essayer), `cles_vapid.mjs` (une paire de clés VAPID), `LISEZMOI.md` (adresses ; mise en place : `LISEZMOI.md` principal, section 7.4). |
+| `outils/sync/` | Serveur de synchronisation des appareils : `worker.mjs` (Cloudflare Worker + base D1 liée sous le nom `DB`, un document versionné par code, 409 sur une version dépassée, une copie par jour, 30 au plus ; `POST /p/<clé>/ecoute` : Whisper de Workers AI, liaison `AI`, pour la prononciation vérifiée en ligne, comptes du jour dans la table `ecoute`, limites `EAR_CALLS` et `EAR_MIN` ; rappel chaque jour : `GET`/`PUT /p/<clé>/rappel` (clé publique, abonnement, désabonnement), `POST /p/<clé>/rappel/essai`, table `rappels`, `scheduled` pour le déclencheur Cron `*/15 * * * *`, Web Push chiffré (RFC 8291, `pushBody`) et signé (VAPID, RFC 8292, `vapidAuth` ; secrets `VAPID_PUBLIC`, `VAPID_PRIVATE`, variable `VAPID_SUBJECT`) avec WebCrypto, texte `remindText` d'après `plan`, `log` et `errs` du document), `serveur_local.mjs` (le même avec `node:sqlite`, un Whisper factice, `--whisper`, `--sans-ia`, réglé par les tests sur `/__whisper`, des clés VAPID neuves, `--sans-vapid`, un faux service de notifications `/__push` et `/__cron` qui lance le déclencheur, pour les tests et pour essayer), `cles_vapid.mjs` (une paire de clés VAPID ; `makeVapid` aussi pour le serveur local et les tests), `LISEZMOI.md` (adresses ; mise en place : `LISEZMOI.md` principal, section 7.4). |
 | `tests/` | Tests Playwright (`test_seance.py`, `test_seaux.py`, `test_listes.py`, `test_dico.py`, `test_affichage.py` (onglet Affichage), `test_dessin.py` (recherche en dessinant et par clé), `test_tons.py` (tons d'un mot dit, voix de synthèse, micro simulé ; la série de dix mots, au micro et à l'oreille), `test_hsk.py` (onglet HSK, voix factice ; les caractères à la main et la dictée sur les vraies listes de `decks/` ; l'oral avec un micro simulé par Chromium ; l'atelier d'écriture ; la grammaire ; les mots qui se confondent et les classificateurs ; l'écoute et la lecture ; l'examen sur papier ; le carnet d'erreurs ; la lecture avec le dictionnaire ; la prononciation vérifiée en ligne, serveur local et Whisper factice ; le lexique du pinyin automatique), `test_sync.py` deux appareils et le serveur local, avec le test, l'apprentissage et le carnet d'erreurs partagés, et un troisième pour le rappel chaque jour (Chromium complet, `channel="chromium"`, qui seul montre les notifications ; abonnement imité dans la page, message déchiffré, événement `push` par CDP), aides communes dans `commun.py`) et `test_serveur_sync.mjs` (le serveur seul, Node) ; `tests/donnees/decks` est une copie figée des listes d'origine, avec les anciens champs `mode`/`parJour` (ne pas la synchroniser avec `decks/` ni la modifier). |
 | `LISEZMOI.md` | Guide de l'utilisateur, en français. À tenir à jour quand une fonction visible change. |
 
@@ -187,7 +187,7 @@ l'iPhone : Réglages › Appli › Vérifier. Le téléphone peut lui aussi écr
   `L.words` (objets de `DECK`, sans doublon), `L.fileIds` (ids du fichier seul), `w.lists`, `BYID`, `LISTBYID`,
   `FIXED`. `resolveRef` (un mot d'une liste figée d'abord), `refText` (renvoi le plus court qui ne peut désigner aucun
   autre mot du dictionnaire, mots du téléphone compris : caractères seuls, puis avec le pinyin, sinon l'id), `pyKey` (lecture, accents
-  ou chiffres), `wordIndex`. `deckOn`/`deckShown` (interrupteurs d'une liste), `onLine(w)` (mot d'une liste active :
+  ou chiffres), `wordIndex` (`deckIndex` : le même, gardé par `perDeck(f)` tant que `DECK` ne change pas ; `charWords` : caractère → mots). `deckOn`/`deckShown` (interrupteurs d'une liste), `onLine(w)` (mot d'une liste active :
   file, évaluation, apprentissage…), `mainList(w)` (sa première liste active : étiquette sous la carte, `listOf`),
   `shownWord`, `editable(L)` (pas figée), `setInList`/`inList`, `sameWords(h, p, not, loose)` (même lecture, sinon
   notée autrement : `sameReading`, 一/不 sans ton propre, `TONELESS` ; `loose` : un ton neutre vaut aussi tout ton, ce qui peut être
@@ -431,24 +431,25 @@ l'iPhone : Réglages › Appli › Vérifier. Le téléphone peut lui aussi écr
 - **Caractères à la main** (HSK 4, 3.0 ; en haut de l'onglet HSK, `handHomeHTML`) : partie `hand` (dans `HSK_ALL`, pas dans
   `HSK_KEYS` : ni examen blanc ni « Par partie »), `HANDS` (les 400 书写字 du programme de novembre 2025, vérifiés dans le PDF
   officiel : `h2` niveaux 1 et 2, `h3`, `h4`), `handPool(g)` (une question par caractère, id `"hand:" + caractère`, `at` : les
-  mots des listes `hsk30-1`…`hsk30-4` de son niveau ou d'avant dont la phrase peut le cacher, `handAt` ; `g` l'id d'un texte
+  mots des listes `hsk30-1`…`hsk30-4` de son niveau ou d'avant dont la phrase peut le cacher, `handAt` ; ces mots une fois chacun, au plus bas niveau : `hsk30Words`, aussi pour la dictée ; `g` l'id d'un texte
   modèle d'écriture : ses caractères, tous niveaux, cherchés à la demande), `handOrder` (ratés la dernière
   fois, cinq au plus, puis jamais écrits, autres ratés, réussis) ; page comme celles de `w2` (`w`, `c`), le caractère caché
   partout dans la phrase ; `handCheck` (`judgeInk` sur `hsk.pad`) : `run.ans` = le caractère (juste), celui lu ou `×`,
   `run.ink[question]` = `{s (traits en millièmes de la case), ok, n, want, read, miss, extra, like, close}` (`handInk`), gardés par
-  `cleanHskRun` ; `handCorrHTML`/`handFill` (dessin et modèle `traitHTML`, traits manquants `.ta.miss`), « Compter juste »
+  `cleanHskRun` ; `handCorrHTML`/`handFill` (dessin et modèle `traitHTML` : `handCmpHTML`, partagé avec la dictée, comme `handVerdict` ; traits manquants `.ta.miss`), « Compter juste »
   `count`, « Le réécrire » `redo` (`hsk.redo`, `hsk.ghost` : modèle pâle `.pad-ghost`, `recheck` juge sans compter) ;
   `handBack` : un résultat des exercices du HSK 4 (`HSK_NEW`) qu'une version d'avant a retiré revient d'une autre copie
   (`mergeDocs`, `reloadState`), genre par genre, sauf après « Tout effacer » (`keptCards`). Feuilles : `handSheets` (choix), `handPrint` (`#print`, montré par `@media print`
   seulement, `HAND_PAGE` caractères par page A4, `HAND_CELLS` cases par ligne ; `window.print`).
 - **Dictée** (HSK 4, 3.0 ; `dicHomeHTML`, sous les caractères à la main) : partie `dic` (dans `HSK_NEW`), `g` = un niveau de
   `DICS` (`dic1`…`dic4`) ou rien (tous). `dicList()` : les phrases d'exemple (`e`, `ep`, `ef`) des mots de `hsk30-1`…`hsk30-4`,
-  de `DIC_MIN` à `DIC_MAX` caractères, chacune une fois, au niveau de son mot (le plus bas), id `"dic:" + la phrase` ;
-  `dicPool(g)` (à la main : celles qui ont un caractère à écrire), `dicMake(w, c)` (`write` : places des caractères de `HANDS`
+  de `DIC_MIN` à `DIC_MAX` caractères, chacune une fois, au niveau de son mot (le plus bas), id `"dic:" + la phrase`, `lo` le plus bas niveau de ses caractères de `HANDS`
+  (`perDeck` ; `dicFit` garde d'une fois sur l'autre si une phrase et son pinyin s'alignent ; `dicById`) ;
+  `dicPool(g)` (à la main : celles qui ont un caractère à écrire, `dicWrites`), `dicMake(w, c)` (`write` : places des caractères de `HANDS`
   jusqu'au niveau `c`, au moins 2 ; les autres et la ponctuation donnés), `dicItem(p)` (page `{k, id, w l'id du mot, c}`).
   Voix : `dicPlay` (dite à l'ouverture de la page, `dicLive` ; « Réécouter » `DIC_PLAYS` fois, en mémoire `dic.plays` ; « Plus lent »
   `settings.hskDicLent`, débit × 0,6) ; sans voix (`tts.ok` faux) : `dicMute`, rien à écrire. `settings.hskDic` (propre à l'appareil,
-  choisi sur l'accueil, `data-hsk="d-mode"`) : `main`, chaque case dessinée sur `hsk.pad` (`dicPad`, `dicStroke` : `handInk` dans
+  choisi sur l'accueil, `hskSeg("dic", …)`, comme les autres choix de l'accueil : `HSK_SEG`) : `main`, chaque case dessinée sur `hsk.pad` (`dicPad` par `hskPadBind`, `dicStroke` : `handInk` dans
   `run.ink[id + "#" + n]`, n-ième case à écrire, `dic.n` la case en cours), jugée par `judgeInk` à « Vérifier » (`dicCheck`) :
   `run.ans[id]` = les caractères lus, un par case (`""` vide, `×` pas lu), « Compter juste » `d-count` ; `py`, le texte tapé
   (`run.txt`, `DIC_TXT`) devient `run.ans[id]` : `dicRead` (chiffres, 0 ou 5 et syllabe sans chiffre : neutre ; accents ; v et u: pour
@@ -465,13 +466,13 @@ l'iPhone : Réglages › Appli › Vérifier. Le téléphone peut lui aussi écr
   jugée par l'élève (1 ou 0). Le français est montré avant la réponse (il guide le choix), une fois seulement.
 - **Mots qui se confondent, classificateurs** (HSK 4, 3.0 ; `motsHomeHTML`, après la grammaire) : parties `conf` et `clf`
   (`MOTS`), `exos/mots4.json` ; ses fiches dans `HSK_FICHES` (`k` : leur partie ; `gr` : leur rangée, `MOTS_GROUPS`), `ficheRow`,
-  `hskFiche` (la même feuille, « phrases à compléter »). Une question comme `gq` (`opts[0]` juste, `hskRight`) : `motsQHTML` (le
-  français avant la réponse, les mots sur deux colonnes, `.mots-opts`), `motsCorrHTML` (« Pourquoi » : `x` ; « La fiche »).
-  `motsPick` (appelé par `hskPick`) : dix questions au plus, d'un groupe (`run.g`, gardé par `hskG`) ou de toute la partie, dans
+  `hskFiche` (la même feuille, « phrases à compléter »). Une question comme `gq` (`CHOOSE` : `opts[0]` juste, `hskRight`, `hskQHTML`, `hskCorrHTML`) : le
+  français avant la réponse, les mots sur deux colonnes (`.mots-opts`), « Pourquoi » (`x`) et « La fiche » à la correction.
+  `hskPick` : dix questions au plus, d'un groupe (`run.g`, gardé par `hskG`) ou de toute la partie, dans
   l'ordre de `handOrder` (ratées la dernière fois, cinq au plus, puis jamais faites, autres ratées, réussies), puis mélangées.
 - **Écriture** (HSK 4, 3.0 ; `wriHomeHTML`) : `WRIT` = `phr`, `txt` (`exos/ecrit4.json`), `ecr` (l'écriture blanche, `wriMock` :
   cinq `phr` et un `txt`, questions 65 à 70, `run.ends` 25 min qui courent aussi en arrière-plan). État dans `hskRun` :
-  `txt` (question → texte tapé, `WRI_MAX` ; enregistré 800 ms après la frappe, `wriKeep`), `crit` (points cochés), `shown`
+  `txt` (question → texte tapé, `WRI_MAX` ; enregistré 800 ms après la frappe, `hskKeepSoon`, ou tout de suite, `hskKeep`, comme la dictée), `crit` (points cochés), `shown`
   (le modèle de la page est montré ; écriture blanche : la copie est rendue, `wriEnd`), `ans` 1 ou 0 (jugement de l'élève).
   En mémoire (`wri`) : photos (`wriForget` dans `hskFinish`), chronomètre (`wriOpen` garde la page quand on revient d'un autre
   onglet), verrou d'écran (`wriAwake`, `WRI_AWAKE` 30 min au plus). `wriCheck` (texte tapé) : mot (`sep`), longueur, `WRI_LINK`
@@ -515,7 +516,7 @@ l'iPhone : Réglages › Appli › Vérifier. Le téléphone peut lui aussi écr
   de l'accueil : `readOn(home, fresh)` dans `renderHsk` (un exercice commencé le ferme), état en mémoire `rd` (`g` le genre,
   `id` le texte, `null` : la liste). `rdGo(g, id)` note `state.lus[id]` (ms ; `cleanLus`, `LUS_MAX` défini avant `loadState` ;
   partagé, `mergeDocs` garde le plus récent). Découpage : `rdCut` (à chaque caractère, le mot le plus long de `DECK`, `RD_LONG`,
-  par `rdIndex` = `wordIndex()`, refait quand `DECK` change : `rdSig`), `rdLoad` (phrases `RD_SENT`, pinyin aligné caractère par
+  par `deckIndex()`, le `wordIndex()` gardé tant que `DECK` ne change pas, `perDeck` ; refait quand `DECK` change : `rdSig`), `rdLoad` (phrases `RD_SENT`, pinyin aligné caractère par
   caractère par `alignHan`, sinon `rd.pyl` : le pinyin sous chaque phrase ou sous le texte), `rdTextHTML` (`.rs` phrase, `.rg`
   groupe insécable, `button.rw[data-i]` mot avec `.rp` pinyin et `.rz`, `.rx` ponctuation ; un seul `tabindex` 0, flèches,
   `rdKey`). Bulle `#rd-pop` (`rdShow(i)`, `rdPopHTML`, `rdFill`, `rdPlace` : `position: fixed`, gardée dans `#main` ; `rdClose`) :
@@ -542,7 +543,7 @@ l'iPhone : Réglages › Appli › Vérifier. Le téléphone peut lui aussi écr
   `diaSpeak` demandent alors les échantillons (`opt.pcm`), et `oralDone`/`diaDone` appellent `hearSend(q, prise, textes
   attendus, partie)` (`rep` : le texte ; `dia` : les réponses modèles `oral.o.r` ; `img`, `ask` : aucun) : les échantillons
   quittent la prise (lourds), `hearWav` (WAV 16 kHz, 16 bits, mono, silences du début et de la fin coupés, niveau relevé dix
-  fois au plus, `HEAR_MAX` secondes), `hearCall` (`POST /p/<clé>/ecoute` du serveur de synchronisation, requête simple sans
+  fois au plus, `HEAR_MAX` secondes), `hearCall` (`POST /p/<clé>/ecoute` du serveur de synchronisation par `serverCall`, comme `syncCall` et `remindCall`, requête simple sans
   `Content-Type` ; `HEAR_ERRORS` : 404 ou 405 = serveur pas redéployé, 501 = pas de liaison `AI`). `oral.heard` : question →
   `{st (wait, ok, err), text, err, want, kind, cmp}`, oublié avec les prises (`oralForget`) ; une réponse d'une prise remplacée
   n'agit plus. Affichage : `hearHTML(q)` (zone `aria-live` `[data-hear]`, sous le modèle de `rep`, `img`, `ask`, sous les
@@ -562,7 +563,7 @@ l'iPhone : Réglages › Appli › Vérifier. Le téléphone peut lui aussi écr
   (6 s après le démarrage, réseau retrouvé, code changé une fois par code `remindTried` : abonnement disparu, autre adresse,
   autre code, autre fuseau ou erreur : `remindSub` de nouveau), `remindHour` (un changement pendant un échange part après,
   `remindPend`), `remindTest` (synchronise, puis `POST …/rappel/essai`), `remindCall` (404 « adresse inconnue » : serveur pas
-  redéployé). Le texte, calculé par le serveur : `remindPlan(cards)` (`{day, at, voir, due}` : mots à voir des listes actives,
+  redéployé). Le texte, calculé par le serveur : `remindPlan(cards)` (`dueByDay`, comme les révisions prévues de Progrès ; `{day, at, voir, due}` : mots à voir des listes actives,
   `due[i]` mots à revoir le jour `day + i` au plus tard, ratés compris, 14 jours, `REMIND_DAYS` ; null avant les listes),
   ajouté à chaque document envoyé (`withPlan` dans `syncNow`) et retiré de chaque document reçu (`planLess` dans `checkDoc`) :
   ce n'est jamais un changement à fusionner, `docOf` et `mergeDocs` l'ignorent ; aussi envoyé avec l'abonnement et l'essai (le
@@ -627,8 +628,7 @@ l'iPhone : Réglages › Appli › Vérifier. Le téléphone peut lui aussi écr
   (`HSK_PARTS.err`, dans `HSK_NEW` pour `handBack`) : `hskStart` prend `errPages()` (dus, les plus anciens d'abord, une page
   par question ou groupe, `ERR_SET` = 20 questions environ, mélangées ; `errItem(q)` : la page d'une question, `null` si elle
   ne peut pas être posée ici : fichier pas arrivé, disparue, sujet gardé `papHeld`), chaque page corrigée tout de suite ;
-  `errEndHTML` (écran de fin : ce qu'est devenue chaque question), `errAgainHTML` (« Revoir encore »). `errMap()` (l'état peut
-  ne pas avoir `errs` : « Tout effacer »), `errNow()` (`{all, due, next, today}`), `errGist` (la question en une ligne),
+  `errEndHTML` (écran de fin : ce qu'est devenue chaque question), `errAgainHTML` (« Revoir encore »). `errNow()` (`{all, due, next, today}`), `errGist` (la question en une ligne),
   `errWhen`. Synchronisation : `errs` dans `docOf`, `stateFromDoc` (`has`), `reloadState` (fenêtre d'une version d'avant),
   `mergeDocs` (`mergeMap` et `errBoth` : l'étape la plus avancée, puis `d`, puis `at` ; `n` additionné depuis la base).
 - **Synchronisation des appareils** (Réglages › `#sync-box`, `renderSync`, `renderSyncStatus`, `syncJoin`, `copiesSheet`) :

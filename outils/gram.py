@@ -124,19 +124,36 @@ def read_batch(path):
         if part == "gram":
             lines.append((n, line))
         elif part == "gq" and line:
-            bits = [x.strip() for x in line.split(" | ")]
-            m = re.search(r"（([^（）]+)）", bits[0])
-            if len(bits) != 3 or not m:
-                raise ValueError("%s : phrase avec （mot） | traduction | mots faux" % at(n))
-            zh = bits[0]
-            out.append(("gq", {"g": "gram-" + fid, "zh": zh[:m.start()] + m.group(1) + zh[m.end():], "at": m.start(), "mot": m.group(1),
-                               "opts": [m.group(1)] + bits[2].split(), "fr": bits[1]}))
+            out.append(("gq", parse_choice(line, "gram-" + fid, at(n))))
         elif part == "gs" and line.startswith("ou "):
             out[-1][1].setdefault("alt", []).append(line[3:].strip())
         elif part == "gs" and line:
             out.append(("gs", {"g": "gram-" + fid, **exos.parse_block("w1", [line], at(n))}))
     close()
     return out
+
+
+def parse_choice(line, g, where, extra=(), form="phrase avec （mot） | traduction | mots faux"):
+    """A word to choose (grammar, outils/mots.py): « phrase avec （mot） | traduction | mots faux », then the fields extra:
+    {g, zh, at, mot, opts (the right one first), fr, …extra}."""
+    bits = [x.strip() for x in line.split(" | ")]
+    m = re.search(r"（([^（）]+)）", bits[0])
+    if len(bits) != 3 + len(extra) or not m or not bits[2]:
+        raise ValueError("%s : %s" % (where, form))
+    zh = bits[0]
+    return {"g": g, "zh": zh[:m.start()] + m.group(1) + zh[m.end():], "at": m.start(), "mot": m.group(1),
+            "opts": [m.group(1)] + bits[2].split(), "fr": bits[1], **dict(zip(extra, bits[3:]))}
+
+
+def check_choice(it, bad, chars, lo):
+    """A word to choose: at its place, lo to four different words (the right one first), all of the levels 1 to 4 (chars)."""
+    if it["zh"][it["at"]:it["at"] + len(it["mot"])] != it["mot"]:
+        bad("le mot n'est pas à sa place : %s" % it["zh"])
+    if not lo <= len(it["opts"]) <= 4 or len(set(it["opts"])) != len(it["opts"]) or it["opts"][0] != it["mot"]:
+        bad("%s mots différents, le juste d'abord : %s" % ("deux à quatre" if lo == 2 else "trois ou quatre", it["opts"]))
+    odd = "".join(sorted({c for w in it["opts"] for c in w if exos.HAN.match(c) and c not in chars}))
+    if odd:
+        bad("mots hors des niveaux 1 à 4 : %s" % odd)
 
 
 def same(old, it):
@@ -172,13 +189,7 @@ def problems(data):
         if it["zh"][-1] not in END:
             bad("la phrase finit par 。, ？ ou ！ : %s" % it["zh"])
         if part == "gq":
-            if it["zh"][it["at"]:it["at"] + len(it["mot"])] != it["mot"]:
-                bad("le mot n'est pas à sa place : %s" % it["zh"])
-            if not 3 <= len(it["opts"]) <= 4 or len(set(it["opts"])) != len(it["opts"]) or it["opts"][0] != it["mot"]:
-                bad("trois ou quatre mots différents, le juste d'abord : %s" % it["opts"])
-            odd = "".join(sorted({c for w in it["opts"] for c in w if exos.HAN.match(c) and c not in chars}))
-            if odd:
-                bad("mots hors des niveaux 1 à 4 : %s" % odd)
+            check_choice(it, bad, chars, 3)
         else:
             if "".join(it["blocs"]) != it["zh"].rstrip(END) or len(it["blocs"]) < 4:
                 bad("quatre blocs au moins, qui redonnent la phrase : %s" % it["zh"])

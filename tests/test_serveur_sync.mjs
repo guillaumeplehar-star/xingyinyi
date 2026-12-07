@@ -1,6 +1,7 @@
 // 形音义 : tests du serveur de synchronisation (outils/sync/worker.mjs), sans réseau : node tests/test_serveur_sync.mjs
 import { DatabaseSync } from "node:sqlite";
 import worker from "../outils/sync/worker.mjs";
+import { makeVapid } from "../outils/sync/cles_vapid.mjs";
 
 const sql = new DatabaseSync(":memory:");
 function statement(text, params = []) {
@@ -202,8 +203,7 @@ globalThis.fetch = async (url, init = {}) => {
   if (!st) throw new TypeError("fetch failed");
   return new Response(null, { status: st });
 };
-const vk = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
-const VAPID = { VAPID_PUBLIC: b64(await crypto.subtle.exportKey("raw", vk.publicKey)), VAPID_PRIVATE: (await crypto.subtle.exportKey("jwk", vk.privateKey)).d };
+const VAPID = await makeVapid();
 const KR = "e".repeat(64);
 env = { DB };
 clock = Date.parse("2026-12-07T10:00:00Z");      // 11:00 in Paris

@@ -1,7 +1,7 @@
 /* 形音义 : service worker.
    Réseau d’abord (4 s au plus), copie locale sinon : l’appli marche hors ligne et prend d’elle-même
    les listes de mots mises à jour dans decks/ dès qu’il y a du réseau. */
-const VERSION = "5f6b5bca73";
+const VERSION = "a3642201c9";
 const CACHE = "xingyinyi-" + VERSION;
 const CORE = ["index.html", "manifest.webmanifest", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png"];
 const EXTRA = ["fonts/andika-400-ext.woff2", "fonts/andika-400-latin.woff2", "fonts/andika-700-ext.woff2", "fonts/andika-700-latin.woff2", "fonts/wenkai.woff2", "decks/decks.json", "decks/perso.tsv", "decks/hsk3.tsv", "decks/hsk2.tsv", "decks/hsk1.tsv", "decks/hsk30-1.tsv", "decks/hsk30-2.tsv", "decks/hsk30-3.tsv", "decks/hsk4.tsv", "decks/hsk30-4.tsv", "decks/hsk5.tsv", "decks/hsk30-5.tsv", "decks/hsk6.tsv", "decks/hsk30-6.tsv", "exos/ecrit4.json", "exos/exam4.json", "exos/gram4.json", "exos/hsk3.json", "exos/mots4.json", "exos/oral4.json"];
@@ -64,7 +64,7 @@ self.addEventListener("push", event => {
 });
 function showReminder(m) {
   return self.registration.showNotification(String(m.title || "形音义"), {
-    body: String(m.body || "C’est l’heure de réviser."), tag: "rappel", icon: "icon-192.png", badge: "icon-192.png", data: { view: "study" } });
+    body: String(m.body || "C’est l’heure de réviser."), tag: "rappel", icon: "icon-192.png", badge: "icon-192.png" });
 }
 self.addEventListener("notificationclick", event => {
   event.notification.close();

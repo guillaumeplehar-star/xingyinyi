@@ -29,15 +29,17 @@ import urllib.request
 
 from playwright.sync_api import sync_playwright
 
-from commun import REPO, check, serve, fresh_copy, wait_ready, answer, shot, finish, nb
+from commun import REPO, UNSAFE_PORTS, check, serve, fresh_copy, wait_ready, answer, shot, finish, nb
 
 
 def free_port():
-    s = socket.socket()
-    s.bind(("127.0.0.1", 0))
-    port = s.getsockname()[1]
-    s.close()
-    return port
+    while True:
+        s = socket.socket()
+        s.bind(("127.0.0.1", 0))
+        port = s.getsockname()[1]
+        s.close()
+        if port not in UNSAFE_PORTS:            # (the page could not reach it)
+            return port
 
 
 def start_server():

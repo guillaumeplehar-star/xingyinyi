@@ -29,7 +29,6 @@ trois questions au moins par groupe, deux à quatre mots différents (le juste d
 phrase, pinyin, traductions et explications. Code 1 s'il y a un problème.
 """
 import os
-import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -38,7 +37,7 @@ FILE = os.path.join(REPO, "exos", "mots4.json")
 sys.path.insert(0, HERE)
 import ecrit  # noqa: E402, F401 (its words for the pinyin)
 import exos  # noqa: E402
-import gram  # noqa: E402, F401 (its words for the pinyin)
+import gram  # noqa: E402 (its words for the pinyin, the words to choose)
 import oral  # noqa: E402
 
 PARTS = ["mots", "conf", "clf"]
@@ -78,13 +77,7 @@ def read_batch(path):
         f = exos.parse_fiche("mots-" + gid, lines, at)
         out.append(("mots", {"id": f["id"], "k": k, "gr": gr, **{x: v for x, v in f.items() if x != "id" and (v or x in ("tag", "nom"))}}))
         for n, line in qs:
-            bits = [x.strip() for x in line.split(" | ")]
-            m = re.search(r"（([^（）]+)）", bits[0])
-            if len(bits) != 4 or not m or not bits[2]:
-                raise ValueError("%s : ? phrase avec （mot） | traduction | mots faux | pourquoi" % at(n))
-            zh = bits[0]
-            out.append((k, {"g": "mots-" + gid, "zh": zh[:m.start()] + m.group(1) + zh[m.end():], "at": m.start(), "mot": m.group(1),
-                            "opts": [m.group(1)] + bits[2].split(), "fr": bits[1], "x": bits[3]}))
+            out.append((k, gram.parse_choice(line, "mots-" + gid, at(n), ("x",), "? phrase avec （mot） | traduction | mots faux | pourquoi")))
     for n, raw in enumerate(open(path, encoding="utf-8-sig"), 1):
         line = raw.strip()
         if line.startswith("##"):
@@ -108,9 +101,7 @@ def read_batch(path):
     return out
 
 
-def same(old, it):
-    """Is it a new version of old (the same sentence)?"""
-    return old.get("zh") == it.get("zh") and old.get("g") == it.get("g")
+same = gram.same                                    # (a new version of a sentence: the same sentence)
 
 
 def problems(data):
@@ -137,19 +128,13 @@ def problems(data):
         met.add(it["zh"])
         if it["zh"][-1] not in END:
             bad("la phrase finit par 。, ？ ou ！ : %s" % it["zh"])
-        if it["zh"][it["at"]:it["at"] + len(it["mot"])] != it["mot"]:
-            bad("le mot n'est pas à sa place : %s" % it["zh"])
-        if not 2 <= len(it["opts"]) <= 4 or len(set(it["opts"])) != len(it["opts"]) or it["opts"][0] != it["mot"]:
-            bad("deux à quatre mots différents, le juste d'abord : %s" % it["opts"])
-        odd = "".join(sorted({c for w in it["opts"] for c in w if exos.HAN.match(c) and c not in chars}))
-        if odd:
-            bad("mots hors des niveaux 1 à 4 : %s" % odd)
+        gram.check_choice(it, bad, chars, 2)
         if part == "clf" and "个" in it["opts"][1:]:
             bad("个 parmi les mots faux : il va presque partout")
         if not it.get("x"):
             bad("explication manquante : %s" % it["zh"])
+    zhs = {x["zh"] for p in PARTS[1:] for x in data[p]}
     for part in PARTS[1:]:                          # a wrong word that makes another sentence of the file
-        zhs = {x["zh"] for p in PARTS[1:] for x in data[p]}
         for it in data[part]:
             for o in it["opts"][1:]:
                 if it["zh"][:it["at"]] + o + it["zh"][it["at"] + len(it["mot"]):] in zhs:

@@ -343,7 +343,7 @@ def dictation(browser, errors):
 
     print("the dictation: the home")
     home = page.evaluate("""() => { const s = [...document.querySelectorAll('#hsk-home .section')].find(x => /dictée/.test(x.querySelector('h2').textContent));
-        return s && [s.querySelectorAll('.hsk-part[data-part="dic"][data-g]').length, !!s.querySelector('.btn[data-part="dic"]:not([data-g])'), s.querySelector('[data-hsk="d-mode"][aria-checked="true"]').dataset.v, s.innerText]; }""")
+        return s && [s.querySelectorAll('.hsk-part[data-part="dic"][data-g]').length, !!s.querySelector('.btn[data-part="dic"]:not([data-g])'), s.querySelector('[data-dic][aria-checked="true"]').dataset.dic, s.innerText]; }""")
     check(home and home[0] == 4 and home[1] and home[2] == "main" and "0 sur" in nb(home[3]), "a row per level, all levels, by hand at first", home and home[:3])
     no_overflow(page, "dictation, the home")
 
@@ -451,8 +451,8 @@ def dictation(browser, errors):
     check("1 sur" in row and "1/3" in row, "the home: one sentence right", row)
 
     print("the dictation in pinyin")
-    page.click('[data-hsk="d-mode"][data-v="py"]')
-    check(page.evaluate("() => state.settings.hskDic") == "py" and page.get_attribute('[data-hsk="d-mode"][data-v="py"]', "aria-checked") == "true", "En pinyin: chosen")
+    page.click('[data-dic="py"]')
+    check(page.evaluate("() => state.settings.hskDic") == "py" and page.get_attribute('[data-dic="py"]', "aria-checked") == "true", "En pinyin: chosen")
     check(page.evaluate("() => !('hskDic' in docOf(state).settings) && !('hskDicLent' in docOf(state).settings)"), "the way of writing, this device's own (not shared)")
     page.click('.btn[data-part="dic"]')
     page.wait_for_selector("#dic-py")
@@ -577,7 +577,7 @@ def dictation(browser, errors):
     page.goto(url)
     wait_ready(page)
     open_hsk(page)
-    page.click('[data-hsk="d-mode"][data-v="py"]')
+    page.click('[data-dic="py"]')
     page.click('.hsk-part[data-part="dic"][data-g="dic3"]')
     page.wait_for_selector("#dic-py")
     check(page.evaluate("() => document.activeElement && document.activeElement.id") == "dic-py", "on a computer: the field ready")
@@ -819,9 +819,8 @@ def speaking(p, errors):
 
 def whisper(url, **set):
     """The fake Whisper of the local server: set it (text, fail, wait, off), or read its calls."""
-    import urllib.request
-    req = urllib.request.Request(url + "/__whisper", data=json.dumps(set).encode("utf-8") if set else None, method="PUT" if set else "GET")
-    return json.loads(urllib.request.urlopen(req, timeout=5).read())
+    from test_sync import local_json
+    return local_json(url, "/__whisper", "PUT", set) if set else local_json(url, "/__whisper")
 
 
 def speak_rep(page):
@@ -895,14 +894,14 @@ def hearing(p, errors):
         whisper(SURL, text="", wait=600)
         r = speak_rep(page)
         zh = r["t"]["zh"]
-        han = [i for i, c in enumerate(zh) if 0x4E00 <= ord(c) <= 0x9FFF]
-        check(len(han) > 20, "a text of more than 20 characters", zh)
+        hz = [i for i, c in enumerate(zh) if han(c)]
+        check(len(hz) > 20, "a text of more than 20 characters", zh)
         page.wait_for_selector(".hear")
         check("Whisper écoute" in page.inner_text(".hear"), "while Whisper listens: said so", page.inner_text(".hear"))
         page.wait_for_function("() => !document.querySelector('.hear').textContent.includes('écoute')")
         check("Rien de compris" in page.inner_text(".hear"), "nothing understood: said so", page.inner_text(".hear"))
         # what Whisper « understood » now: two characters left out, one heard as another, one more at the end
-        heard = zh[:han[1]] + zh[han[3]:han[8]] + "龘" + zh[han[8] + 1:] + "啊"
+        heard = zh[:hz[1]] + zh[hz[3]:hz[8]] + "龘" + zh[hz[8] + 1:] + "啊"
         whisper(SURL, text=heard)
         page.click('[data-hsk="o-open"]')            # « Recommencer »: said again
         page.wait_for_selector('#hsk-page [data-hsk="o-speak"]')
@@ -916,7 +915,7 @@ def hearing(p, errors):
         check(w["calls"] == 2 and last.get("language") == "zh" and last.get("rate") == 16000 and 0.5 < last.get("sec", 0) < 4,
               "the recording sent as a WAV of 16 kHz, its silence cut, Chinese asked", w)
         txt = nb(page.inner_text(".hear"))
-        n = len(han)
+        n = len(hz)
         marks = [page.locator(".hear .hear-cmp .h-miss").count(), page.locator(".hear .hear-cmp ruby.h-ko").count(), page.locator(".hear .hear-said .h-x").count()]
         check(marks == [2, 1, 1] and page.locator(".hear .hear-key .zh").count() == 3, "the characters left out, the one heard as another, the one too many; their key", marks)
         check("龘" in page.inner_text(".hear ruby.h-ko rt") and ("%d caractères entendus sur %d" % (n - 3, n)) in txt, "what Whisper wrote above it; the count", txt[:300])
@@ -956,7 +955,7 @@ def hearing(p, errors):
         page.wait_for_timeout(700)
         page.click('[data-hsk="o-turndone"]')
         page.wait_for_selector(".dia-you .hear .hear-score")
-        m = sum(1 for c in model if 0x4E00 <= ord(c) <= 0x9FFF)
+        m = sum(1 for c in model if han(c))
         txt = nb(page.inner_text(".dia-you .hear"))
         check(("%d caractères entendus sur %d" % (m, m)) in txt and "réponse modèle" in txt and page.locator(".hear :is(.h-miss,.h-ko,.h-tone,.h-x)").count() == 0,
               "the turn understood as its model: all heard", txt[:200])
@@ -2479,7 +2478,7 @@ def reading(browser, errors):
     page.click('#wform button[type="submit"]')
     page.wait_for_selector("#sheet", state="hidden")
     check(page.evaluate("(h) => state.custom.some(w => w.h === h && w.f === 'mot de la lecture')", words[u]), "the word added to the dictionary")
-    page.wait_for_function("(u) => !!rdIndex().get(rd.words[u].t)", arg=u)
+    page.wait_for_function("(u) => !!deckIndex().get(rd.words[u].t)", arg=u)
     page.click('#rd-text .rw[data-i="%d"]' % page.evaluate("(h) => rd.words.findIndex(p => p.t === h)", words[u]))
     page.wait_for_selector("#rd-pop:not([hidden])")
     check("mot de la lecture" in page.inner_text("#rd-pop"), "touched again: its sense")

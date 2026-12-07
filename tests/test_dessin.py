@@ -317,8 +317,8 @@ def main():
         check(lines["made"] == ["zhè", "", "yī"] and lines["senses"] == ["suffixe (椅子 = chaise ; 桌子 = table)", "autre", "encore"],
               "这儿 zhèr: zhè for 这, nothing for its 儿; 一起 yìqǐ, 一样 yíyàng: 一 yī; senses cut at ; or ； outside brackets",
               lines["made"] + lines["senses"])
-        zi = page.evaluate("""() => { """ + KEYS + """ DECK.push({ id: 'u-zi', h: '子', p: 'zi', f: 'suffixe de nom (椅子 = chaise ; 桌子 = table) ; autre' });
-            show('子'); const out = kline(document.querySelector('.kline[data-ch="子"]')); DECK.pop(); keysRender(CLES.findIndex(k => k[1] === '讠')); return out; }""")
+        zi = page.evaluate("""() => { """ + KEYS + """ const was = DECK; DECK = [...DECK, { id: 'u-zi', h: '子', p: 'zi', f: 'suffixe de nom (椅子 = chaise ; 桌子 = table) ; autre' }];
+            show('子'); const out = kline(document.querySelector('.kline[data-ch="子"]')); DECK = was; keysRender(CLES.findIndex(k => k[1] === '讠')); return out; }""")
         check(nb(zi[0]) == "zi / zǐ" and nb(zi[1]) == "suffixe de nom (椅子 = chaise ; 桌子 = table)",
               "子 a word alone (neutral zi): its reading first, even neutral, and its sense, then zǐ of the other words", zi)
         shot(page, "dessin-05-cle-yan")

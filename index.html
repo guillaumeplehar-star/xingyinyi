@@ -718,8 +718,8 @@ input[type=range]{width:120px;accent-color:var(--accent)}
 .field-l{margin:14px 0 6px;font-size:calc(13px * var(--tz,1));font-weight:700}
 .hand-list{margin:14px 0 0;font-family:var(--zh);font-size:calc(19px * var(--tz,1));line-height:1.5;max-height:30vh;overflow-y:auto}
 /* grammar: the groups of fiches, the French that guides, the words to choose */
-.gram-groups{margin:12px 0}
-.gram-group summary small{color:var(--faint);margin-left:6px}
+.gram-groups,.mots-groups{margin:12px 0}
+.gram-group summary small,.err-group summary small,.mots-group summary small{color:var(--faint);margin-left:6px}
 .gram-fr{margin:-6px 0 14px}
 .gram-fr.big{margin:0 0 14px;font-size:calc(19px * var(--tz,1));line-height:1.45;text-wrap:pretty}
 .hsk-pool span.bloc{display:inline-block}
@@ -727,7 +727,6 @@ input[type=range]{width:120px;accent-color:var(--accent)}
 .err-box.quiet h2{color:var(--pencil);font-size:calc(16px * var(--tz,1))}
 .err-now{margin:0 0 10px}
 .err-groups{margin:12px 0 0}
-.err-group summary small{color:var(--faint);margin-left:6px}
 .err-list{list-style:none;margin:0 0 8px;padding:0}
 .err-list li{display:flex;flex-direction:column;gap:1px;padding:6px 0;border-top:1px dashed var(--rule);font-size:calc(14px * var(--tz,1))}
 .err-q .zh{font-size:calc(17px * var(--tz,1));line-height:1.4}
@@ -735,8 +734,6 @@ input[type=range]{width:120px;accent-color:var(--accent)}
 .err-q small.zh{font-size:calc(14px * var(--tz,1))}
 /* words mixed up, measure words: the words to choose side by side */
 .mots-opts{grid-template-columns:repeat(2,minmax(0,1fr))}
-.mots-groups{margin:12px 0}
-.mots-group summary small{color:var(--faint);margin-left:6px}
 .mots-groups+.btnrow{margin-bottom:6px}
 /* writing: the word of a picture, the text typed and its checks, the cells of the sheet, the photo, the list to tick */
 .wri-mot{margin:0 0 12px;font-family:var(--zh);font-size:calc(34px * var(--tz,1));line-height:1.3;text-align:center;max-width:520px}
@@ -1520,7 +1517,7 @@ const SYLL = new Set(("chuang shuang zhuang biang chang cheng chong chuai chuan 
 const LEGACY = ["阿姨","啊","矮","爱好","安静","把","班","搬","办法","办公室","半","帮忙","包","饱","北方","被","鼻子","比较","比赛","笔记本","必须","变化","别人","冰箱","不但","而且","菜单","参加","草","层","差","超市","衬衫","成绩","城市","迟到","除了","船","春","词典","聪明","打扫","打算","带","担心","蛋糕","当然","地","灯","地方","地铁","地图","电梯","电子邮件","东","冬","动物","短","段","锻炼","多么","饿","耳朵","发","发烧","发现","方便","放","放心","分","附近","复习","干净","感冒","感兴趣","刚才","个子","根据","跟","更","公斤","公园","故事","刮风","关","关系","关心","关于","国家","过","过去","还是","害怕","黑板","后来","护照","花","画","坏","欢迎","还","环境","换","黄河","回答","会议","或者","几乎","机会","极","记得","季节","检查","简单","见面","健康","讲","教","角","脚","接","街道","节目","节日","结婚","结束","解决","借","经常","经过","经理","久","旧","句子","决定","可爱","渴","刻","客人","空调","口","哭","裤子","筷子","蓝","老","离开","礼物","历史","脸","练习","辆","聊天","了解","邻居","留学","楼","绿","马","马上","满意","帽子","米","面包","明白","拿","奶奶","南","难","难过","年级","年轻","鸟","努力","爬山","盘子","胖","皮鞋","啤酒","瓶子","其实","其他","奇怪","骑","起飞","起来","清楚","请假","秋","裙子","然后","热情","认为","认真","容易","如果","伞","上网","生气","声音","世界","试","瘦","叔叔","舒服","树","数学","刷牙","双","水平","司机","太阳","特别","疼","提高","体育","甜","条","同事","同意","头发","突然","图书馆","腿","完成","碗","万","忘记","为","为了","位","文化","西","习惯","洗手间","洗澡","夏","先","相信","香蕉","向","像","小心","校长","新闻","新鲜","信用卡","行李箱","熊猫","需要","选择","要求","爷爷","一般","一边","一定","一共","一会儿","一样","一直","以前","音乐","银行","饮料","应该","影响","用","游戏","有名","又","遇到","元","愿意","月亮","越","站","张","长","着急","照顾","照片","照相机","只","只有","才","中间","中文","终于","种","重要","周末","主要","注意","自己","自行车","总是","嘴","最后","最近","作业"];
 const IS_PWA = true;
 const XH = 0.5078;
-const BUILD = "7 décembre 2026 à 18 h 46";
+const BUILD = "7 décembre 2026 à 23 h 14";
 
 /* ---------- utilities ---------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -1694,12 +1691,12 @@ const LEARN_LOG_MAX = 100, ENDED_MAX = 40;        // learnings finished kept for
 const TONE_LOG_MAX = 100;                          // series of Tes tons kept (HSK tab: the pairs of tones least right)
 const HSK_KEYS = ["e2", "e3", "e4", "l1", "l2", "l3", "w1", "w2"], HSK_LOG_MAX = 200;   // the parts of the HSK 3 exercises (HSK_PARTS); results kept
 const LUS_MAX = 1000;                              // texts read kept (Lecture avec le dictionnaire, cleanLus: before loadState)
-const HSK_NEW = ["hand", "rep", "img", "ask", "dia", "oral", "phr", "txt", "ecr", "gq", "gs", "gram", "t1", "t2", "t3", "t4", "r1", "r2", "r3", "r4", "r5", "ex4", "pap", "dic", "conf", "clf"];
+const HSK_NEW = ["hand", "rep", "img", "ask", "dia", "oral", "phr", "txt", "ecr", "gq", "gs", "gram", "t1", "t2", "t3", "t4", "r1", "r2", "r3", "r4", "r5", "ex4", "pap", "dic", "conf", "clf", "err"];
 // HSK 4 (3.0), not in the HSK 3 mock exam: the characters by hand; speaking (a text to say again, a picture, a question, a
 // conversation; a mock speaking test); writing (a sentence, a text; a mock writing test); grammar (a word to choose, a sentence to
 // build; a fiche's questions, or of every fiche); listening (two dialogues, two texts), reading (two sorts of words to place, two of
-// texts, sentences to place), and their mock exam; the exam on paper; the dictation; words that look or sound alike, measure words
-HSK_NEW.push("err");                               // the error notebook's series (state.errs), its questions of every part
+// texts, sentences to place), and their mock exam; the exam on paper; the dictation; words that look or sound alike, measure words;
+// the error notebook's series (state.errs), its questions of every part
 const HSK_EXAM = { exam: 3, ex4: 2, pap: 4 };      // the mock exams in the results, how many marks each has
 const PAP_PH = ["ecoute", "report", "lecture", "ecriture", "fin", "saisie"];   // the exam on paper: its phases (PAP)
 const WRIT = ["phr", "txt"], WRI_MAX = 2000;       // written (exos/ecrit4.json), judged by the learner; characters kept of a text typed
@@ -1715,7 +1712,7 @@ const DEFAULTS = { evalSize: 20, learnSize: 20, startFace: 0, autoAudio: true, r
   listOrder: [],                                   // Réglages › Listes: the lists' ids in the order of the first pass (inOrder); [] = the files' order
   theme: "auto", textSize: "m", zhFont: "kai", grid: "tian", pinyinNum: false, tonePalette: "app", motion: "auto", compact: false };   // Affichage: LOOK
 let storageOK = true, migratedV1 = false, migratedSched = false;
-function freshState() { return { v: 2, sched: SCHED, settings: { ...DEFAULTS, delays: [...DELAYS], listOrder: [] }, cards: {}, edits: {}, custom: [], lists: [], tel: [], listEdits: {}, sent: {}, decks: {}, log: {}, moved: {}, test: null, learn: null, learnLog: [], ended: [], hskLog: [], hskRun: null, toneLog: [], lus: {} }; }
+function freshState() { return { v: 2, sched: SCHED, settings: { ...DEFAULTS, delays: [...DELAYS], listOrder: [] }, cards: {}, edits: {}, custom: [], lists: [], tel: [], listEdits: {}, sent: {}, decks: {}, log: {}, moved: {}, test: null, learn: null, learnLog: [], ended: [], hskLog: [], hskRun: null, toneLog: [], errs: {}, lus: {} }; }
 const strs = a => (Array.isArray(a) ? a.filter(x => typeof x === "string") : []);
 const stamp = x => Math.max(0, Math.round(+x) || 0);   // a time in ms (0: unknown)
 function newStart(st) {
@@ -1759,12 +1756,11 @@ function normalizeState(s) {
   st.settings.evalSize = Math.max(5, Math.min(100, Math.round(+st.settings.evalSize) || DEFAULTS.evalSize));
   st.settings.learnSize = Math.max(5, Math.min(50, Math.round(+st.settings.learnSize) || DEFAULTS.learnSize));
   for (const [k, a] of [["theme", LOOK.themes], ["zhFont", LOOK.zh], ["grid", LOOK.grid], ["tonePalette", LOOK.tones], ["motion", LOOK.motion],
-    ["hskWrite", ["main", "clavier"]], ["hskTalk", ["pas", "suite"]], ["hskPen", ["papier", "ecran"]], ["hskBook", ["papier", "ecran"]], ["hskGram", ["ordre", "trad"]]])
+    ["hskWrite", ["main", "clavier"]], ["hskTalk", ["pas", "suite"]], ["hskPen", ["papier", "ecran"]], ["hskBook", ["papier", "ecran"]], ["hskGram", ["ordre", "trad"]], ["hskDic", ["main", "py"]]])
     if (!a.includes(st.settings[k])) st.settings[k] = DEFAULTS[k];
-  if (!["main", "py"].includes(st.settings.hskDic)) st.settings.hskDic = DEFAULTS.hskDic;
-  st.settings.hskDicLent = !!st.settings.hskDicLent;
   if (!(st.settings.textSize in LOOK.text)) st.settings.textSize = DEFAULTS.textSize;
-  st.settings.pinyinNum = !!st.settings.pinyinNum; st.settings.compact = !!st.settings.compact; st.settings.hskHear = st.settings.hskHear === true;
+  for (const k of ["pinyinNum", "compact", "hskDicLent"]) st.settings[k] = !!st.settings[k];
+  st.settings.hskHear = st.settings.hskHear === true;
   st.settings.listOrder = [...new Set(strs(st.settings.listOrder))];
   st.log = s.log && typeof s.log === "object" ? s.log : {};
   const obj = o => (o && typeof o === "object" ? o : {});
@@ -2077,6 +2073,13 @@ function inOrder(lists, order) {
 function pyKey(p) { return parsePinyin(p).filter(t => t.s).map(t => fold(t.s) + (t.t || 5)).join(""); }   // tu2shu1guan3, from either spelling
 function fixedWord(w) { return !!w && FIXED.has(w.home); }
 function wordIndex() { const m = new Map(); for (const w of DECK) { const a = m.get(w.h); if (a) a.push(w); else m.set(w.h, [w]); } return m; }
+function perDeck(f) { let d = null, v; return () => (d === DECK ? v : (d = DECK, v = f())); }   // f(), kept until DECK changes
+const deckIndex = perDeck(wordIndex);              // the words of the dictionary by their characters (not to be changed)
+const charWords = perDeck(() => {                 // a character -> the words of the dictionary that have it, in DECK's order
+  const m = new Map();
+  for (const w of DECK) for (const c of new Set(w.h || "")) { const ws = m.get(c); if (ws) ws.push(w); else m.set(c, [w]); }
+  return m;
+});
 function resolveRef(r, index) {
   // A row that points to a word: its id, or its characters (and pinyin); a word of an HSK list comes first.
   if (r.h.includes(":")) return BYID.has(r.h) ? r.h : null;
@@ -3627,11 +3630,7 @@ function renderProgress() {
     : sp ? "Un seul mot est connu dans un ou deux sens : le test le pose dans ceux qui lui manquent. √ : le sens devient connu ; × : le mot retourne au seau 0 et perd tous ses sens."
     : "Aucun mot n’est connu dans un ou deux sens pour l’instant.");
 
-  const fc = Array(7).fill(0);                    // today: missed and due words; then the words due that day
-  for (const w of words) {
-    if (missed(w.id)) fc[0]++;
-    else if (bucketOf(w.id) > 0) { const d = card(w.id).d - today; if (d < 7) fc[Math.max(0, d)]++; }
-  }
+  const fc = dueByDay(state.cards, 7).due;        // today: missed and due words; then the words due that day
   const fl = fc.map((_, d) => d === 0 ? "auj." : d === 1 ? "dem." : fmtShort.format(dateOfDay(today + d)));
   drawCols($("#forecast"), $("#forecast-axis"), $("#forecast-detail"), fc, fl,
     d => `${dayLabel(today + d, today).replace(/^./, c => c.toUpperCase())}${NB}: ${plural(fc[d], "mot", "mots")} à revoir`);
@@ -4279,11 +4278,9 @@ function keysRender(at = keyAt) {
     for (const [n, keys] of rows) html += `<div class="kgroup"><span class="kt num" aria-hidden="true">${n}</span><div class="kkeys">${keys}</div></div>`;
     $("#keys-hint").textContent = frTypo("Choisis la clé du caractère (rangées par nombre de traits), puis le caractère.");
   } else {
-    const [, forms, , by] = CLES[keyAt], words = new Map();
-    for (const cs of Object.values(by)) for (const c of cs) words.set(c, []);
-    for (const w of DECK) for (const c of new Set(w.h || "")) { const ws = words.get(c); if (ws) ws.push(w); }
+    const [, forms, , by] = CLES[keyAt], words = charWords();
     const tones = state.settings.toneColors ? " tones" : "";
-    html = Object.entries(by).flatMap(([n, cs]) => [...cs].map(c => [c, +n, words.get(c)])).filter(x => x[2].length)
+    html = Object.entries(by).flatMap(([n, cs]) => [...cs].map(c => [c, +n, words.get(c) || []])).filter(x => x[2].length)
       .sort((a, b) => a[1] - b[1] || b[2].length - a[2].length)   // the most used first
       .map(([c, n, ws]) => keyCharHTML(c, n, ws, tones)).join("");
     $("#keys-hint").textContent = frTypo(`Clé ${forms[0]} : ses caractères, du moins au plus de traits. Touche le bon : il s’ajoute à la recherche.`);
@@ -4469,10 +4466,8 @@ function wordSheet(id) {
       });
       body.addEventListener("click", e => {
         const sw = e.target.closest("[data-inl]"); if (!sw) return;
-        const on = sw.getAttribute("aria-checked") !== "true", L = LISTBYID.get(sw.dataset.inl);
-        setInList(sw.dataset.inl, id, on); save(); rebuildDeck(); afterDeckChange();
+        toggleInList(LISTBYID.get(sw.dataset.inl), w, sw.getAttribute("aria-checked") !== "true");
         sw.setAttribute("aria-checked", String(inList(sw.dataset.inl, id)));
-        toast(on ? `« ${w.h} » ajouté à ${L.nom}` : `« ${w.h} » retiré de ${L.nom}`);
       });
     }, false, id);
 }
@@ -4573,6 +4568,10 @@ function bindForm(body, w, onSave) {
   if (r) r.addEventListener("click", () => { delete state.edits[w.id]; save(); rebuildDeck(); closeSheet(); afterDeckChange(); toast("Version de la liste rétablie"); });
 }
 function inList(listId, wordId) { const L = LISTBYID.get(listId); return !!L && L.words.some(w => w.id === wordId); }
+function toggleInList(L, w, on) {                // the word w put in the list L, or taken out (its sheet, the reader), and said
+  setInList(L.id, w.id, on); save(); rebuildDeck(); afterDeckChange();
+  toast(on ? `« ${w.h} » ajouté à ${L.nom}` : `« ${w.h} » retiré de ${L.nom}`);
+}
 function setInList(listId, wordId, on) {
   // A phone list holds ids; a list of decks/ (not HSK) keeps the changes of this phone until they are published.
   const L = LISTBYID.get(listId); if (!editable(L) || inList(listId, wordId) === on) return;
@@ -4939,6 +4938,7 @@ const DEVICE_SETTINGS = ["autoAudio", "rate", "theme", "textSize", "motion", "co
 const SYNC_ERRORS = { 0: "pas de connexion avec le serveur", 404: "adresse du serveur introuvable (vérifie-la)",
   403: "le serveur a déjà tous les codes qu’il accepte (variable MAX_CODES du Worker)",
   413: "progression trop grosse pour le serveur", 500: "le serveur a un problème (base D1 liée sous le nom DB ?)" };
+const SERVER_OLD = "le serveur n’a pas encore cette fonction : il faut le redéployer (LISEZMOI, section 7.4)";   // (the reminder, Whisper)
 let syncBusy = false, syncRerun = false, syncNote = "";
 function syncCfg() { try { const c = JSON.parse(localStorage.getItem(SKEY) || "null"); return c && c.key && c.url ? c : null; } catch (e) { return null; } }
 function syncOn() { return !!syncCfg(); }
@@ -4966,9 +4966,7 @@ function reloadState(raw) {
     if (!("learnLog" in saved)) { s.learn = keep.learn; s.test = keep.test; s.learnLog = keep.learnLog; s.ended = keep.ended; }   // a version from before
     s.hskLog = "hskLog" in saved ? fichesBack(handBack(s.hskLog, keep.hskLog, keptCards(s, keep)), keep.hskLog) : keep.hskLog;
     if (s.hskRun) s.hskRun = fichesBack([s.hskRun], [keep.hskRun])[0];
-    if (!("errs" in saved)) s.errs = keep.errs;    // (a version from before the error notebook)
-    if (!("toneLog" in saved)) s.toneLog = keep.toneLog;   // a version from before the series of Tes tons
-    if (!("lus" in saved)) s.lus = keep.lus;       // (a version from before the reading with the dictionary)
+    for (const k of ["errs", "toneLog", "lus"]) if (!(k in saved)) s[k] = keep[k];   // (a version from before the error notebook, Tes tons, the reading)
     if (current === "hsk" && keep.hskRun) s.hskRun = keep.hskRun;   // the HSK exercise on screen here goes on as it is
     const over = x => !!x && !!x.start && s.ended.includes(x.start);
     if (learnLive() && keep.learn) s.learn = s.learn ? learnBoth(keep.learn, s.learn) : over(keep.learn) ? null : keep.learn;
@@ -5120,7 +5118,7 @@ function mergeDocs(b, l, r) {
   const dflt = x => (x ? { ...Object.fromEntries(Object.entries(DEFAULTS).filter(([k]) => !DEVICE_SETTINGS.includes(k))), ...x } : x);
   // the learning and the test in progress, the learnings finished, the starts of those over (finished or dropped on any
   // device: they stay over); a field missing from a document (a version from before it) counts as unchanged
-  const field = (d, k, none) => (d && k in d ? d[k] : b && k in b ? b[k] : none);
+  const field = (d, k, none) => (d && k in d ? d[k] : b && k in b ? b[k] : none), three = k => [b, l, r].map(d => field(d, k, {}));
   const ended = [...new Set([...field(l, "ended", []), ...field(r, "ended", [])])].sort((x, y) => y - x).slice(0, ENDED_MAX);
   // the HSK results: a fiche (g) dropped by a version from before the fiches comes back from the other copies, the results
   // of the HSK 4 dropped by a version from before them from the base
@@ -5144,21 +5142,19 @@ function mergeDocs(b, l, r) {
     decks: mergeMap(B.decks, l.decks, r.decks, fields),
     moved: mergeMap(B.moved, l.moved, r.moved, pick),
     learn: run("learn", learnBoth), test: run("test", testBoth), ended,
-    learnLog: capLog(mergeMap(field(b, "learnLog", {}), field(l, "learnLog", {}), field(r, "learnLog", {}), (x, y) => x || y)),
+    learnLog: capLog(mergeMap(...three("learnLog"), (x, y) => x || y)),
     hskLog: capLog(mergeMap(...hsk.map(m => fichesBack(m, hall)), (x, y) => x || y), HSK_LOG_MAX),
-    toneLog: capLog(mergeMap(field(b, "toneLog", {}), field(l, "toneLog", {}), field(r, "toneLog", {}), (x, y) => x || y), TONE_LOG_MAX),
-    errs: mergeMap(field(b, "errs", {}), field(l, "errs", {}), field(r, "errs", {}), (x, y, z) => errBoth(x, y, z, add)),
-    lus: mergeMap(field(b, "lus", {}), field(l, "lus", {}), field(r, "lus", {}), (x, y) => Math.max(x || 0, y || 0)),   // the texts read (Lecture): the latest
+    toneLog: capLog(mergeMap(...three("toneLog"), (x, y) => x || y), TONE_LOG_MAX),
+    errs: mergeMap(...three("errs"), (x, y, z) => errBoth(x, y, z, add)),
+    lus: mergeMap(...three("lus"), (x, y) => Math.max(x || 0, y || 0)),   // the texts read (Lecture): the latest
   };
 }
 function errBoth(l, r, b, add) {
   // a question of the error notebook changed on both devices: the further step wins (out of it, the furthest of all: it stays
   // out), then the later due day, then the later change; its misses add up. Taken off on one side (« Tout effacer »): the other's
   if (!l || !r) return l || r;
-  const k = x => [x.b || 0, x.d || 0, x.at || 0], a = k(l), c = k(r);
-  let win = l;
-  for (let i = 0; i < a.length; i++) if (a[i] !== c[i]) { win = a[i] > c[i] ? l : r; break; }
-  return { ...win, n: add(l.n || 0, r.n || 0, (b && b.n) || 0) };
+  const c = (l.b || 0) - (r.b || 0) || (l.d || 0) - (r.d || 0) || (l.at || 0) - (r.at || 0);
+  return { ...(c < 0 ? r : l), n: add(l.n || 0, r.n || 0, (b && b.n) || 0) };
 }
 function checkDoc(doc) {
   if (!doc || typeof doc !== "object") return null;
@@ -5210,16 +5206,22 @@ function followShared(before) {
     else { study.queue = testQueue(t).filter(id => id !== study.cur); renderCounts(); if (study.ready) renderModeNote(); }
   }
 }
-async function syncCall(cfg, method, suffix, body) {
-  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 20000);
-  let res, json = null;
+async function serverCall(cfg, method, suffix, body, ms = 20000) {
+  // a request to the sync server: {res, json} (json null: not JSON). body: an object sent as JSON, or an ArrayBuffer as it is
+  // (no Content-Type: a simple request). No answer in ms: an Error, its abort true
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), ms), raw = body instanceof ArrayBuffer;
+  let res = null, json = null;
   try {
     res = await fetch(cfg.url + "/p/" + cfg.key + suffix, { method, cache: "no-store", signal: ctl.signal,
-      headers: body ? { "Content-Type": "application/json" } : {}, body: body ? JSON.stringify(body) : undefined });
+      headers: body && !raw ? { "Content-Type": "application/json" } : {}, body: raw ? body : body ? JSON.stringify(body) : undefined });
     clearTimeout(timer);
     json = await res.json();
-  } catch (e) { if (!res) throw new Error(SYNC_ERRORS[0]); }
+  } catch (e) { if (!res) throw Object.assign(new Error(SYNC_ERRORS[0]), { abort: !!e && e.name === "AbortError" }); }
   finally { clearTimeout(timer); }
+  return { res, json };
+}
+async function syncCall(cfg, method, suffix, body) {
+  const { res, json } = await serverCall(cfg, method, suffix, body);
   if (res.status === 409 && json) return { conflict: true, v: json.v, data: json.data };
   if (!res.ok || !json) throw Object.assign(new Error(SYNC_ERRORS[res.status] || `erreur du serveur ${res.status}${json && json.error ? " : " + json.error : ""}`), { keep: res.status === 403 || res.status === 413 });
   return json;
@@ -5432,7 +5434,6 @@ async function copiesSheet() {
 // never a change to merge. sw.js shows the notification and, touched, opens Réviser (message « rappel »).
 const RKEY = "xingyinyi.rappel";                   // {on, at (minutes after midnight), ep (the subscription's address), key (the code's), tz, err}; never in backups
 const REMIND_AT = 19 * 60, REMIND_DAYS = 14;
-const REMIND_OLD = "le serveur n’a pas encore cette fonction : il faut le redéployer (LISEZMOI, section 7.4)";
 const REMIND_DENIED = "notifications refusées sur cet appareil : autorise-les (iPhone : Réglages › Notifications › 形音义), puis réessaie";
 let remindBusy = false, remindPend = false, remindTried = "";
 function remindCfg() { try { const r = JSON.parse(localStorage.getItem(RKEY) || "null"); return r && typeof r === "object" ? r : {}; } catch (e) { return {}; } }
@@ -5441,23 +5442,24 @@ function remindAt(r) { return Number.isInteger(r.at) && r.at >= 0 && r.at < 1440
 function remindTz() { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"; } catch (e) { return "UTC"; } }
 function pushOK() { return "serviceWorker" in navigator && "PushManager" in window && "Notification" in window; }
 const remindTime = m => `${Math.floor(m / 60)}${NB}h${NB}${String(m % 60).padStart(2, "0")}`;
+function dueByDay(cards, n) {
+  // the words of the active lists (each once) by the day they come back, from today (a missed one: today) to n - 1 (due), and
+  // those of the first pass (voir): Progrès, the reminder
+  const today = dayNum(), due = Array(n).fill(0);
+  let voir = 0;
+  for (const w of DECK.filter(onLine)) {
+    const c = cards[w.id];
+    if (!c || (c.b === 0 && !c.k)) voir++;
+    else if (c.b === 0) due[0]++;
+    else if (c.d - today < n) due[Math.max(0, c.d - today)]++;
+  }
+  return { today, voir, due };
+}
 function remindPlan(cards) {
   // what the reminder says: the words to see (first pass) and, for today and each of the next days, the words to review by
   // then (a missed word every day), on the active lists as the line counts them; null before the lists are in
   if (!listsReady) return null;
-  const today = dayNum(), due = Array(REMIND_DAYS).fill(0), met = new Set();
-  let voir = 0;
-  for (const L of LISTS) {
-    if (!deckOn(L.id)) continue;
-    for (const w of L.words) {
-      if (met.has(w.id)) continue;
-      met.add(w.id);
-      const c = cards[w.id];
-      if (!c || (c.b === 0 && !c.k)) voir++;
-      else if (c.b === 0) due[0]++;
-      else if (c.d - today < REMIND_DAYS) due[Math.max(0, c.d - today)]++;
-    }
-  }
+  const { today, voir, due } = dueByDay(cards, REMIND_DAYS);
   for (let i = 1; i < REMIND_DAYS; i++) due[i] += due[i - 1];
   return { day: today, at: Date.now(), voir, due };
 }
@@ -5466,17 +5468,11 @@ function planLess(doc) { const { plan, ...d } = doc; return d; }
 const remindBytes = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4)), c => c.charCodeAt(0));
 function sameBytes(a, b) { if (!a) return false; a = new Uint8Array(a); return a.length === b.length && a.every((x, i) => x === b[i]); }
 async function remindCall(cfg, method, suffix, body) {
-  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 20000);
-  let res, json = null;
-  try {
-    res = await fetch(cfg.url + "/p/" + cfg.key + "/rappel" + suffix, { method, cache: "no-store", signal: ctl.signal,
-      headers: body ? { "Content-Type": "application/json" } : {}, body: body ? JSON.stringify(body) : undefined });
-    json = await res.json();
-  } catch (e) { if (!res) throw new Error("pas de connexion avec le serveur"); }
-  finally { clearTimeout(timer); }
-  if (!res.ok) throw new Error(res.status === 404 && json && json.error === "adresse inconnue" ? REMIND_OLD : (json && json.error) || `erreur du serveur ${res.status}`);
+  const { res, json } = await serverCall(cfg, method, "/rappel" + suffix, body);
+  if (!res.ok) throw new Error(res.status === 404 && json && json.error === "adresse inconnue" ? SERVER_OLD : (json && json.error) || `erreur du serveur ${res.status}`);
   return json || {};
 }
+const patchRemind = x => writeRemind({ ...remindCfg(), ...x });   // the reminder of this device, some of it changed
 function remindReg() {
   return Promise.race([navigator.serviceWorker.ready, new Promise((ok, no) => setTimeout(() => no(new Error("service worker absent : recharge l’appli")), 10000))]);
 }
@@ -5492,7 +5488,7 @@ async function remindSub(cfg, r) {
   }
   const j = sub.toJSON(), tz = remindTz(), at = remindAt(r), plan = remindPlan(state.cards);
   await remindCall(cfg, "PUT", "", { sub: { endpoint: j.endpoint, keys: j.keys }, at, tz, ...(r.ep && r.ep !== j.endpoint ? { old: r.ep } : {}), ...(plan ? { plan } : {}) });
-  writeRemind({ ...remindCfg(), on: true, at: remindAt(remindCfg()), ep: j.endpoint, key: cfg.key, tz, err: "" });   // (an hour chosen meanwhile stays)
+  patchRemind({ on: true, at: remindAt(remindCfg()), ep: j.endpoint, key: cfg.key, tz, err: "" });   // (an hour chosen meanwhile stays)
 }
 async function remindOn() {
   // the switch: the permission asked first, while the touch still counts (Safari asks only then)
@@ -5506,14 +5502,14 @@ async function remindOn() {
     await remindSub(cfg, remindCfg());
     toast(`Rappel chaque jour à ${remindTime(remindAt(remindCfg()))}. « Envoyer un essai » le montre tout de suite.`, 4000);
   } catch (e) {
-    writeRemind({ ...remindCfg(), on: false, err: "" });
+    patchRemind({ on: false, err: "" });
     toast("Rappel impossible : " + (e.message || e) + ".", 6000);
   } finally { remindBusy = false; renderRemind(); }
 }
 async function remindOff(cfg = syncCfg(), quiet = false) {
   // off on this device: the server forgets it, and the push service too (an address it no longer knows: the server drops it anyway)
   const r = remindCfg();
-  writeRemind({ ...r, on: false, err: "" }); renderRemind();
+  patchRemind({ on: false, err: "" }); renderRemind();
   if (cfg && r.ep) await remindCall(cfg, "PUT", "", { endpoint: r.ep, off: true }).catch(() => {});
   try { const reg = pushOK() && await remindReg(), sub = reg && await reg.pushManager.getSubscription(); if (sub) await sub.unsubscribe(); } catch (e) {}
   if (!quiet) toast("Rappel coupé sur cet appareil.");
@@ -5528,21 +5524,21 @@ async function remindCheck() {
     if (Notification.permission !== "granted") throw new Error(REMIND_DENIED);
     const reg = await remindReg(), sub = await reg.pushManager.getSubscription();
     if (!sub || sub.endpoint !== r.ep || r.key !== cfg.key || r.tz !== remindTz() || r.err) await remindSub(cfg, r);
-  } catch (e) { writeRemind({ ...remindCfg(), err: (e && e.message) || String(e) }); }
+  } catch (e) { patchRemind({ err: (e && e.message) || String(e) }); }
   finally { remindBusy = false; renderRemind(); }
 }
 async function remindHour() {
   // the hour or the minutes changed: told to the server (a change made meanwhile goes after)
   const r = remindCfg(), cfg = syncCfg(), at = +$("#remind-h").value * 60 + +$("#remind-m").value;
-  writeRemind({ ...r, at });
+  patchRemind({ at });
   if (!r.on || !cfg) return;
   if (remindBusy) { remindPend = true; return; }
   remindBusy = true; renderRemind();
   try { await remindSub(cfg, remindCfg()); if (!remindPend) toast(`Rappel à ${remindTime(at)}.`); }
-  catch (e) { writeRemind({ ...remindCfg(), err: (e && e.message) || String(e) }); toast("Heure pas enregistrée sur le serveur : " + (e.message || e) + ".", 5000); }
+  catch (e) { patchRemind({ err: (e && e.message) || String(e) }); toast("Heure pas enregistrée sur le serveur : " + (e.message || e) + ".", 5000); }
   finally { remindBusy = false; renderRemind(); if (remindPend) { remindPend = false; remindHour(); } }
 }
-async function remindTest(btn) {
+async function remindTest() {
   const r = remindCfg(), cfg = syncCfg();
   if (!r.on || !cfg || remindBusy) return;
   remindBusy = true; renderRemind();
@@ -5550,10 +5546,10 @@ async function remindTest(btn) {
     await syncNow(false);                          // what changed here, on the server first
     const plan = remindPlan(state.cards);
     await remindCall(cfg, "POST", "/essai", { endpoint: r.ep, ...(plan ? { plan } : {}) });
-    writeRemind({ ...remindCfg(), err: "" });
+    patchRemind({ err: "" });
     toast("Essai envoyé : la notification arrive dans quelques secondes.", 4000);
   } catch (e) {
-    writeRemind({ ...remindCfg(), err: (e && e.message) || String(e) });
+    patchRemind({ err: (e && e.message) || String(e) });
     toast("Essai impossible : " + (e.message || e) + ".", 6000);
   } finally { remindBusy = false; renderRemind(); }
 }
@@ -5589,7 +5585,7 @@ function bindRemind() {
   $("#sw-remind").addEventListener("click", () => { if (remindCfg().on) remindOff(); else remindOn(); });
   const box = $("#remind-box");
   box.addEventListener("change", e => { if (e.target.closest("#remind-h, #remind-m")) remindHour(); });
-  box.addEventListener("click", e => { const b = e.target.closest("[data-remind='test']"); if (b) remindTest(b); });
+  box.addEventListener("click", e => { const b = e.target.closest("[data-remind='test']"); if (b) remindTest(); });
   // the notification touched while the app is open (sw.js): to Réviser
   if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", e => { if (e.data && e.data.rappel && current !== "study") showView("study"); });
   window.addEventListener("online", () => setTimeout(remindCheck, 2000));
@@ -5992,7 +5988,7 @@ const HSK_PRACTICE = 10, HSK_WAIT = 8000, HSK4_WAIT = 10000, HSK_PASS = 180, LET
 // pace: the factor of every wait (the tests shorten them); tok: the page or recording on screen (a callback of an older one
 // does nothing); heard: where the listening is; more: to the next question of the same recording (a mock exam); pad: the strokes of writing part 2 and of the characters by hand; redo: the
 // question whose character is written again under its correction, ghost: over its model
-const hsk = { pace: 1, tok: 0, timer: 0, clock: 0, heard: "", more: null, pad: { strokes: [], cur: null, id: null, seq: 0, top: [] }, redo: "", ghost: true, hint: false };
+const hsk = { pace: 1, tok: 0, timer: 0, clock: 0, heard: "", more: null, pad: { strokes: [], cur: null, id: null, seq: 0, top: [] }, redo: "", ghost: true, hint: false, typed: 0 };
 // the exercises (exos/), their questions by id, the fiches (word order, grammar) by id (in their order), the promise of their loading,
 // a file missing (asked for again when the view opens)
 let HSK = null, HSK_BY = new Map(), HSK_FICHES = new Map(), hskLoading = null, hskGap = false;
@@ -6074,15 +6070,16 @@ function handAt(qs) {
   // the questions qs ({id, ch, g, at: []}) with, in at, the words [word, c] of the lists HSK 1 to 4 (3.0), of the level of g or
   // below (g "": any), whose sentence can hide the character; those that have one
   // (the lists by level, not in the order chosen in Réglages: a word of two of them has the lower level)
-  const by = new Map(qs.map(q => [q.ch, q])), met = new Set();
-  const hs = LISTS.map(L => [L, /^hsk30-([1-4])$/.exec(L.id)]).filter(x => x[1]).sort((a, b) => a[1][1] - b[1][1]);
-  for (const [L, m] of hs) {
-    for (const w of L.words) if (!met.has(w.id) && w.e && w.ep && w.e.includes(w.h)) {
-      met.add(w.id);
-      [...w.h].forEach((ch, c) => { const q = by.get(ch); if (q && (!q.g || HANDS.get(q.g).lv >= +m[1]) && w2Make(w, c)) q.at.push([w, c]); });
-    }
-  }
+  const by = new Map(qs.map(q => [q.ch, q]));
+  for (const [w, lv] of hsk30Words()) if (w.e && w.ep && w.e.includes(w.h))
+    [...w.h].forEach((ch, c) => { const q = by.get(ch); if (q && (!q.g || HANDS.get(q.g).lv >= lv) && w2Make(w, c)) q.at.push([w, c]); });
   return qs.filter(q => q.at.length);
+}
+function hsk30Words() {                           // the words of the lists HSK 1 to 4 (3.0), each once, at its lowest level: [[w, level]]
+  const met = new Set(), out = [];
+  for (const [L, m] of LISTS.map(L => [L, /^hsk30-([1-4])$/.exec(L.id)]).filter(x => x[1]).sort((a, b) => a[1][1] - b[1][1]))
+    for (const w of L.words) if (!met.has(w.id)) { met.add(w.id); out.push([w, +m[1]]); }
+  return out;
 }
 function handPool(g) {
   // one question per character of the syllabus (g: of a level), or of a model text of writing (g: its id; any character)
@@ -6101,10 +6098,8 @@ function handOrder(pool, seen) {
   const miss = kind(false).sort(old);
   return [...miss.slice(0, 5), ...kind(undefined), ...miss.slice(5), ...kind(true).sort(old)];
 }
-let hskIdx = null, hskIdxDeck = null;
 function hskWord(h) {                              // the word h of the dictionary, one of the HSK 1-3 lists first
-  if (!hskIdx || hskIdxDeck !== DECK) { hskIdx = wordIndex(); hskIdxDeck = DECK; }
-  const ws = hskIdx.get(h) || [];
+  const ws = deckIndex().get(h) || [];
   return ws.find(w => /^hsk[123]$/.test(w.home)) || ws[0] || null;
 }
 
@@ -6156,11 +6151,11 @@ function hskPage(k, it, used) {
 }
 function hskPick(k, n, g, sizes) {
   // pages of part k, n questions or a little more (a page may have several; g: of the fiche or level g): those never asked first,
-  // then those missed the last time (by hand: handOrder, then mixed). sizes: how many questions each page should have
-  if (MOTS.includes(k)) return motsPick(k, n, g);
+  // then those missed the last time (by hand, words mixed up, measure words: handOrder, then mixed). sizes: how many questions each page should have
   const seen = hskSeen(), out = [], used = new Set();
   const rank = it => { const r = hskQids({ k, id: it.id }).map(q => seen.get(q)); return r.every(x => x === undefined) ? 0 : r.includes(false) ? 1 : 2; };
-  const pool = k === "hand" ? handOrder(hskPool(k, g), seen) : shuffle(hskPool(k, g)).map(it => [rank(it), it]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+  const miss = k === "hand" || MOTS.includes(k);
+  const pool = miss ? handOrder(hskPool(k, g), seen) : shuffle(hskPool(k, g)).map(it => [rank(it), it]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
   if (sizes) for (const z of sizes) {
     const i = Math.max(0, pool.findIndex(it => hskQids({ k, id: it.id }).length === z)), it = pool.splice(i, 1)[0];
     if (it) out.push(hskPage(k, it));
@@ -6169,7 +6164,7 @@ function hskPick(k, n, g, sizes) {
     if (p) out.push(p);
     if (out.reduce((t, x) => t + (k === "dia" ? 1 : hskQids(x).length), 0) >= n) break;
   }
-  return k === "hand" ? shuffle(out) : out;
+  return miss ? shuffle(out) : out;
 }
 const hskBare = s => String(s || "").replace(/[。？！]$/, "");
 const hskEmpty = v => v === undefined || v === null || v === "" || (Array.isArray(v) && !v.length);
@@ -6181,8 +6176,7 @@ function hskRight(p, j, a) {                       // is a the right answer of q
   if (it.pairs || it.parts) return a === j;
   if (it.items) return a === it.items[j].mot;
   if (it.qs) return a === it.qs[j].ans;
-  if (p.k === "gq") return a === 0;                // (the right word is the first of opts)
-  if (MOTS.includes(p.k)) return a === 0;
+  if (CHOOSE(p.k)) return a === 0;                 // (the right word is the first of opts)
   if (p.k === "gs" && p.m) return a === 1;         // (translated: the learner's own judgement)
   if (BLOCS(p)) return Array.isArray(a) && a.length === it.blocs.length && [it.zh, ...(it.alt || [])].some(s => hskBare(s) === a.map(i => it.blocs[i]).join(""));
   if (p.k === "w2" || p.k === "hand") return a === it.ch;
@@ -6211,7 +6205,6 @@ const hskNumText = ns => (ns.length > 1 ? `${ns[0]}–${ns[ns.length - 1]}` : St
 /* the error notebook (state.errs, see errsFrom): what was missed in the exercises comes back after 1, 3, 7 and 14 days, in a
    series of pages of every part (HSK_PARTS.err), each corrected at once, until passed each time */
 const ERR_SET = 20;                                // the questions of the notebook a series takes (whole pages: a few more)
-const errMap = () => state.errs || (state.errs = {});   // (« Tout effacer » leaves none: an empty one)
 const errIn = x => !!x && x.b < ERR_OUT;           // in the notebook (not out of it)
 const errDue = (x, today = dayNum()) => errIn(x) && x.d <= today;
 function errNote(ok, ko) {
@@ -6219,43 +6212,43 @@ function errNote(ok, ko) {
   // (a wrong answer, none, « Je ne sais pas ») enters the notebook, or goes back to its start, due tomorrow; a question due
   // and passed goes on to its next step, out of the notebook after the last one (passed before it is due: nothing changes,
   // just after its correction it proves little). Those the learner judges are not in ERR_PARTS.
-  const E = errMap(), today = dayNum(), now = Date.now();
+  const E = state.errs, today = dayNum(), now = Date.now();
   for (const q of ko) if (errK(q)) E[q] = { b: 0, d: today + ERR_DAYS[0], n: (E[q] ? E[q].n : 0) + 1, at: now };
   for (const q of ok) {
     const x = E[q], b = x ? x.b + 1 : 0;
     if (errDue(x, today)) E[q] = b < ERR_OUT ? { b, d: today + ERR_DAYS[b], n: x.n, at: now } : { b: ERR_OUT, n: x.n, at: now };
   }
 }
-let errChars = null, errCharsOf = null;            // w2, hand: question -> what it is asked on (null: nothing), made once per dictionary
+const errChars = perDeck(() => new Map([...w2Chars(), ...handPool()].map(x => [x.id, x])));   // w2, hand: question -> what it is asked on (null: nothing)
 function errItem(q) {
   // what question q of the notebook is asked on: {k, id (its page), it (as hskPage takes it)}; null when it cannot be asked
   // here (its file not arrived, or the lists, for a character; gone since; of a paper kept for the exam on paper)
   const k = errK(q);
   if (!k || !HSK) return null;
   if (k === "w2" || k === "hand") {
-    if (errCharsOf !== DECK) { errChars = new Map([...w2Chars(), ...handPool()].map(x => [x.id, x])); errCharsOf = DECK; }
-    if (!errChars.has(q)) errChars.set(q, k === "hand" ? handAt([{ id: q, ch: q.slice(5), g: "", at: [] }])[0] || null : null);   // (a character of a model text)
-    const it = errChars.get(q);
+    const C = errChars();
+    if (!C.has(q)) C.set(q, k === "hand" ? handAt([{ id: q, ch: q.slice(5), g: "", at: [] }])[0] || null : null);   // (a character of a model text)
+    const it = C.get(q);
     return it ? { k, id: q, it } : null;
   }
   if (k === "dic") {
     // a sentence of the dictation: by hand, every character of the syllabus to write (level 4: it may have been missed in a
     // set of every level); none to write in it: not asked by hand
-    const x = dicList().find(y => y.id === q);
-    return x && (state.settings.hskDic === "py" || dicMake(x.w, 4).write.length) ? { k, id: q, it: { ...x, c: 4 } } : null;
+    const x = dicById().get(q);
+    return x && (state.settings.hskDic === "py" || dicWrites(x, 4)) ? { k, id: q, it: { ...x, c: 4 } } : null;
   }
   const id = HSK_PARTS[k].group ? q.replace(/\.\d+$/, "") : q, it = HSK_BY.get(id);
   return it && !papHeld().has(id) && hskQids({ k, id }).includes(q) ? { k, id, it } : null;
 }
 const errLive = q => !HSK || (!listsReady && /^(w2|hand|dic):/.test(q)) || !!errItem(q);   // (not known yet: counted)
 function errNow() {                                // the questions in the notebook, those due today, the day the next one is due
-  const E = errMap(), today = dayNum(), all = Object.keys(E).filter(q => errIn(E[q]) && errLive(q));
+  const E = state.errs, today = dayNum(), all = Object.keys(E).filter(q => errIn(E[q]) && errLive(q));
   return { all, due: all.filter(q => E[q].d <= today), next: all.length ? Math.min(...all.map(q => E[q].d)) : null, today };
 }
 function errPages() {
   // the next series: the pages of the questions due, the longest due first, ERR_SET questions of the notebook (or a few more:
   // a page whole), then mixed; a page of several questions holds those of the notebook not due and others, all answered
-  const E = errMap(), today = dayNum(), met = new Set(), used = new Set(), out = [];
+  const E = state.errs, today = dayNum(), met = new Set(), used = new Set(), out = [];
   let n = 0;
   for (const q of Object.keys(E).filter(x => errDue(E[x], today)).sort((x, y) => E[x].d - E[y].d || E[x].at - E[y].at)) {
     const R = n < ERR_SET && errItem(q);
@@ -6266,6 +6259,8 @@ function errPages() {
   }
   return shuffle(out);
 }
+const errSummary = N => (N.due.length ? `${plural(N.due.length, "question", "questions")} à revoir aujourd’hui, ${plural(N.all.length, "question", "questions")} dans le carnet.`
+  : `Rien à revoir aujourd’hui : ${plural(N.all.length, "question", "questions")} dans le carnet, la prochaine ${errWhen({ d: N.next }, N.today)}.`);   // (errNow)
 const errWhen = (x, today) => (x.d <= today ? "à revoir aujourd’hui" : x.d === today + 1 ? "revient demain" : `revient le ${longDate(x.d)}`);
 function errGist(q) {
   // the question in the notebook's list: a few characters of what is asked (of a page of several, the question's own); a
@@ -6285,12 +6280,10 @@ function errGist(q) {
 function errHomeHTML() {
   // the top of the HSK view: the questions due today and the series that takes them, those of the notebook by part (a list
   // each); quiet when nothing is due
-  const E = errMap(), N = errNow();
+  const E = state.errs, N = errNow();
   let h = `<div class="section err-box${N.due.length ? "" : " quiet"}" id="err-box"><h2>Carnet d’erreurs</h2>`;
   if (!N.all.length) return h + `<p class="sub">${esc(frTypo("Vide. Chaque question ratée dans les exercices y entre, puis revient au bout d’un jour, de 3, de 7 et de 14 : réussie à chaque fois, elle en sort."))}</p></div>`;
-  h += `<p class="explain err-now">${esc(frTypo(N.due.length
-    ? `${plural(N.due.length, "question", "questions")} à revoir aujourd’hui, ${plural(N.all.length, "question", "questions")} dans le carnet.${N.due.length > ERR_SET ? ` Par séries de ${ERR_SET} environ.` : ""}`
-    : `Rien à revoir aujourd’hui : ${plural(N.all.length, "question", "questions")} dans le carnet, la prochaine ${errWhen({ d: N.next }, N.today)}.`))}</p>`;
+  h += `<p class="explain err-now">${esc(frTypo(errSummary(N) + (N.due.length > ERR_SET ? ` Par séries de ${ERR_SET} environ.` : "")))}</p>`;
   if (N.due.length) h += `<div class="btnrow"><button type="button" class="btn primary" data-part="err">Revoir (${N.due.length})</button></div>`;
   const by = ERR_PARTS.map(k => [k, N.all.filter(q => errK(q) === k).sort((x, y) => E[x].d - E[y].d || E[y].at - E[x].at)]).filter(([, qs]) => qs.length);
   return h + `<div class="err-groups">${by.map(([k, qs]) => {
@@ -6301,7 +6294,7 @@ function errHomeHTML() {
 }
 function errEndHTML(run, T) {
   // under the result of an exercise: what it did to the notebook (the changes it made, still as it left them)
-  const E = errMap(), mine = q => E[q] && E[q].at >= run.at;
+  const E = state.errs, mine = q => E[q] && E[q].at >= run.at;
   const ko = T.ko.filter(q => errK(q) && mine(q) && E[q].b === 0), ok = T.ok.filter(mine), out = ok.filter(q => E[q].b === ERR_OUT), up = ok.length - out.length;
   const back = dayNum(run.at) + ERR_DAYS[0], today = dayNum(), when = back === today + 1 ? "demain" : back <= today ? "aujourd’hui" : "le " + longDate(back);
   const say = [ko.length ? `${plural(ko.length, "question ratée", "questions ratées")}, à revoir ${when}` : "",
@@ -6315,8 +6308,7 @@ function renderErrGlance() {
   if (!box) return;
   box.hidden = !N.all.length;
   if (!N.all.length) return;
-  $("#errs-info").textContent = frTypo(N.due.length ? `${plural(N.due.length, "question", "questions")} à revoir aujourd’hui, ${plural(N.all.length, "question", "questions")} dans le carnet.`
-    : `Rien à revoir aujourd’hui : ${plural(N.all.length, "question", "questions")} dans le carnet, la prochaine ${errWhen({ d: N.next }, N.today)}.`);
+  $("#errs-info").textContent = frTypo(errSummary(N));
   const b = $("#errs-go");
   b.textContent = N.due.length ? `Revoir (${N.due.length})` : "Voir le carnet";   // (not a primary button: Progrès has one, resumeLead)
   b.onclick = () => {
@@ -6390,7 +6382,9 @@ function hskResume() {
   if (run.left) { run.ends = Date.now() + run.left; run.left = 0; }
   hskSaved(); renderHsk(true);
 }
-function hskSaved() { state.hskRun.at = Date.now(); save(true); }
+function hskSaved() { clearTimeout(hsk.typed); hsk.typed = 0; state.hskRun.at = Date.now(); save(true); }   // (a text typed, waiting: saved with it)
+const hskKeepSoon = () => { clearTimeout(hsk.typed); hsk.typed = setTimeout(hskKeep, 800); };   // a text typed, a drawing: saved 800 ms after the last change
+function hskKeep() { if (!hsk.typed) return; clearTimeout(hsk.typed); hsk.typed = 0; if (state.hskRun && !state.hskRun.done) hskSaved(); }   // ... or now
 function hskQuiet() { hsk.tok++; hsk.more = null; clearTimeout(hsk.timer); clearInterval(hsk.clock); hsk.clock = 0; hskSilence(); oralStop(); wriStop(); }
 function hskGo(d) {
   const run = state.hskRun, j = run.i + d;
@@ -6412,9 +6406,10 @@ function hskVoices() {
   return { m, f };
 }
 function hskSilence() { try { if (tts.ok) speechSynthesis.cancel(); } catch (e) {} }
-function hskSpeak(lines, times, onRound, done, from = 0, onStep = null) {
+function hskSpeak(lines, times, onRound, done, from = 0, onStep = null, rate = state.settings.rate) {
   // lines ([who, text]: 男, 女, or 问 for the question) said times times in a row (onRound(n) as round n begins), then
-  // done(); stopped by hskQuiet (another hsk.tok). onStep(i): step i begins (a round, a line, the end); from: the step to begin at
+  // done(); stopped by hskQuiet (another hsk.tok). onStep(i): step i begins (a round, a line, the end); from: the step to begin at;
+  // rate: the speed (the dictation, slower)
   hskSilence();
   const tok = hsk.tok, V = hskVoices(), seq = [], said = [];   // said: Safari loses the end of an utterance no longer referenced
   for (let t = 0; t < times; t++) seq.push(t, ...lines);
@@ -6430,7 +6425,7 @@ function hskSpeak(lines, times, onRound, done, from = 0, onStep = null) {
     const next = () => { if (over) return; over = true; clearTimeout(guard); setTimeout(step, 500 * hsk.pace); };
     try {
       const u = new SpeechSynthesisUtterance(text), v = man ? V.m || V.f : V.f || V.m;
-      u.lang = "zh-CN"; u.rate = state.settings.rate;
+      u.lang = "zh-CN"; u.rate = rate;
       if (v) u.voice = v;
       u.pitch = man && !V.m ? 0.7 : woman && !V.f && V.m ? 1.4 : 1;
       u.onend = u.onerror = next;
@@ -6497,13 +6492,13 @@ function hskClock() {
 const MZG = '<svg class="mzg" viewBox="0 0 10 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0L10 10M10 0L0 10"/></svg>';
 const hskPadHTML = (cls, under, side) => `<div class="drawpad hsk-draw${cls}"><div class="pad-box">${MZG}${under}<canvas id="hsk-pad" role="img" aria-label="Zone de dessin du caractère" tabindex="-1"></canvas></div><div class="pad-side"><p class="pad-hint" id="hsk-pad-hint" aria-live="polite"></p>${side}</div></div>`;
 const hskPadBtns = more => `<div class="pad-btns"><button type="button" class="btn small" data-hsk="undo">Annuler le trait</button><button type="button" class="btn small" data-hsk="erase">Effacer</button>${more || ""}</div>`;
-function hskPadBind(onEnd) {                       // onEnd: after each stroke, and when one is taken off
+function hskPadBind(onEnd, strokes = [], first = onEnd) {   // onEnd: after each stroke, and when one is taken off; strokes: those kept
   const c = $("#hsk-pad");
-  hsk.pad = { strokes: [], cur: null, id: null, seq: 0, top: [], end: onEnd };
+  hsk.pad = { strokes, cur: null, id: null, seq: 0, top: [], end: onEnd };
   bindDraw(c, hsk.pad, onEnd);
   if (shapesMissing) shapes = null;                // the packets missing before: again
   loadShapes();
-  padDraw(c, hsk.pad); onEnd();
+  padDraw(c, hsk.pad); first();
 }
 async function hskGuess() {
   const P = hsk.pad, seq = ++P.seq, hint = $("#hsk-pad-hint"), say = t => { if (hint.isConnected) hint.textContent = frTypo(t); };
@@ -6542,7 +6537,7 @@ async function handCheck() {
   if (state.hskRun !== run || run.i !== i || run.chk.includes(i) || P !== hsk.pad) return;   // (answered or left meanwhile)
   const J = judgeInk(S, P.strokes, it.ch);
   run.ink = { ...run.ink, [p.id]: handInk(P.strokes, J) };
-  run.ans[p.id] = J && J.ok ? it.ch : J && J.read !== it.ch ? J.read : "×";
+  run.ans[p.id] = handVerdict(J, it.ch);
   run.chk.push(i);
   hskSaved(); renderHskPage(false);
 }
@@ -6561,12 +6556,17 @@ function handSay(J, ch) {                          // how a drawing was judged, 
   if (J.extra.length) return (J.extra.length > 1 ? "Des traits sont" : "Un trait est") + " de trop ou mal placé, en rouge sur ton dessin." + n;
   return "Trop loin du modèle." + n;
 }
+const inkPts = st => (st.length > 2 ? st : [...st, ...st]).join(" ");   // a stroke kept (x y, in thousandths of the cell; a dot: twice)
+const handVerdict = (J, ch) => (J && J.ok ? ch : J && J.read !== ch ? J.read : "×");   // the answer of a drawing judged: ch, the one read, or ×
+function handCmpHTML(K, ch) {                    // the drawing K (its strokes too many in red) beside the model of ch (handFill puts it, and its strokes missing)
+  const me = K ? `<figure class="hand-me"><svg viewBox="0 0 1000 1000" role="img" aria-label="Ton dessin"><rect class="tf" x="7" y="7" width="986" height="986"/><path class="tl" d="M0 500H1000M500 0V1000"/>` +
+    K.s.map((st, q) => `<polyline class="hand-ink${(K.extra || []).includes(q) ? " bad" : ""}" points="${inkPts(st)}"/>`).join("") + `</svg><figcaption>Toi</figcaption></figure>` : "";
+  return `<div class="hand-cmp" data-ch="${esc(ch)}" data-miss="${K ? esc((K.miss || []).join(" ")) : ""}">${me}<div class="hand-model"></div></div>`;
+}
 function handCorrHTML(run, p, it) {
   // the drawing beside the model (handFill puts it and its steps), what was seen, what to do
   const K = (run.ink || {})[p.id], good = run.ans[p.id] === it.ch, live = !run.done, redo = live && hsk.redo === p.id;
-  const me = K ? `<figure class="hand-me"><svg viewBox="0 0 1000 1000" role="img" aria-label="Ton dessin"><rect class="tf" x="7" y="7" width="986" height="986"/><path class="tl" d="M0 500H1000M500 0V1000"/>` +
-    K.s.map((st, q) => `<polyline class="hand-ink${(K.extra || []).includes(q) ? " bad" : ""}" points="${st.length > 2 ? st.join(" ") : [...st, ...st].join(" ")}"/>`).join("") + `</svg><figcaption>Toi</figcaption></figure>` : "";
-  return `${K ? `<p class="hand-say">${esc(frTypo(handSay(K, it.ch)))}</p>` : ""}<div class="hand-cmp" data-ch="${esc(it.ch)}" data-miss="${K ? esc((K.miss || []).join(" ")) : ""}">${me}<div class="hand-model"></div></div>` +
+  return `${K ? `<p class="hand-say">${esc(frTypo(handSay(K, it.ch)))}</p>` : ""}${handCmpHTML(K, it.ch)}` +
     (!live ? "" : `<div class="btnrow hand-btns">${K ? `<button type="button" class="btn small" data-hsk="count">${good ? "Compter faux" : "Compter juste"}</button>` : ""}<button type="button" class="btn small" data-hsk="redo" aria-expanded="${redo}">${K ? "Le réécrire" : "L’écrire"}</button></div>`) +
     (redo ? hskPadHTML(" hand-draw", hsk.ghost ? `<svg class="pad-ghost" data-ghost="${esc(it.ch)}" viewBox="0 0 1024 1024" aria-hidden="true"></svg>` : "",
       hskPadBtns(`<button type="button" class="btn small" data-hsk="ghost">${hsk.ghost ? "Cacher le modèle" : "Montrer le modèle"}</button><button type="button" class="btn small" data-hsk="recheck">Vérifier</button>`)) : "");
@@ -6580,12 +6580,13 @@ function handFill() {
   const g = $("#hsk-page .pad-ghost");
   if (g) strokesOf(g.dataset.ghost).then(d => { if (d && g.isConnected) g.innerHTML = `<g transform="scale(1,-1) translate(0,-900)">${d[0].map(o => `<path d="${o}"/>`).join("")}</g>`; });
 }
+function levelRow(k, g, nom, small, good, seen) {   // a level of part k (hand, dic) and its result; small(S): under its name
+  const S = hskStats(k, g, seen);
+  return `<li><button type="button" class="hsk-part" data-part="${k}" data-g="${g}"${S.n ? "" : " disabled"}><span class="m"><b>${esc(nom)}</b><small>${esc(small(S))}</small></span>` +
+    `<span class="r num">${hskScore(S.last)}<small>${S.n ? `${S.good} sur ${S.n} ${good}` : listsReady ? "listes 3.0 absentes" : "listes en chargement"}</small></span></button></li>`;
+}
 function handHomeHTML(seen) {
-  const row = ([g, H]) => {
-    const S = hskStats("hand", g, seen);
-    return `<li><button type="button" class="hsk-part" data-part="hand" data-g="${g}"${S.n ? "" : " disabled"}><span class="m"><b>${esc(H.nom)}</b><small>${[...H.chars].length} caractères</small></span>` +
-      `<span class="r num">${hskScore(S.last)}<small>${S.n ? `${S.good} sur ${S.n} réussis` : listsReady ? "listes 3.0 absentes" : "listes en chargement"}</small></span></button></li>`;
-  };
+  const row = ([g, H]) => levelRow("hand", g, H.nom, () => `${[...H.chars].length} caractères`, "réussis", seen);
   return `<div class="section"><h2>HSK 4 (3.0) : écrire à la main</h2><p class="explain" style="margin:0 0 10px">${esc(frTypo("Les 400 caractères que le programme demande de savoir écrire à la main. Tu écris chacun de mémoire dans une phrase, et l’appli le compare au modèle, trait par trait. Les ratés reviennent dans les séries suivantes."))}</p>` +
     `<ul class="hsk-parts">${[...HANDS].map(row).join("")}</ul><div class="btnrow"><button type="button" class="btn" data-part="hand"${handPool().length ? "" : " disabled"}>Tous mélangés</button><button type="button" class="btn" data-hsk="sheets"${handPool().length ? "" : " disabled"}>Feuilles à imprimer</button></div></div>`;
 }
@@ -7468,9 +7469,8 @@ function diaScroll() { const el = $("#dia-end"); if (el) el.scrollIntoView({ blo
    code or on an error, nothing else changes: the learner judges (run.ans). oral.heard: question -> {st: "wait", "ok" or
    "err", text, err, want: [{zh, py}], cmp}, in memory, forgotten with the recordings (oralForget). */
 const HEAR_RATE = 16000, HEAR_MAX = 125;          // Hz; seconds sent at most (the server takes 130)
-const HEAR_OLD = "le serveur n’a pas encore cette fonction : il faut le redéployer (LISEZMOI, section 7.4)";
-const HEAR_ERRORS = { 0: "pas de connexion avec le serveur", 403: "le serveur ne connaît pas encore ce code : synchronise d’abord",
-  404: HEAR_OLD, 405: HEAR_OLD, 413: "enregistrement trop long", 501: "le serveur n’a pas la liaison Workers AI (LISEZMOI, section 7.4)" };
+const HEAR_ERRORS = { 403: "le serveur ne connaît pas encore ce code : synchronise d’abord",
+  404: SERVER_OLD, 405: SERVER_OLD, 413: "enregistrement trop long", 501: "le serveur n’a pas la liaison Workers AI (LISEZMOI, section 7.4)" };
 const hearOn = () => !!state.settings.hskHear && syncOn() && navigator.onLine !== false;
 function hearSend(q, t, want, kind) {
   // a recording to Whisper, if the setting allows it (want: the texts expected, kind: "rep", "dia" or another part); its
@@ -7520,13 +7520,7 @@ function hearWav(pcm) {
 async function hearCall(cfg, wav) {
   // the WAV sent as it is: a simple request (no Content-Type, no preflight; an older server answers 404). {text, …}, or an
   // Error that says why not
-  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 45000);
-  let res = null, json = null;
-  try {
-    res = await fetch(cfg.url + "/p/" + cfg.key + "/ecoute", { method: "POST", body: wav, cache: "no-store", signal: ctl.signal });
-    json = await res.json();
-  } catch (e) { if (!res) throw new Error(e && e.name === "AbortError" ? "Whisper a mis trop de temps à répondre" : HEAR_ERRORS[0]); }
-  finally { clearTimeout(timer); }
+  const { res, json } = await serverCall(cfg, "POST", "/ecoute", wav, 45000).catch(e => { throw e.abort ? new Error("Whisper a mis trop de temps à répondre") : e; });
   if (res.ok && json && typeof json.text === "string") return json;
   throw new Error(HEAR_ERRORS[res.status] || (json && json.error) || `erreur du serveur ${res.status}`);
 }
@@ -7549,15 +7543,14 @@ function hearNums(s, want) {
     return (pc ? "百分之" : "") + r + (b ? "点" + [...b].map(x => ZH_DIG[x]).join("") : "");
   });
 }
-const hearMemo = { deck: null, m: new Map() };
+const hearMemo = perDeck(() => new Map());
 function hearReads(c) {
   // the readings of a character in the words of the dictionary: [[syllable without tone, tone (5: neutral)]]
-  if (hearMemo.deck !== DECK) { hearMemo.deck = DECK; hearMemo.m = new Map(); }
-  let r = hearMemo.m.get(c);
+  const M = hearMemo();
+  let r = M.get(c);
   if (r) return r;
   r = [];
-  for (const w of DECK) {
-    if (!w.h || !w.h.includes(c)) continue;
+  for (const w of charWords().get(c) || []) {
     const hs = [...w.h].filter(isHan), i = hs.indexOf(c);
     for (const p of String(w.p || "").split("/")) {
       const sy = sylls(p), pos = alignHan(hs, sy.map(x => x[0]));
@@ -7566,7 +7559,7 @@ function hearReads(c) {
       if (!r.some(x => x[0] === f && x[1] === t)) r.push([f, t]);
     }
   }
-  hearMemo.m.set(c, r);
+  M.set(c, r);
   return r;
 }
 function hearRel(h, c, es) {
@@ -7766,6 +7759,7 @@ function hskPartRow(k, seen, sub = S => (S.n ? `${S.good} sur ${S.n} réussis` :
   return `<li><button type="button" class="hsk-part" data-part="${k}"${S.n ? "" : " disabled"}><span class="m"><span class="pz" lang="zh-Hans">${P.zh}</span><b>${esc(P.nom)}</b><small>${esc(frTypo(P.d))}</small></span>` +
     `<span class="r num">${hskScore(S.last)}<small>${sub(S)}</small></span></button></li>`;
 }
+const HSK_SEG = { talk: "hskTalk", gram: "hskGram", pen: "hskPen", hskw: "hskWrite", dic: "hskDic" };   // the choices of the home: data-key → its setting
 const hskSeg = (key, opts, val) => `<div class="seg opt" role="radiogroup" aria-labelledby="lbl-${key}">${opts.map(([v, t]) => `<button type="button" role="radio" data-${key}="${v}" aria-checked="${val === v}">${t}</button>`).join("")}</div>`;   // (its label: #lbl-key)
 function oralHomeHTML(seen) {
   const dias = (HSK && HSK.dia) || [];
@@ -7783,16 +7777,18 @@ function oralHomeHTML(seen) {
    the French guides), gs: a sentence to build, its blocks put in order or the French translated aloud or on paper (p.m: judged by
    the learner). A practice mixes both (HSK_PARTS.gram.mix): those of a fiche (run.g) or of every one. */
 const GRAM_GROUPS = [["relier", "Relier deux idées"], ["phrase", "Construire la phrase"], ["verbe", "Après le verbe"], ["adv", "Adverbes"], ["prep", "Prépositions et mots de l’écrit"], ["nombre", "Nombres et mesures"], ["oral", "Tournures de l’oral"]];
-const ficheRow = (f, seen) => { const S = hskStats(f.k, f.id, seen); return `<li><button type="button" class="hsk-part" data-fiche="${esc(f.id)}"><span class="m"><span class="pz" lang="zh-Hans">${esc(f.tag)}</span><b>${hskFr(f.nom)}</b></span><span class="r num">${hskScore(S.last)}<small>${S.done} sur ${S.n} faites</small></span></button></li>`; };
+const ficheGroups = (k, fs, groups, seen, cls) => groups.map(([gr, nom]) => {   // the fiches of part k by group, each a fold
+  const gs = fs.filter(f => f.gr === gr).map(f => [f, hskStats(k, f.id, seen)]), done = gs.filter(([, S]) => S.last).length;
+  return gs.length ? `<details class="hsk-miss ${cls}"><summary>${esc(nom)} <small class="num">${done} sur ${plural(gs.length, "fiche", "fiches")}</small></summary><ul class="hsk-parts">${gs.map(([f, S]) => ficheRow(f, seen, S)).join("")}</ul></details>` : "";
+}).join("");
+const mixBtn = (k, S, label) => `<div class="btnrow"><button type="button" class="btn" data-part="${k}"${S.n ? "" : " disabled"}>${label}</button>${hskScore(S.last) ? `<span class="explain num">${hskScore(S.last)} la dernière fois</span>` : ""}</div>`;
+const ficheRow = (f, seen, S = hskStats(f.k, f.id, seen)) => {   // (S: its results, if known)
+  return `<li><button type="button" class="hsk-part" data-fiche="${esc(f.id)}"><span class="m"><span class="pz" lang="zh-Hans">${esc(f.tag)}</span><b>${hskFr(f.nom)}</b></span><span class="r num">${hskScore(S.last)}<small>${S.done} sur ${S.n} faites</small></span></button></li>`; };
 function gramHomeHTML(seen) {
-  const all = [...HSK_FICHES.values()].filter(f => f.k === "gram"), S = hskStats("gram", undefined, seen);
-  const group = ([gr, nom]) => {
-    const fs = all.filter(f => f.gr === gr), done = fs.filter(f => hskStats("gram", f.id, seen).last).length;
-    return fs.length ? `<details class="hsk-miss gram-group"><summary>${esc(nom)} <small class="num">${done} sur ${plural(fs.length, "fiche", "fiches")}</small></summary><ul class="hsk-parts">${fs.map(f => ficheRow(f, seen)).join("")}</ul></details>` : "";
-  };
+  const all = [...HSK_FICHES.values()].filter(f => f.k === "gram");
   return `<div class="section"><h2>HSK 4 (3.0) : grammaire</h2><p class="explain" id="lbl-gram" style="margin:0 0 10px">${esc(frTypo(all.length ? `Tous les points de grammaire du programme en ${all.length} fiches : la règle, des exemples, les fautes à éviter, puis des questions. Choisir le mot, puis construire la phrase : remettre les mots dans l’ordre, ou traduire de vive voix ou sur papier.` : "Les fiches ne sont pas encore arrivées."))}</p>` +
-    hskSeg("gram", [["ordre", "Remettre dans l’ordre"], ["trad", "Traduire"]], state.settings.hskGram) + `<div class="gram-groups">${GRAM_GROUPS.map(group).join("")}</div>` +
-    `<div class="btnrow"><button type="button" class="btn" data-part="gram"${S.n ? "" : " disabled"}>Toutes les règles mélangées</button>${hskScore(S.last) ? `<span class="explain num">${hskScore(S.last)} la dernière fois</span>` : ""}</div></div>`;
+    hskSeg("gram", [["ordre", "Remettre dans l’ordre"], ["trad", "Traduire"]], state.settings.hskGram) + `<div class="gram-groups">${ficheGroups("gram", all, GRAM_GROUPS, seen, "gram-group")}</div>` +
+    mixBtn("gram", hskStats("gram", undefined, seen), "Toutes les règles mélangées") + `</div>`;
 }
 function gramAct(a, b) {                           // a sentence to translate
   const R = hskLive(["gs"]);
@@ -7811,27 +7807,13 @@ function gramAct(a, b) {                           // a sentence to translate
    first (handOrder). */
 const MOTS = ["conf", "clf"];
 const MOTS_GROUPS = { conf: [["forme", "Caractères qui se ressemblent"], ["son", "Même son, ou presque"], ["sens", "Sens proches"]], clf: [["chose", "Pour compter les choses"], ["fois", "Pour compter les fois"]] };
-function motsPick(k, n, g) { return shuffle(handOrder(hskPool(k, g), hskSeen()).slice(0, n).map(it => hskPage(k, it))); }
-function motsQHTML(it, p, chk, opt) {              // the sentence and its blank, the French, the words side by side
-  return `<p class="hsk-zh" lang="zh-Hans">${hskBlank(it, chk ? it.mot : "")}</p>${chk ? "" : `<p class="hsk-fr gram-fr">${hskFr(it.fr)}</p>`}` +
-    `<div class="hsk-opts mots-opts">${p.perm.map((o, n) => opt(o, `<span class="lt">${LETTERS[n]}</span><span class="zh" lang="zh-Hans">${esc(it.opts[o])}</span>`, o === 0)).join("")}</div>`;
-}
-function motsCorrHTML(run, p, it) {                // the sentence, the word marked; the one chosen; why; the fiche
-  const f = HSK_FICHES.get(it.g), mine = run.ans[p.id];
-  return hskT(it, z => esc(z.slice(0, it.at)) + `<mark>${esc(it.mot)}</mark>` + esc(z.slice(it.at + it.mot.length))) + `<div class="btnrow oral-hear">${oralSayBtn(it.zh, "Écouter")}</div>` +
-    (mine > 0 ? `<p class="hsk-yours">${esc(frTypo(`Ta réponse : ${it.opts[mine]}`))}</p>` : "") + `<p class="hsk-lbl">Pourquoi</p><p class="fiche-p mots-why">${hskFr(it.x)}</p>` +
-    (f ? `<p class="hsk-rule"><button type="button" class="btn" data-fiche="${esc(f.id)}"><span>${hskFr("La fiche : " + f.nom)}</span></button></p>` : "");   // (one flex item)
-}
+const CHOOSE = k => k === "gq" || MOTS.includes(k);   // (choose the word: a part of grammar, or of words; the right one first in opts)
 function motsHomeHTML(seen) {
   const all = [...HSK_FICHES.values()].filter(f => MOTS.includes(f.k));
   const part = k => {
-    const fs = all.filter(f => f.k === k), S = hskStats(k, undefined, seen);
-    const group = ([gr, nom]) => {
-      const gs = fs.filter(f => f.gr === gr), done = gs.filter(f => hskStats(k, f.id, seen).last).length;
-      return gs.length ? `<details class="hsk-miss mots-group"><summary>${esc(nom)} <small class="num">${done} sur ${plural(gs.length, "fiche", "fiches")}</small></summary><ul class="hsk-parts">${gs.map(f => ficheRow(f, seen)).join("")}</ul></details>` : "";
-    };
-    return `<h3 class="exh">${esc(HSK_PARTS[k].nom)} <span class="zh" lang="zh-Hans">${HSK_PARTS[k].zh}</span></h3><div class="mots-groups" data-mots="${k}">${MOTS_GROUPS[k].map(group).join("")}</div>` +
-      `<div class="btnrow"><button type="button" class="btn" data-part="${k}"${S.n ? "" : " disabled"}>${k === "conf" ? "Tous les mots mélangés" : "Tous les classificateurs mélangés"}</button>${hskScore(S.last) ? `<span class="explain num">${hskScore(S.last)} la dernière fois</span>` : ""}</div>`;
+    const fs = all.filter(f => f.k === k);
+    return `<h3 class="exh">${esc(HSK_PARTS[k].nom)} <span class="zh" lang="zh-Hans">${HSK_PARTS[k].zh}</span></h3><div class="mots-groups" data-mots="${k}">${ficheGroups(k, fs, MOTS_GROUPS[k], seen, "mots-group")}</div>` +
+      mixBtn(k, hskStats(k, undefined, seen), k === "conf" ? "Tous les mots mélangés" : "Tous les classificateurs mélangés");
   };
   const n = k => all.filter(f => f.k === k).length;
   return `<div class="section"><h2>HSK 4 (3.0) : mots qui se confondent, classificateurs</h2><p class="explain" style="margin:0 0 10px">${esc(frTypo(all.length ? `Des caractères qui se ressemblent, des mots qui se disent ou se comprennent presque pareil (${n("conf")} groupes), et le classificateur de chaque nom (${n("clf")}). Une fiche par groupe : la différence, des exemples, les fautes à éviter ; puis des phrases à compléter, dix au plus, celles ratées la dernière fois d’abord.` : "Les fiches ne sont pas encore arrivées."))}</p>` +
@@ -7879,7 +7861,7 @@ const WRI_RULES = [
 const WRI_PAIRS = [[/虽然/, /但|可|却|还|也|不过|仍/, "虽然 appelle 但是 ou 可是."], [/不但|不仅|不光/, /而且|还|也|并且|更|反而/, "不但 appelle 而且 ou 还."], [/无论|不管/, /都|也/, "无论 et 不管 appellent 都."], [/即使/, /也|都/, "即使 appelle 也."]];
 // at: the page open (its exercise, its place), t0: since when (the stopwatch); photos: question -> {url, file}, in memory
 // only; lock: the screen kept on, ask: the last time it was asked for; help: what is open
-const wri = { at: "", t0: 0, tick: 0, photos: new Map(), save: 0, lock: null, ask: 0, help: "", grid: false };
+const wri = { at: "", t0: 0, tick: 0, photos: new Map(), lock: null, ask: 0, help: "", grid: false };
 const wriRun = () => hskLive(WRIT);
 const wriMock = run => run.k === "ecr";
 const wriKey = (run, p) => (wriMock(run) ? "*" : p.id);   // the photo: of the whole sheet in a mock test
@@ -8003,9 +7985,8 @@ function wriTyped(el) {
   if (!R || !R.it || el.dataset.q !== R.p.id) return;
   R.run.txt[R.p.id] = el.value.slice(0, WRI_MAX);
   wriCount(R.run, R.p, R.it);
-  clearTimeout(wri.save); wri.save = setTimeout(wriKeep, 800);
+  hskKeepSoon();
 }
-function wriKeep() { if (!wri.save) return; clearTimeout(wri.save); wri.save = 0; if (state.hskRun && !state.hskRun.done) hskSaved(); }
 function wriEnd() {                                // a mock test: the copy handed in (or its time up), each answer beside its model
   const run = state.hskRun;
   run.shown = true; run.ends = 0; run.i = 0;
@@ -8172,24 +8153,24 @@ const DICS = new Map([1, 2, 3, 4].map(n => ["dic" + n, { nom: "HSK " + n, lv: n 
 const DIC_MIN = 5, DIC_MAX = 14, DIC_PLAYS = 3, DIC_TXT = 400;
 // in memory: the page on screen (at), its replays, whether it was heard as it opened, the cell being written (n), the utterance
 // said (Safari loses the end of one no longer referenced), the save to come
-const dic = { at: "", plays: 0, heard: false, n: 0, u: null, save: 0 };
-let dicAll = null, dicDeck = null;
-function dicList() {
-  // the sentences of the words of the lists HSK 1 to 4 (3.0), the lowest level first, each once: [{id, w, lv}]
-  if (dicAll && dicDeck === DECK) return dicAll;
-  const met = new Set(), said = new Set(), out = [];
-  const hs = LISTS.map(L => [L, /^hsk30-([1-4])$/.exec(L.id)]).filter(x => x[1]).sort((a, b) => a[1][1] - b[1][1]);
-  for (const [L, m] of hs) for (const w of L.words) {
-    if (met.has(w.id)) continue;
-    met.add(w.id);
+const dic = { at: "", plays: 0, heard: false, n: 0 };
+const dicFit = new Map();                          // a sentence and its pinyin -> whether they line up (kept: the dictionary is made again often)
+const dicList = perDeck(() => {
+  // the sentences of the words of the lists HSK 1 to 4 (3.0), the lowest level first, each once: [{id, w, lv, lo (the lowest
+  // level of a character of HANDS in it, 9: none)}]
+  const said = new Set(), out = [], fits = w => { const k = w.e + "\t" + w.ep; if (!dicFit.has(k)) dicFit.set(k, !!dicSyls(w.e, w.ep)); return dicFit.get(k); };
+  for (const [w, lv] of hsk30Words()) {
     if (!w.e || !w.ep || said.has(w.e)) continue;
     const n = [...w.e].filter(isHan).length;
-    if (n < DIC_MIN || n > DIC_MAX || !dicSyls(w.e, w.ep)) continue;
-    said.add(w.e); out.push({ id: "dic:" + w.e, w, lv: +m[1] });
+    if (n < DIC_MIN || n > DIC_MAX || !fits(w)) continue;
+    said.add(w.e); out.push({ id: "dic:" + w.e, w, lv, lo: Math.min(9, ...[...w.e].map(ch => handLv().get(ch) || 9)) });
   }
-  dicAll = out; dicDeck = DECK;
   return out;
-}
+});
+const dicById = perDeck(() => new Map(dicList().map(x => [x.id, x])));
+const dicWrites = (x, c) => x.lo <= Math.max(2, c);   // a sentence of dicList has a character to write by hand at level c (as dicMake)
+let handLvs = null;
+const handLv = () => handLvs || (handLvs = new Map([...HANDS.values()].sort((a, b) => b.lv - a.lv).flatMap(H => [...H.chars].map(ch => [ch, H.lv]))));   // a character of HANDS -> its level (the lowest)
 const dicSets = new Map();
 function dicChars(c) {                             // the characters to write by hand at level c: those of HANDS up to it
   if (!dicSets.has(c)) dicSets.set(c, new Set([...HANDS.values()].filter(H => H.lv <= Math.max(2, c)).flatMap(H => [...H.chars])));
@@ -8203,17 +8184,17 @@ function dicMake(w, c) {
 }
 function dicPool(g) {                              // the questions of the level g (none: of every level); by hand, those with a character to write
   const D = DICS.get(g), c = D ? D.lv : 4, hand = state.settings.hskDic !== "py";
-  return dicList().filter(x => !D || x.lv === D.lv).map(x => ({ ...x, c })).filter(x => !hand || dicMake(x.w, c).write.length);
+  return dicList().filter(x => (!D || x.lv === D.lv) && (!hand || dicWrites(x, c))).map(x => ({ ...x, c }));
 }
 function dicItem(p) {                              // the word's sentence; the word changed since: the one whose sentence it is
   let w = BYID.get(p.w);
-  if (!w || "dic:" + w.e !== p.id) { const x = dicList().find(y => y.id === p.id); w = x ? x.w : null; }
+  if (!w || "dic:" + w.e !== p.id) { const x = dicById().get(p.id); w = x ? x.w : null; }
   return w ? dicMake(w, p.c) : null;
 }
 const dicHand = a => (Array.isArray(a) ? true : typeof a === "string" && a ? false : state.settings.hskDic !== "py");   // written by hand (an answer tells how it was given)
 
 /* the pinyin: the sentence's, the one typed, compared */
-const dicBase = s => String(s).normalize("NFD").replace(/[\u0300\u0301\u0304\u030c]/g, "").normalize("NFC").toLowerCase().replace(/u:|v/g, "ü").replace(/^([jqxy])ü/, "$1u");   // a syllable without its tone (jü = ju)
+const dicBase = s => String(s).normalize("NFD").replace(TONE_MARKS, "").normalize("NFC").toLowerCase().replace(/u:|v/g, "ü").replace(/^([jqxy])ü/, "$1u");   // a syllable without its tone (jü = ju)
 function dicSyls(zh, ep) {
   // the syllables of the sentence's pinyin: {S: [{s (as written), b (dicBase), t (1 to 4, 5 neutral), hz (its characters)}], at: the
   // syllable of each Han character}; null when they do not line up with the characters
@@ -8291,19 +8272,10 @@ function dicScore(it, a) {                         // the verdict of a page: {ri
 function dicPlay() {                               // the sentence said, slower if asked
   const R = hskLive(["dic"]);
   if (!R || !R.it || !tts.ok) return;
-  hskSilence(); clearTimeout(hsk.timer);
-  const tok = ++hsk.tok, slow = state.settings.hskDicLent, V = hskVoices(), v = V.f || V.m, text = R.it.zh;
-  let over = false, guard = 0;
-  const end = () => { if (over) return; over = true; clearTimeout(guard); if (tok === hsk.tok) hskHeard(""); };
-  try {
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = "zh-CN"; u.rate = slow ? Math.max(0.35, Math.round(state.settings.rate * 60) / 100) : state.settings.rate;
-    if (v) u.voice = v;
-    u.onend = u.onerror = end; dic.u = u;
-    guard = setTimeout(end, 3000 + text.length * 500 / u.rate);   // an end never announced
-    hskHeard(slow ? "Écoute, plus lentement…" : "Écoute…");
-    speechSynthesis.speak(u);
-  } catch (e) { end(); }
+  clearTimeout(hsk.timer); hsk.tok++;
+  const slow = state.settings.hskDicLent, r = state.settings.rate;
+  hskHeard(slow ? "Écoute, plus lentement…" : "Écoute…");
+  hskSpeak([["", R.it.zh]], 1, () => {}, () => hskHeard(""), 0, null, slow ? Math.max(0.35, Math.round(r * 60) / 100) : r);
 }
 function dicEarHTML(chk) {                         // « Réécouter » (DIC_PLAYS times; corrected: « Écouter », as often as wanted), « Plus lent »
   const left = DIC_PLAYS - dic.plays, on = chk || left > 0;
@@ -8317,7 +8289,7 @@ function dicMute(page) {                           // no voice on this device: s
 
 /* a page: the cells or the field, the correction */
 const dicStrokes = K => K.s.map(a => { const pts = []; for (let i = 0; i + 1 < a.length; i += 2) pts.push([a[i] / 1000, a[i + 1] / 1000]); return pts; });   // a drawing kept, as the pad's strokes
-const dicInkSVG = K => (K ? `<svg viewBox="0 0 1000 1000" aria-hidden="true">${K.s.map(st => `<polyline class="dic-ink" points="${st.length > 2 ? st.join(" ") : [...st, ...st].join(" ")}"/>`).join("")}</svg>` : "");
+const dicInkSVG = K => (K ? `<svg viewBox="0 0 1000 1000" aria-hidden="true">${K.s.map(st => `<polyline class="dic-ink" points="${inkPts(st)}"/>`).join("")}</svg>` : "");
 const dicCellLabel = (n, done) => `Case ${n + 1}, ${done ? "écrite" : "vide"}`;
 function dicCellsHTML(run, p, it, chk) {
   // the sentence in cells: those to write (buttons: the one under way marked; corrected: right or wrong), the others given
@@ -8370,10 +8342,9 @@ function dicCorrHTML(run, p, it) {
     // each character missed (or counted right against the app's verdict): the drawing beside the model, what was seen
     const ch = it.chars[i], K = (run.ink || {})[p.id + "#" + n], good = Array.isArray(a) && a[n] === ch;
     if (good && !(K && Number.isInteger(K.n) && !K.ok)) return "";
-    const s = sylOf(i), me = K ? `<figure class="hand-me"><svg viewBox="0 0 1000 1000" role="img" aria-label="Ton dessin"><rect class="tf" x="7" y="7" width="986" height="986"/><path class="tl" d="M0 500H1000M500 0V1000"/>` +
-      K.s.map((st, q) => `<polyline class="hand-ink${(K.extra || []).includes(q) ? " bad" : ""}" points="${st.length > 2 ? st.join(" ") : [...st, ...st].join(" ")}"/>`).join("") + `</svg><figcaption>Toi</figcaption></figure>` : "";
+    const s = sylOf(i);
     return `<div class="dic-h"><p class="dic-hh"><span class="zh" lang="zh-Hans">${esc(ch)}</span>${s ? `<span class="${tones.trim()}">${sylHTML([{ s: s.s.toLowerCase(), t: s.t }], 0)}</span>` : ""}${good ? ' <span class="hsk-verdict ok">√</span>' : ""}</p>` +
-      `<p class="hand-say">${esc(frTypo(K ? handSay(K, ch) : "Pas écrit : voici le modèle."))}</p><div class="hand-cmp" data-ch="${esc(ch)}" data-miss="${K ? esc((K.miss || []).join(" ")) : ""}">${me}<div class="hand-model"></div></div>` +
+      `<p class="hand-say">${esc(frTypo(K ? handSay(K, ch) : "Pas écrit : voici le modèle."))}</p>${handCmpHTML(K, ch)}` +
       (live && K ? `<div class="btnrow hand-btns"><button type="button" class="btn small" data-hsk="d-count" data-n="${n}">${good ? "Compter faux" : "Compter juste"}</button></div>` : "") + `</div>`;
   }).join("");
   return h;
@@ -8390,7 +8361,7 @@ function dicLive(run, p, it, fresh) {
   if (chk) handFill();
   else if ($("#hsk-pad")) dicPad(run, p, it);
   if (t) {
-    t.addEventListener("input", () => { run.txt[p.id] = t.value.slice(0, DIC_TXT); dicSee(t.value); clearTimeout(dic.save); dic.save = setTimeout(dicKeep, 800); });
+    t.addEventListener("input", () => { run.txt[p.id] = t.value.slice(0, DIC_TXT); dicSee(t.value); hskKeepSoon(); });
     t.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); dicCheck(); } });
     dicSee(t.value);
     if (fresh && WIDE.matches) t.focus({ preventScroll: true });
@@ -8398,14 +8369,9 @@ function dicLive(run, p, it, fresh) {
   if (fresh && !chk && !dic.heard && tts.ok) { dic.heard = true; dicPlay(); }   // heard as it opens (once: coming back to the view is not a replay)
 }
 function dicSee(v) { const el = $("#dic-see"); if (el) el.innerHTML = dicRead(v).syl.map(dicShow).join(" "); }   // the text typed, as pinyin
-function dicKeep() { if (!dic.save) return; clearTimeout(dic.save); dic.save = 0; if (state.hskRun && !state.hskRun.done) hskSaved(); }
 function dicPad(run, p, it) {                      // the pad, with the drawing of the cell under way
-  const c = $("#hsk-pad"), K = (run.ink || {})[p.id + "#" + dic.n];
-  hsk.pad = { strokes: K ? dicStrokes(K) : [], cur: null, id: null, seq: 0, top: [], end: dicStroke };
-  bindDraw(c, hsk.pad, dicStroke);
-  if (shapesMissing) shapes = null;                // the packets missing before: again
-  loadShapes();
-  padDraw(c, hsk.pad); dicHint(run, p, it);
+  const K = (run.ink || {})[p.id + "#" + dic.n];
+  hskPadBind(dicStroke, K ? dicStrokes(K) : [], () => dicHint(run, p, it));
 }
 function dicStroke() {                             // after each stroke (and one taken off): the drawing kept in its cell
   const R = hskLive(["dic"]);
@@ -8415,7 +8381,7 @@ function dicStroke() {                             // after each stroke (and one
   if (hsk.pad.strokes.length) run.ink[key] = handInk(hsk.pad.strokes); else delete run.ink[key];
   if (cell) { cell.innerHTML = dicInkSVG(run.ink[key]); cell.setAttribute("aria-label", dicCellLabel(dic.n, !!run.ink[key])); }
   dicHint(run, p, it);
-  clearTimeout(dic.save); dic.save = setTimeout(dicKeep, 800);
+  hskKeepSoon();
 }
 function dicHint(run, p, it) {
   const el = $("#hsk-pad-hint"), n = hsk.pad.strokes.length, N = it.write.length, ink = run.ink || {};
@@ -8447,21 +8413,15 @@ async function dicCheck() {
       if (!K) { ans.push(""); continue; }
       const J = judgeInk(S, dicStrokes(K), ch);
       run.ink = { ...run.ink, [x]: { s: K.s, ...(J || {}) } };
-      ans.push(J && J.ok ? ch : J && J.read !== ch ? J.read : "×");
+      ans.push(handVerdict(J, ch));
       await new Promise(r => setTimeout(r));         // (the screen breathes between two characters)
     }
     if (state.hskRun !== run || run.i !== i || run.chk.includes(i)) return;
     run.ans[q] = ans;
   }
-  clearTimeout(dic.save); dic.save = 0;
   run.chk.push(i); hskHush(); hskSaved(); renderHskPage(false);
 }
 function dicAct(a, b) {
-  if (a === "d-mode") {                            // the home: by hand or in pinyin
-    state.settings.hskDic = b.dataset.v === "py" ? "py" : "main"; save(); renderHskHome();
-    const f = $(`#hsk-home [data-hsk="d-mode"][data-v="${state.settings.hskDic}"]`); if (f) f.focus();
-    return;
-  }
   if (a === "d-slow") { state.settings.hskDicLent = !state.settings.hskDicLent; save(); if (hskLive(["dic"])) renderHskPage(false); return; }
   const R = hskLive(["dic"]);
   if (!R || !R.it) return;
@@ -8474,21 +8434,16 @@ function dicAct(a, b) {
     x[n] = x[n] === ch ? "×" : ch; run.ans[p.id] = x; hskSaved(); renderHskPage(false);
   }
   else if (chk) return;
-  else if (a === "d-cell" || a === "d-next") { dicKeep(); dic.n = a === "d-next" ? dicNext(run, p, it) : Math.max(0, Math.min(it.write.length - 1, +b.dataset.n || 0)); renderHskPage(false); }
+  else if (a === "d-cell" || a === "d-next") { hskKeep(); dic.n = a === "d-next" ? dicNext(run, p, it) : Math.max(0, Math.min(it.write.length - 1, +b.dataset.n || 0)); renderHskPage(false); }
   else if (a === "d-check") dicCheck();
-  else if (a === "d-idk") { clearTimeout(dic.save); dic.save = 0; run.ans[p.id] = ""; run.chk.push(run.i); hskHush(); hskSaved(); renderHskPage(false); }
+  else if (a === "d-idk") { run.ans[p.id] = ""; run.chk.push(run.i); hskHush(); hskSaved(); renderHskPage(false); }
 }
 function dicHomeHTML(seen) {
   // the levels (each sentence at its word's level) and every level; by hand or in pinyin; without a voice, something else
-  const row = ([g, D]) => {
-    const S = hskStats("dic", g, seen);
-    return `<li><button type="button" class="hsk-part" data-part="dic" data-g="${g}"${S.n ? "" : " disabled"}><span class="m"><b>${esc(D.nom)}</b><small>${S.n ? esc(plural(S.n, "phrase", "phrases")) : ""}</small></span>` +
-      `<span class="r num">${hskScore(S.last)}<small>${S.n ? `${S.good} sur ${S.n} réussies` : listsReady ? "listes 3.0 absentes" : "listes en chargement"}</small></span></button></li>`;
-  };
-  const S = hskStats("dic", undefined, seen);
+  const row = ([g, D]) => levelRow("dic", g, D.nom, S => S.n ? plural(S.n, "phrase", "phrases") : "", "réussies", seen);
   return `<div class="section"><h2>HSK 4 (3.0) : dictée</h2><p class="explain" id="lbl-dic" style="margin:0 0 10px">${esc(frTypo("La voix dit une phrase des listes HSK 3.0, tu l’écris : l’écoute et l’écriture à la fois. À la main : les caractères à savoir écrire (jusqu’au niveau choisi) dans leurs cases, les autres sont donnés. En pinyin : toute la phrase, avec les tons. Trois écoutes de plus au plus, plus lentes si tu veux ; dix phrases par série, celles pas encore faites d’abord."))}</p>` +
-    (!tts.ok ? dicMute(false) : `<div class="seg opt" role="radiogroup" aria-labelledby="lbl-dic">${[["main", "À la main"], ["py", "En pinyin"]].map(([v, t]) => `<button type="button" role="radio" data-hsk="d-mode" data-v="${v}" aria-checked="${state.settings.hskDic === v}">${t}</button>`).join("")}</div>` +
-      `<ul class="hsk-parts" style="margin-top:12px">${[...DICS].map(row).join("")}</ul><div class="btnrow"><button type="button" class="btn" data-part="dic"${S.n ? "" : " disabled"}>Tous les niveaux</button>${hskScore(S.last) ? `<span class="explain num">${hskScore(S.last)} la dernière fois</span>` : ""}</div>`) + `</div>`;
+    (!tts.ok ? dicMute(false) : hskSeg("dic", [["main", "À la main"], ["py", "En pinyin"]], state.settings.hskDic) +
+      `<ul class="hsk-parts" style="margin-top:12px">${[...DICS].map(row).join("")}</ul>` + mixBtn("dic", hskStats("dic", undefined, seen), "Tous les niveaux")) + `</div>`;
 }
 
 /* ---------- the exam on paper (HSK 4, 3.0) ----------
@@ -8832,7 +8787,7 @@ function renderHskPage(fresh, keep) {
   // goes to its top only (the end of a conversation)
   const run = state.hskRun, p = run.pages[run.i], it = hskItem(p), P = HSK_PARTS[p.k], exam = run.kind === "exam";
   if (fresh) { hskQuiet(); hsk.heard = ""; hsk.redo = ""; hsk.ghost = true; hsk.hint = false; if (ORAL.includes(p.k) && !keep) oralOpen(run, p); if (WRIT.includes(p.k)) wriOpen(run); }
-  wriKeep();
+  hskKeep();
   $("#hsk-where").innerHTML = hskWhere(run);
   const stop = $("#hsk-stop"); stop.hidden = false; stop.textContent = exam ? "Pause" : "Arrêter";
   const a = document.activeElement, sig = b => JSON.stringify({ ...b.dataset }), focus = a && $("#hsk-page").contains(a) && a.tagName === "BUTTON" ? sig(a) : null;
@@ -8879,9 +8834,9 @@ function hskQHTML(run, p, it) {
       }).join("")}</div></div>`;
     }).join("");
   }
-  if (MOTS.includes(k)) h += motsQHTML(it, p, chk, opt);
-  if (k === "gq" || k === "gs") h += k === "gq" ? `<p class="hsk-zh" lang="zh-Hans">${hskBlank(it, chk ? it.mot : "")}</p>${chk ? "" : `<p class="hsk-fr gram-fr">${hskFr(it.fr)}</p>`}<div class="hsk-opts gram-opts">${p.perm.map((o, n) => opt(o, `<span class="lt">${LETTERS[n]}</span><span class="zh" lang="zh-Hans">${esc(it.opts[o])}</span>`, o === 0)).join("")}</div>`
-    : chk ? "" : `<p class="gram-fr big">${hskFr(it.fr)}</p>`;
+  if (CHOOSE(k)) h += `<p class="hsk-zh" lang="zh-Hans">${hskBlank(it, chk ? it.mot : "")}</p>${chk ? "" : `<p class="hsk-fr gram-fr">${hskFr(it.fr)}</p>`}` +   // (words: side by side)
+    `<div class="hsk-opts${k === "gq" ? "" : " mots-opts"}">${p.perm.map((o, n) => opt(o, `<span class="lt">${LETTERS[n]}</span><span class="zh" lang="zh-Hans">${esc(it.opts[o])}</span>`, o === 0)).join("")}</div>`;
+  if (k === "gs" && !chk) h += `<p class="gram-fr big">${hskFr(it.fr)}</p>`;
   if (k === "gs" && p.m && !chk) h += run.shown
     ? hskT(it) + `<div class="btnrow oral-hear">${oralSayBtn(it.zh, "Écouter")}</div><p class="oral-step">${esc(frTypo("L’as-tu dite, ou écrite, comme ça ?"))}</p>${oralRate(p.id, undefined, "g-rate")}`
     : `<p class="oral-step">Dis la phrase en chinois, ou écris-la.</p>${hsk.hint ? `<div class="hsk-pool">${p.perm.map(b => `<span class="bloc" lang="zh-Hans">${esc(it.blocs[b])}</span>`).join("")}</div>` : ""}` +
@@ -8977,12 +8932,11 @@ function hskCorrHTML(run, p, it) {
     const mark = (z, n) => { const at = x.at - start(n); return at >= 0 && at < z.length ? esc(z.slice(0, at)) + `<mark>${esc(x.mot)}</mark>` + esc(z.slice(at + x.mot.length)) : esc(z); };
     return `<div class="hsk-gq">${hskT(x, mark)}${!hskEmpty(a) && a !== x.mot ? yours(`Ta réponse : ${a}`) : ""}</div>`;
   }).join("") + lbl("Les mots") + hskWordsHTML(it.mots);
-  if (MOTS.includes(p.k)) return motsCorrHTML(run, p, it);
-  if (p.k === "w1" || p.k === "gq" || p.k === "gs") {
-    const f = HSK_FICHES.get(it.g);
-    return hskT(it, p.k === "gq" ? z => esc(z.slice(0, it.at)) + `<mark>${esc(it.mot)}</mark>` + esc(z.slice(it.at + it.mot.length)) : null) + (p.k === "w1" ? "" : `<div class="btnrow oral-hear">${oralSayBtn(it.zh, "Écouter")}</div>`) + (it.alt ? lbl("Juste aussi") + it.alt.map(s => `<p class="zh" lang="zh-Hans">${esc(s)}</p>`).join("") : "") +
-      (Array.isArray(mine) && mine.length && !hskRight(p, 0, mine) ? yours(`Ta phrase : ${mine.map(b => it.blocs[b]).join("")}`) : p.k === "gq" && mine > 0 ? yours(`Ta réponse : ${it.opts[mine]}`) : "") +
-      (f ? `<p class="hsk-rule"><button type="button" class="btn" data-fiche="${esc(f.id)}"><span>${hskFr("La règle : " + f.nom)}</span></button></p>` : "");   // (one flex item)
+  if (p.k === "w1" || p.k === "gs" || CHOOSE(p.k)) {   // (words: why, the fiche)
+    const f = HSK_FICHES.get(it.g), ch = CHOOSE(p.k);
+    return hskT(it, ch ? z => esc(z.slice(0, it.at)) + `<mark>${esc(it.mot)}</mark>` + esc(z.slice(it.at + it.mot.length)) : null) + (p.k === "w1" ? "" : `<div class="btnrow oral-hear">${oralSayBtn(it.zh, "Écouter")}</div>`) + (it.alt ? lbl("Juste aussi") + it.alt.map(s => `<p class="zh" lang="zh-Hans">${esc(s)}</p>`).join("") : "") +
+      (Array.isArray(mine) && mine.length && !hskRight(p, 0, mine) ? yours(`Ta phrase : ${mine.map(b => it.blocs[b]).join("")}`) : ch && mine > 0 ? yours(`Ta réponse : ${it.opts[mine]}`) : "") + (it.x ? lbl("Pourquoi") + `<p class="fiche-p mots-why">${hskFr(it.x)}</p>` : "") +
+      (f ? `<p class="hsk-rule"><button type="button" class="btn" data-fiche="${esc(f.id)}"><span>${hskFr((MOTS.includes(p.k) ? "La fiche : " : "La règle : ") + f.nom)}</span></button></p>` : "");   // (one flex item)
   }
   if (p.k === "w2") return hskT({ zh: it.zh, py: it.w.ep, fr: it.w.ef }, z => esc(z.slice(0, it.at)) + `<mark>${esc(it.ch)}</mark>` + esc(z.slice(it.at + 1))) +
     (!hskEmpty(mine) && mine !== it.ch ? yours(`Ta réponse : ${mine}`) : "") + lbl("Le mot") + hskWordsHTML([it.w.h], it.w);
@@ -9023,7 +8977,7 @@ function renderHskEnd() {
   else h += `<div class="btnrow">${exam ? "" : run.k === "err" ? errAgainHTML() : `<button type="button" class="btn primary" data-hsk="again">${f || R.mock || (R.self && run.g) ? "Recommencer" : R.self ? "Encore" : `Encore ${HSK_PRACTICE} ${{ hand: "caractères", dic: "phrases" }[run.k] || "questions"}`}</button>`}` +
     `${f ? `<button type="button" class="btn" data-fiche="${esc(f.id)}">La fiche</button>` : ""}<button type="button" class="btn${exam ? " primary" : ""}" data-hsk="home">Retour aux exercices</button></div>`;
   $("#hsk-page").innerHTML = h;
-  if (run.k === "hand" || run.k === "dic" || run.k === "err") handFill();
+  handFill();
 }
 
 /* word order, grammar: a fiche per rule ({id, tag, nom, schemas: [{slots: [[zh, role, 1 = the rule's]], zh, py, fr}], txt, ex,
@@ -9110,7 +9064,6 @@ function cleanLus(x) {                             // the texts read: id -> when
   return Object.fromEntries(Object.entries(x && typeof x === "object" && !Array.isArray(x) ? x : {}).map(([k, v]) => [k, stamp(v)])
     .filter(([k, v]) => k && v).sort((a, b) => b[1] - a[1]).slice(0, LUS_MAX));
 }
-const lus = () => state.lus || (state.lus = {});
 function rdText(k, it) {                           // a text of part k: {zh, py, fr, s (who says it), qs (its questions: {q, opts, ans})}
   const t = !it ? null : k === "r5" ? it : it.txt || it.t;
   if (!t || typeof t.zh !== "string" || !t.zh) return null;
@@ -9122,7 +9075,7 @@ const rdWhen = t => { const n = dayNum(t), today = dayNum(); return n === today 
 function readHomeHTML() {                          // the home: a row per genre, its texts read
   if (!HSK) return "";
   const row = ([k, nom, d]) => {
-    const all = rdPool(k), n = all.filter(it => lus()[it.id]).length;
+    const all = rdPool(k), n = all.filter(it => state.lus[it.id]).length;
     return `<li><button type="button" class="hsk-part" data-rd-g="${k}"${all.length ? "" : " disabled"}><span class="m"><span class="pz" lang="zh-Hans">${HSK_PARTS[k].zh}</span><b>${esc(nom)}</b><small>${esc(frTypo(d))}</small></span>` +
       `<span class="r num">${all.length ? `${n}/${all.length}` : ""}<small>${all.length ? (n > 1 ? "lus" : "lu") : "pas arrivés"}</small></span></button></li>`;
   };
@@ -9131,12 +9084,10 @@ function readHomeHTML() {                          // the home: a row per genre,
 }
 
 /* the text cut */
-let rdIdx = null, rdIdxDeck = null;
-function rdIndex() { if (!rdIdx || rdIdxDeck !== DECK) { rdIdx = wordIndex(); rdIdxDeck = DECK; } return rdIdx; }   // the words of the dictionary by their characters
 function rdCut(zh, a0) {
   // a sentence in pieces: {t, w: true, a (its first character among the text's Han ones, from a0), n}: a word, the longest of the
   // dictionary that begins there (a character alone when none); {t}: what is not Han
-  const cs = [...zh], idx = rdIndex(), out = [];
+  const cs = [...zh], idx = deckIndex(), out = [];
   for (let i = 0, a = a0; i < cs.length;) {
     if (!isHan(cs[i])) { let j = i; while (j < cs.length && !isHan(cs[j])) j++; out.push({ t: cs.slice(i, j).join("") }); i = j; continue; }
     let n = 1;
@@ -9182,7 +9133,7 @@ function rdRead(a, n) {                            // the reading of the charact
 }
 function rdSpan(a, n) {
   // the characters a… of the text: {h, read (their reading in the text), words (those of the dictionary, the text's reading first)}
-  const h = rd.hz.slice(a, a + n).join(""), read = rdRead(a, n), ws = [...(rdIndex().get(h) || [])];
+  const h = rd.hz.slice(a, a + n).join(""), read = rdRead(a, n), ws = [...(deckIndex().get(h) || [])];
   if (read) {
     const fit = w => (pyKey(w.p) === pyKey(read) ? 3 : sameReading(h, w.p, read) ? 2 : sameReading(h, w.p, read, true) ? 1 : 0);
     ws.sort((x, y) => fit(y) - fit(x));
@@ -9190,7 +9141,7 @@ function rdSpan(a, n) {
   return { h, read, words: ws };
 }
 const rdWord = X => X.words.find(x => x.id === rd.sel.pick) || X.words[0] || null;   // the word of the bubble
-const rdNear = h => DECK.filter(w => w.h !== h && w.h.includes(h)).sort((x, y) => x.h.length - y.h.length).slice(0, 3);   // the shortest words that hold h
+const rdNear = h => (charWords().get([...h][0]) || []).filter(w => w.h !== h && w.h.includes(h)).sort((x, y) => x.h.length - y.h.length).slice(0, 3);   // the shortest words that hold h
 
 /* the screens: the genre's list, the text */
 function readOn(home, fresh) {
@@ -9215,7 +9166,7 @@ function rdGo(g, id) {
   const it = id && HSK_BY.get(id), T = it ? rdText(g, it) : null, box = $("#hsk-read");
   rdClose(); rdHush();
   rd.g = g; rd.id = T ? id : null; rd.T = T; rd.ans = {};
-  if (T) { rd.perm = T.qs.map(x => shuffle([...x.opts.keys()])); lus()[id] = Date.now(); save(); rdLoad(); }
+  if (T) { rd.perm = T.qs.map(x => shuffle([...x.opts.keys()])); state.lus[id] = Date.now(); save(); rdLoad(); }
   if (box.hidden) renderHsk(); else rdRender();
   $("#main").scrollTop = 0;
   const f = $(rd.id ? '#hsk-read [data-rd="list"]' : '#hsk-read [data-rd="home"]');
@@ -9229,7 +9180,7 @@ function rdRender(keep) {                          // keep: the view stays where
   if (keep) $("#main").scrollTop = top;
 }
 function rdListHTML() {                            // a genre's texts: the beginning of each, those read marked
-  const [k, nom] = rdGenre(rd.g), all = rdPool(k), L = lus(), read = all.filter(it => L[it.id]).length, first = all.find(it => !L[it.id]);
+  const [k, nom] = rdGenre(rd.g), all = rdPool(k), L = state.lus, read = all.filter(it => L[it.id]).length, first = all.find(it => !L[it.id]);
   const row = (it, n) => {
     const T = rdText(k, it), at = L[it.id], qs = T.qs.length, hn = [...T.zh].filter(isHan).length;
     return `<li><button type="button" class="hsk-part" data-rd-id="${esc(it.id)}"><span class="m"><span class="rd-first zh" lang="zh-Hans">${esc((T.zh.match(RD_SENT) || [T.zh])[0])}</span>` +
@@ -9305,7 +9256,7 @@ function rdPopHTML() {
   }
   const grow = [[S.a - 1, S.n + 1], [S.a, S.n + 1]].filter(([a, n]) => n <= RD_LONG && a >= sent.a && a + n <= sent.a + sent.hn);
   if (grow.length) h += `<div class="rd-chips"><span>Mot plus long :</span>${grow.map(([a, n]) => {
-    const t = rd.hz.slice(a, a + n).join(""), known = rdIndex().has(t);
+    const t = rd.hz.slice(a, a + n).join(""), known = deckIndex().has(t);
     return chip(`data-rd="grow" data-sa="${a}" data-sn="${n}"`, `<span class="zh" lang="zh-Hans">${esc(t)}</span>${known ? '<span class="sr"> (dans le dictionnaire)</span>' : ""}`, known ? " known" : "");
   }).join("")}</div>`;
   return h;
@@ -9416,11 +9367,9 @@ function rdAct(b) {
   else if (a === "inl") {                          // in a list or out of it, as on the word's sheet
     const w = rdWord(rdSpan(S.a, S.n)), L = LISTBYID.get(b.dataset.l);
     if (!w || !L) return;
-    const on = b.getAttribute("aria-checked") !== "true";
     S.pick = w.id;
-    setInList(L.id, w.id, on); save(); rebuildDeck(); afterDeckChange();
+    toggleInList(L, w, b.getAttribute("aria-checked") !== "true");
     rdFill(`[data-rd="inl"][data-l="${CSS.escape(L.id)}"]`);
-    toast(on ? `« ${w.h} » ajouté à ${L.nom}` : `« ${w.h} » retiré de ${L.nom}`);
   }
   else if (a === "sheet") { const id = b.dataset.id || (rdWord(rdSpan(S.a, S.n)) || {}).id; rdClose(); if (id && BYID.has(id)) wordSheet(id); }
   else if (a === "pick") { S.pick = b.dataset.id; rd.lists = false; rdFill(); }
@@ -9543,10 +9492,11 @@ function bindHsk() {
     else if (b.dataset.drill) drillOpen(b.dataset.drill);
     else if (b.dataset.fiche) hskFiche(b.dataset.fiche);
     else if (b.dataset.suj) papSheet(b.dataset.suj);
-    else if (b.dataset.talk) { state.settings.hskTalk = b.dataset.talk; save(); renderHskHome(); }
-    else if (b.dataset.gram) { state.settings.hskGram = b.dataset.gram; save(); renderHskHome(); }
-    else if (b.dataset.pen) { state.settings.hskPen = b.dataset.pen; save(); renderHskHome(); }
-    else if (b.dataset.hskw) { state.settings.hskWrite = b.dataset.hskw; save(); renderHskHome(); }
+    else if (Object.keys(HSK_SEG).some(k => b.dataset[k])) {   // a choice of the home (hskSeg): the focus stays on it
+      const k = Object.keys(HSK_SEG).find(k => b.dataset[k]), v = b.dataset[k];
+      state.settings[HSK_SEG[k]] = v; save(); renderHskHome();
+      const f = $(`#hsk-home [data-${k}="${v}"]`); if (f) f.focus();
+    }
     else if (b.dataset.hsk) hskAct(b.dataset.hsk, b);
     else if (b.dataset.go !== undefined && run) { run.i = +b.dataset.go; hskSaved(); renderHsk(true); }
     else if (run && !run.done && !run.pause && (b.dataset.a !== undefined || b.dataset.in !== undefined || b.dataset.out !== undefined)) hskAnswer(b);
@@ -9882,7 +9832,7 @@ function init() {
   window.addEventListener("focus", () => { const sc = syncCfg(); if (sc && Date.now() - (sc.at || 0) > 60e3) syncSoon(300); });     // a window clicked again
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") {
-      wriKeep(); tonesQuiet();
+      hskKeep(); tonesQuiet();
       if (current === "hsk") { hskPause(true); hskSilence(); oralWait(); }   // a mock exam waits while the app sleeps, so does an oral
       if (syncDirtyAt) syncNow(false);              // what was done here, sent before the app sleeps
       return;

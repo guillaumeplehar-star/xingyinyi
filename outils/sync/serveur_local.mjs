@@ -23,6 +23,7 @@
 import http from "node:http";
 import { DatabaseSync } from "node:sqlite";
 import worker from "./worker.mjs";
+import { makeVapid } from "./cles_vapid.mjs";
 
 const arg = (name, dflt) => { const i = process.argv.indexOf(name); return i > 0 ? process.argv[i + 1] : dflt; };
 const port = +arg("--port", 8787), file = arg("--base", ":memory:");
@@ -32,9 +33,7 @@ const sql = new DatabaseSync(file);
 let VAPID = {};
 if (process.env.VAPID_PUBLIC && process.env.VAPID_PRIVATE) VAPID = { VAPID_PUBLIC: process.env.VAPID_PUBLIC, VAPID_PRIVATE: process.env.VAPID_PRIVATE };
 else if (!process.argv.includes("--sans-vapid")) {
-  const pair = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
-  VAPID = { VAPID_PUBLIC: Buffer.from(await crypto.subtle.exportKey("raw", pair.publicKey)).toString("base64url"),
-    VAPID_PRIVATE: (await crypto.subtle.exportKey("jwk", pair.privateKey)).d };
+  VAPID = await makeVapid();
 }
 // the fake push service: what the worker sends to an address /__push/<name>, and the answer it gets
 const push = { got: [], status: {} };

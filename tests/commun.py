@@ -52,9 +52,16 @@ class Server(socketserver.ThreadingTCPServer):
             super().handle_error(request, client_address)
 
 
+# ports Chromium refuses (net::ERR_UNSAFE_PORT) that the system may still give
+UNSAFE_PORTS = {1719, 1720, 1723, 2049, 3659, 4045, 4190, 5060, 5061, 6000, 6566, 6665, 6666, 6667, 6668, 6669, 6679, 6697, 10080}
+
+
 def serve(folder):
     handler = functools.partial(Handler, directory=folder)
     httpd = Server(("127.0.0.1", 0), handler)
+    while httpd.server_address[1] in UNSAFE_PORTS:
+        old, httpd = httpd, Server(("127.0.0.1", 0), handler)
+        old.server_close()
     httpd.daemon_threads = True
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     return httpd, "http://127.0.0.1:%d/" % httpd.server_address[1]
