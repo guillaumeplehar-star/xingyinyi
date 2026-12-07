@@ -927,10 +927,11 @@ maintenant** force l’échange.
 Ce qui passe d’un appareil à l’autre : la progression de chaque mot, l’historique de Progrès, le
 test complet et l’apprentissage en cours ou en pause, les apprentissages terminés, les
 mots, listes et corrections créés sur un appareil, les réglages (listes actives et leur ordre, seaux, nombres de
-mots, date de l’examen, grille, pinyin et couleurs des tons…), les résultats des exercices HSK et le carnet d’erreurs (une
+mots, date de l’examen, grille, pinyin et couleurs des tons…), les résultats des exercices HSK, les séries de Tes tons, les textes lus et le carnet d’erreurs (une
 question ratée d’un côté, réussie de l’autre : l’étape la plus avancée ; sortie du carnet d’un côté : sortie). Restent propres à chaque appareil : la voix
 (prononciation automatique, vitesse), le thème, la taille du texte, la police, les animations, la liste compacte, la
-vérification de la prononciation en ligne, le rappel chaque jour et le jeton GitHub.
+vérification de la prononciation en ligne, la dictée à la main ou en pinyin et sa lenteur, le rappel chaque jour et le
+jeton GitHub.
 
 **En cas de conflit**, c’est-à-dire un mot travaillé sur les deux appareils entre deux
 synchronisations, le mot garde sa progression **la plus avancée** (le seau le plus haut, puis la
