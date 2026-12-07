@@ -596,6 +596,46 @@ input[type=range]{width:120px;accent-color:var(--accent)}
 .hsk-gq.row > p{margin:0}
 .hsk-text .hsk-blank{display:inline;padding:0 6px}
 .hsk-blank{display:inline-block;min-width:2.2em;padding:0 3px;border-bottom:2px solid var(--grid);text-align:center;color:var(--accent)}
+/* HSK, reading with the dictionary: the text in words (.rw, buttons; .rx the punctuation, kept with the word before it: .rg, one box),
+   the pinyin above them (.rp, .rd-text.show-py), the sentence heard (.rs.on), the bubble of a word (.rd-pop, placed by rdPlace) */
+.rd-tools{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;margin:0 0 10px}
+.rd-sw{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:700;font-size:calc(15px * var(--tz,1));cursor:pointer}
+.rd-tools .btn svg,.rd-pop .btn svg{width:18px;height:18px}
+.rd-text{margin:0 0 12px;padding:10px 8px;border:1px solid var(--rule);border-radius:12px;background:var(--page);font-family:var(--zh);font-size:calc(27px * var(--tz,1));line-height:1.3}
+.rg{display:inline-flex;align-items:flex-end;vertical-align:bottom}
+.rw,.rx{display:inline-flex;flex-direction:column;align-items:center;justify-content:flex-end;vertical-align:bottom}
+.rw{appearance:none;border:0;margin:0;padding:3px 1px;min-width:34px;min-height:44px;background:none;color:var(--ink);font:inherit;line-height:inherit;border-radius:8px}
+.rx{padding:3px 0}
+.rp{display:none;font-family:var(--ui);font-size:calc(13px * var(--tz,1));line-height:1.25;white-space:nowrap}
+.rd-text.show-py .rp{display:block}
+.rd-pyl{display:block;margin:2px 0 10px;font-family:var(--ui);font-size:calc(15px * var(--tz,1));line-height:1.4}
+.rd-text:not(.show-py) .rd-pyl{display:none}
+.rs.on :is(.rw,.rx){background:var(--bg);box-shadow:inset 0 -2px 0 var(--grid)}
+.rw.sel,.rs.on .rw.sel{background:var(--bg);box-shadow:inset 0 0 0 2px var(--accent)}
+.rd-fr{margin:0 0 12px;font-size:calc(15px * var(--tz,1))}
+.rd-hint{margin:0 0 6px}
+.rd-q{margin-top:10px}
+.rd-list .rd-first{display:block;font-size:calc(18px * var(--tz,1));line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.rd-list .rd-lu{color:var(--accent)}
+.rd-pop{position:fixed;z-index:15;top:0;left:0;width:340px;overflow-y:auto;overscroll-behavior:contain;background:var(--page);color:var(--ink);
+  border:1.5px solid var(--rule);border-radius:14px;padding:8px 12px 12px;box-shadow:0 8px 28px var(--shadow)}
+.rd-pop:focus{outline:none}
+.rd-pop:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.rd-pop-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.rd-pop-h{margin:2px 0 0;font-family:var(--zh);font-size:calc(34px * var(--tz,1));line-height:1.2}
+.rd-pop-h.sysfont{font-family:var(--zh-sys)}
+.rd-pop-py{margin:2px 0 4px;font-size:calc(19px * var(--tz,1))}
+.rd-pop-f{margin:0 0 6px;padding-left:1.4em;font-size:calc(15px * var(--tz,1));line-height:1.4}
+.rd-pop-f.one{list-style:none;padding-left:0}
+.rd-pop-meta{margin:0 0 6px;font-size:calc(13px * var(--tz,1));color:var(--pencil)}
+.rd-pop-btns{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+.rd-pop .btn{padding:7px 11px;min-height:40px;font-size:calc(14px * var(--tz,1))}
+.rd-chips{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 0;font-size:calc(13px * var(--tz,1));color:var(--pencil)}
+.rd-chip{appearance:none;border:1.5px dashed var(--rule);background:var(--bg);border-radius:10px;padding:3px 9px;min-height:36px;color:var(--ink);font-size:calc(14px * var(--tz,1));text-align:left}
+.rd-chip.known{border-style:solid;border-color:var(--grid)}
+.rd-chip .zh{font-size:calc(18px * var(--tz,1))}
+.rd-pop .inlists li label{flex:1;min-width:0;min-height:34px;display:flex;align-items:center;cursor:pointer}
+@media (min-width:900px) and (min-height:500px){ #hsk-read{max-width:760px;margin:0 auto} }
 /* the exam on paper: the phase, its time, the booklet on the screen, the answers copied */
 .pap-steps{display:flex;gap:6px;margin:0 0 14px;padding:0;list-style:none;font-size:calc(12px * var(--tz,1));color:var(--faint)}
 .pap-steps li{flex:1;min-width:0;padding-top:5px;border-top:3px solid var(--rule);overflow:hidden;text-overflow:ellipsis}
@@ -1179,6 +1219,7 @@ try { applyLook((JSON.parse(localStorage.getItem("xingyinyi.v2")) || {}).setting
         </div>
         <div id="hsk-page"></div>
       </div>
+      <div id="hsk-read" hidden></div>
     </section>
 
     <!-- DISPLAY -->
@@ -1389,7 +1430,7 @@ const SYLL = new Set(("chuang shuang zhuang biang chang cheng chong chuai chuan 
 const LEGACY = ["阿姨","啊","矮","爱好","安静","把","班","搬","办法","办公室","半","帮忙","包","饱","北方","被","鼻子","比较","比赛","笔记本","必须","变化","别人","冰箱","不但","而且","菜单","参加","草","层","差","超市","衬衫","成绩","城市","迟到","除了","船","春","词典","聪明","打扫","打算","带","担心","蛋糕","当然","地","灯","地方","地铁","地图","电梯","电子邮件","东","冬","动物","短","段","锻炼","多么","饿","耳朵","发","发烧","发现","方便","放","放心","分","附近","复习","干净","感冒","感兴趣","刚才","个子","根据","跟","更","公斤","公园","故事","刮风","关","关系","关心","关于","国家","过","过去","还是","害怕","黑板","后来","护照","花","画","坏","欢迎","还","环境","换","黄河","回答","会议","或者","几乎","机会","极","记得","季节","检查","简单","见面","健康","讲","教","角","脚","接","街道","节目","节日","结婚","结束","解决","借","经常","经过","经理","久","旧","句子","决定","可爱","渴","刻","客人","空调","口","哭","裤子","筷子","蓝","老","离开","礼物","历史","脸","练习","辆","聊天","了解","邻居","留学","楼","绿","马","马上","满意","帽子","米","面包","明白","拿","奶奶","南","难","难过","年级","年轻","鸟","努力","爬山","盘子","胖","皮鞋","啤酒","瓶子","其实","其他","奇怪","骑","起飞","起来","清楚","请假","秋","裙子","然后","热情","认为","认真","容易","如果","伞","上网","生气","声音","世界","试","瘦","叔叔","舒服","树","数学","刷牙","双","水平","司机","太阳","特别","疼","提高","体育","甜","条","同事","同意","头发","突然","图书馆","腿","完成","碗","万","忘记","为","为了","位","文化","西","习惯","洗手间","洗澡","夏","先","相信","香蕉","向","像","小心","校长","新闻","新鲜","信用卡","行李箱","熊猫","需要","选择","要求","爷爷","一般","一边","一定","一共","一会儿","一样","一直","以前","音乐","银行","饮料","应该","影响","用","游戏","有名","又","遇到","元","愿意","月亮","越","站","张","长","着急","照顾","照片","照相机","只","只有","才","中间","中文","终于","种","重要","周末","主要","注意","自己","自行车","总是","嘴","最后","最近","作业"];
 const IS_PWA = true;
 const XH = 0.5078;
-const BUILD = "6 décembre 2026 à 13 h 06";
+const BUILD = "7 décembre 2026 à 18 h 06";
 
 /* ---------- utilities ---------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -1561,6 +1602,7 @@ const KEY = "xingyinyi.v2", KEY_V1 = "xingyinyi.v1", LKEY = "xingyinyi.listes";
 const KEY_OLD = "xingyinyi.avant-seaux";          // the progress as it was before the switch to buckets, kept once
 const LEARN_LOG_MAX = 100, ENDED_MAX = 40;        // learnings finished kept for Progrès; starts of the learnings and tests over
 const HSK_KEYS = ["e2", "e3", "e4", "l1", "l2", "l3", "w1", "w2"], HSK_LOG_MAX = 200;   // the parts of the HSK 3 exercises (HSK_PARTS); results kept
+const LUS_MAX = 1000;                              // texts read kept (Lecture avec le dictionnaire, cleanLus: before loadState)
 const HSK_NEW = ["hand", "rep", "img", "ask", "dia", "oral", "phr", "txt", "ecr", "gq", "gs", "gram", "t1", "t2", "t3", "t4", "r1", "r2", "r3", "r4", "r5", "ex4", "pap"];
 // HSK 4 (3.0), not in the HSK 3 mock exam: the characters by hand; speaking (a text to say again, a picture, a question, a
 // conversation; a mock speaking test); writing (a sentence, a text; a mock writing test); grammar (a word to choose, a sentence to
@@ -1579,7 +1621,7 @@ const DEFAULTS = { evalSize: 20, learnSize: 20, startFace: 0, autoAudio: true, r
   listOrder: [],                                   // Réglages › Listes: the lists' ids in the order of the first pass (inOrder); [] = the files' order
   theme: "auto", textSize: "m", zhFont: "kai", grid: "tian", pinyinNum: false, tonePalette: "app", motion: "auto", compact: false };   // Affichage: LOOK
 let storageOK = true, migratedV1 = false, migratedSched = false;
-function freshState() { return { v: 2, sched: SCHED, settings: { ...DEFAULTS, delays: [...DELAYS], listOrder: [] }, cards: {}, edits: {}, custom: [], lists: [], tel: [], listEdits: {}, sent: {}, decks: {}, log: {}, moved: {}, test: null, learn: null, learnLog: [], ended: [], hskLog: [], hskRun: null }; }
+function freshState() { return { v: 2, sched: SCHED, settings: { ...DEFAULTS, delays: [...DELAYS], listOrder: [] }, cards: {}, edits: {}, custom: [], lists: [], tel: [], listEdits: {}, sent: {}, decks: {}, log: {}, moved: {}, test: null, learn: null, learnLog: [], ended: [], hskLog: [], hskRun: null, lus: {} }; }
 const strs = a => (Array.isArray(a) ? a.filter(x => typeof x === "string") : []);
 const stamp = x => Math.max(0, Math.round(+x) || 0);   // a time in ms (0: unknown)
 function newStart(st) {
@@ -1688,6 +1730,7 @@ function normalizeState(s) {
   st.ended = [...new Set((Array.isArray(s.ended) ? s.ended : []).map(stamp).filter(Boolean))].sort((a, b) => b - a).slice(0, ENDED_MAX);
   st.hskLog = cleanHskLog(s.hskLog);
   st.hskRun = cleanHskRun(s.hskRun);
+  st.lus = cleanLus(s.lus);
   return st;
 }
 function hskG(k, g) { return ["w1", "gram", "hand", "dia", "txt", "pap"].includes(k) && g && typeof g === "string" ? { g } : {}; }   // the fiche practised (writing 1, grammar), the level or the text (by hand), the conversation, the subject, the paper
@@ -4808,7 +4851,7 @@ function docOf(st) {
     cards: st.cards, log: st.log, custom: Object.fromEntries(st.custom.map(w => [w.id, w])), lists: Object.fromEntries(st.lists.map(P => [P.id, { nom: P.nom, ids: P.ids }])),
     tel: st.tel, edits: st.edits, listEdits: st.listEdits, sent: st.sent, decks: st.decks, moved: st.moved,
     learn: st.learn && sansPause(st.learn), test: st.test, learnLog: Object.fromEntries(st.learnLog.map(e => [String(e.start), e])), ended: st.ended,
-    hskLog: Object.fromEntries(st.hskLog.map(e => [String(e.start), e])) };   // (the HSK exercise in progress stays this device's)
+    hskLog: Object.fromEntries(st.hskLog.map(e => [String(e.start), e])), lus: st.lus };   // (the HSK exercise in progress stays this device's)
 }
 const sansPause = ({ pause, ...x }) => x;           // whether a learning waits is each device's own
 function stateFromDoc(doc, st) {
@@ -4824,7 +4867,7 @@ function stateFromDoc(doc, st) {
     lists: Object.entries(doc.lists || {}).map(([id, P]) => ({ id, nom: P && P.nom, ids: P && P.ids })), tel: doc.tel,
     listEdits: doc.listEdits, sent: doc.sent, decks: doc.decks, log: doc.log, moved: doc.moved,
     learn, test: has("test") ? doc.test : st.test, learnLog: has("learnLog") ? Object.values(doc.learnLog || {}) : st.learnLog,
-    ended: has("ended") ? doc.ended : st.ended, hskLog: has("hskLog") ? fichesBack(Object.values(doc.hskLog || {}), st.hskLog) : st.hskLog, hskRun: st.hskRun });
+    ended: has("ended") ? doc.ended : st.ended, hskLog: has("hskLog") ? fichesBack(Object.values(doc.hskLog || {}), st.hskLog) : st.hskLog, hskRun: st.hskRun, lus: has("lus") ? doc.lus : st.lus });
 }
 function renameDoc(d, M) {
   // a document as if the words moved to decks/ (moveWord, on any device) had moved here too: old ids become new ones
@@ -4954,6 +4997,7 @@ function mergeDocs(b, l, r) {
     learn: run("learn", learnBoth), test: run("test", testBoth), ended,
     learnLog: capLog(mergeMap(field(b, "learnLog", {}), field(l, "learnLog", {}), field(r, "learnLog", {}), (x, y) => x || y)),
     hskLog: capLog(mergeMap(...hsk.map(m => fichesBack(m, hall)), (x, y) => x || y), HSK_LOG_MAX),
+    lus: mergeMap(field(b, "lus", {}), field(l, "lus", {}), field(r, "lus", {}), (x, y) => Math.max(x || 0, y || 0)),   // the texts read (Lecture): the latest
   };
 }
 function checkDoc(doc) {
@@ -7553,6 +7597,7 @@ function papEndHTML(run) {                         // its result
 function renderHsk(fresh) {
   // the exercise in progress, else (or paused) the parts and the results; fresh: a page just opened (its recording plays)
   const run = state.hskRun, home = !run || run.pause;
+  if (readOn(home, fresh)) return;                 // the reader (Lecture avec le dictionnaire), in the place of the home
   $("#hsk-home").hidden = !home; $("#hsk-run").hidden = home;
   if (home) hskQuiet();
   if (!HSK) {
@@ -7584,7 +7629,7 @@ function examHomeHTML(seen) {                      // HSK 4 (3.0): listening and
 function renderHskHome() {
   // the HSK 4 (3.0): the characters by hand, grammar, listening and reading, writing, speaking, the exam on paper; then the HSK 3 (2.0)
   const seen = hskSeen(), today = dayNum(), exam = dayOfISO(state.settings.exam), left = exam !== null && exam >= today ? exam - today : null;
-  let h = handHomeHTML(seen) + gramHomeHTML(seen) + examHomeHTML(seen) + wriHomeHTML(seen) + oralHomeHTML(seen) + papHomeHTML(seen) + `<div class="section"><h2>HSK 3 (2.0)</h2><p class="explain" style="margin-top:0">${esc(frTypo("Les questions du HSK 3, partie par partie, sauf celles à images (écoute, partie 1). L’écoute passe par la voix de l’appareil : une voix d’homme et une de femme quand il en a deux." +
+  let h = handHomeHTML(seen) + gramHomeHTML(seen) + examHomeHTML(seen) + readHomeHTML() + wriHomeHTML(seen) + oralHomeHTML(seen) + papHomeHTML(seen) + `<div class="section"><h2>HSK 3 (2.0)</h2><p class="explain" style="margin-top:0">${esc(frTypo("Les questions du HSK 3, partie par partie, sauf celles à images (écoute, partie 1). L’écoute passe par la voix de l’appareil : une voix d’homme et une de femme quand il en a deux." +
     (left === null ? "" : left ? ` Examen le ${longDate(exam)} : dans ${plural(left, "jour", "jours")}.` : " L’examen, c’est aujourd’hui !")))}</p></div>`;
   h += `<div class="section"><h2>Examen blanc</h2><p class="explain" style="margin-top:0">${esc(frTypo("Les trois parties à la suite. Écoute : 30 questions, chaque enregistrement deux fois, puis 8 secondes pour répondre. Lecture : 30 questions en 30 minutes. Écriture : 10 questions en 15 minutes. Chaque partie est notée sur 100 ; il faut 180 points sur 300 pour réussir."))}</p>` +
     hskExamBox("exam", "exam") + `</div>`;
@@ -7844,6 +7889,379 @@ function hskFiche(id) {
   }, true);
 }
 
+/* ---------- reading with the dictionary (HSK 4, 3.0; HSK 3, 2.0): the texts of the exercises, a word touched ----------
+   The texts of exos/exam4.json (r3, r4: txt; r5: zh, py, fr, the whole text; t3, t4: t, said by s) and of exos/hsk3.json (l3:
+   txt), not those of the papers kept (papHeld), by genre (READS). A text in sentences and words: the longest word of the
+   dictionary that begins at each character (DECK, rdCut; a character alone when none does), each a button (.rw); its pinyin
+   lined up on its characters (alignHan) above the words, else under each sentence (rd.pyl). A word touched: a bubble (rdPopHTML,
+   placed by rdPlace inside main's box) with its pinyin and senses (the reading of the text first among homographs, rdSpan), its
+   voice, its lists (setInList, as the word's sheet), its sheet (wordSheet); not in the dictionary: « Ajouter à une liste » opens
+   the form (addSheet) filled in from the text; « Mot plus long »: with the character before or after. « Écouter »: the text
+   sentence by sentence (hskSpeak), the sentence heard marked (.rs.on). The questions of the exercise after it, corrected at once
+   (not in hskLog). In memory: rd; the texts read: state.lus (id -> when, ms; shared, mergeDocs keeps the latest). In the HSK
+   view in the place of the home (#hsk-read; renderHsk -> readOn), closed by an exercise begun. */
+const READS = [                                    // the genres: part, name, what it is
+  ["r3", "Petits textes", "Lecture, partie 2 : un texte court, une question."],
+  ["r4", "Textes plus longs", "Lecture, partie 2 : deux ou trois questions."],
+  ["r5", "Textes entiers", "Lecture, partie 3 : le texte, ses phrases à leur place."],
+  ["t3", "Textes de l’écoute", "Écoute, partie 2 : ce que dit la personne, une question."],
+  ["t4", "Textes longs de l’écoute", "Écoute, partie 2 : deux ou trois questions."],
+  ["l3", "Petits textes du HSK 3", "HSK 3 (2.0), lecture, partie 3."],
+];
+const RD_LONG = 8, RD_OPEN = "“‘「『《〈（【";   // the longest word looked for; punctuation that goes with the word after
+const RD_SENT = /[^。！？]+[。！？]*[”’」』）]?|[。！？]+/g;     // a sentence and its end
+// g: the genre (null: the reader is closed), id: the text (null: the genre's list), py and fr: the switches, T: the text (rdText),
+// sents: its sentences ({zh, a: its first Han character in the text, hn: how many, pieces (rdCut), py: its pinyin}), hz: its Han
+// characters, sy: the syllables of its pinyin, syl: the syllable of each Han character (null: not lined up), all and at: the
+// pinyin's tokens and where its syllables are, pyl: not lined up, the pinyin under each sentence ("lines") or under the text
+// ("all"), words: the words ({t, a, n, s (its sentence), i}), deck and sig: the dictionary and the cut it gave, sel: the bubble's
+// characters ({a, n, s, i: the word touched, pick: the word of the dictionary chosen}), lists: its lists shown, ans and perm: the
+// questions (answer, order of the answers), playing and tok: « Écouter » (hsk.tok when it began), list: the list on screen (its HTML)
+const rd = { g: null, id: null, py: false, fr: false, T: null, sents: [], hz: [], sy: [], syl: null, all: [], at: [], pyl: "", words: [], deck: null, sig: "", sel: null, lists: false, ans: {}, perm: [], playing: false, tok: -1, list: "" };
+function cleanLus(x) {                             // the texts read: id -> when (ms), the latest LUS_MAX
+  return Object.fromEntries(Object.entries(x && typeof x === "object" && !Array.isArray(x) ? x : {}).map(([k, v]) => [k, stamp(v)])
+    .filter(([k, v]) => k && v).sort((a, b) => b[1] - a[1]).slice(0, LUS_MAX));
+}
+const lus = () => state.lus || (state.lus = {});
+function rdText(k, it) {                           // a text of part k: {zh, py, fr, s (who says it), qs (its questions: {q, opts, ans})}
+  const t = !it ? null : k === "r5" ? it : it.txt || it.t;
+  if (!t || typeof t.zh !== "string" || !t.zh) return null;
+  return { zh: t.zh, py: String(t.py || ""), fr: String(t.fr || ""), s: it.s || "", qs: (it.qs || (it.q && it.opts ? [it] : [])).filter(x => x && x.q && Array.isArray(x.opts)) };
+}
+const rdPool = k => (HSK && Array.isArray(HSK[k]) ? HSK[k] : []).filter(it => it && it.id && !papHeld().has(it.id) && rdText(k, it));   // (not the papers kept)
+const rdGenre = k => READS.find(x => x[0] === k);
+const rdWhen = t => { const n = dayNum(t), today = dayNum(); return n === today ? "aujourd’hui" : n === today - 1 ? "hier" : longDate(n).replace(/^\S+ /, ""); };
+function readHomeHTML() {                          // the home: a row per genre, its texts read
+  if (!HSK) return "";
+  const row = ([k, nom, d]) => {
+    const all = rdPool(k), n = all.filter(it => lus()[it.id]).length;
+    return `<li><button type="button" class="hsk-part" data-rd-g="${k}"${all.length ? "" : " disabled"}><span class="m"><span class="pz" lang="zh-Hans">${HSK_PARTS[k].zh}</span><b>${esc(nom)}</b><small>${esc(frTypo(d))}</small></span>` +
+      `<span class="r num">${all.length ? `${n}/${all.length}` : ""}<small>${all.length ? (n > 1 ? "lus" : "lu") : "pas arrivés"}</small></span></button></li>`;
+  };
+  return `<div class="section"><h2>Lire avec le dictionnaire</h2><p class="explain" style="margin:0 0 10px">${esc(frTypo("Les textes des exercices, à lire à ton rythme : touche un mot pour voir son pinyin et son sens, l’écouter ou l’ajouter à une liste. Le pinyin, la traduction et la voix au besoin, puis les questions." +
+    (papHeld().size ? " Les textes des sujets gardés pour la fin n’y sont pas." : "")))}</p><ul class="hsk-parts">${READS.map(row).join("")}</ul></div>`;
+}
+
+/* the text cut */
+let rdIdx = null, rdIdxDeck = null;
+function rdIndex() { if (!rdIdx || rdIdxDeck !== DECK) { rdIdx = wordIndex(); rdIdxDeck = DECK; } return rdIdx; }   // the words of the dictionary by their characters
+function rdCut(zh, a0) {
+  // a sentence in pieces: {t, w: true, a (its first character among the text's Han ones, from a0), n}: a word, the longest of the
+  // dictionary that begins there (a character alone when none); {t}: what is not Han
+  const cs = [...zh], idx = rdIndex(), out = [];
+  for (let i = 0, a = a0; i < cs.length;) {
+    if (!isHan(cs[i])) { let j = i; while (j < cs.length && !isHan(cs[j])) j++; out.push({ t: cs.slice(i, j).join("") }); i = j; continue; }
+    let n = 1;
+    for (let m = Math.min(RD_LONG, cs.length - i); m > 1; m--) { const s = cs.slice(i, i + m); if (s.every(isHan) && idx.has(s.join(""))) { n = m; break; } }
+    out.push({ t: cs.slice(i, i + n).join(""), w: true, a, n }); i += n; a += n;
+  }
+  return out;
+}
+const rdSig = () => rd.sents.map(S => rdCut(S.zh, S.a).filter(p => p.w).map(p => p.n).join(",")).join("|");   // the cut the dictionary gives now
+function rdLoad() {
+  // the text rd.T in sentences and words, its pinyin lined up on its characters
+  const T = rd.T, m = T.zh.match(RD_SENT) || [], parts = m.join("") === T.zh ? m : [T.zh];
+  rd.hz = [...T.zh].filter(isHan);
+  rd.all = parsePinyin(T.py); rd.at = []; rd.all.forEach((t, i) => { if (!t.sep) rd.at.push(i); });
+  rd.sy = rd.at.map(i => rd.all[i]);
+  rd.syl = rd.hz.length && rd.sy.length ? alignHan(rd.hz, rd.sy.map(t => fold(t.s))) : null;
+  let a = 0, i = 0;
+  rd.sents = parts.map(zh => { const hn = [...zh].filter(isHan).length, S = { zh, a, hn, pieces: rdCut(zh, a) }; a += hn; return S; });
+  rd.words = rd.sents.flatMap((S, s) => S.pieces.filter(p => p.w).map(p => Object.assign(p, { s, i: i++ })));
+  // the pinyin of each sentence: from the syllables lined up, else the pinyin's own sentences when there are as many
+  const lines = (T.py.match(/[^.!?]+[.!?]*["”’]?\s*/g) || []).map(x => x.trim()).filter(Boolean), same = lines.length === rd.sents.length;
+  rd.sents.forEach((S, s) => {
+    const next = rd.sents.slice(s + 1).find(x => x.hn);
+    S.py = rd.syl && S.hn ? rd.all.slice(rd.at[rd.syl[S.a]], next ? rd.at[rd.syl[next.a]] : rd.all.length).map(t => t.sep || t.s).join("").trim() : same ? lines[s] : "";
+  });
+  rd.pyl = rd.syl || !T.py ? "" : same ? "lines" : "all";
+  rd.deck = DECK; rd.sig = rdSig();
+}
+function rdKs(a, n) {                              // the syllables (indices in rd.sy) of the characters a to a + n - 1
+  if (!rd.syl) return [];
+  const ks = [...new Set(rd.syl.slice(a, a + n))];
+  if (a && rd.syl[a - 1] === ks[0]) ks.shift();    // (a 儿 glued to the character before: its syllable)
+  return ks;
+}
+function rdPyToks(ks) {                            // their tokens, an apostrophe before a, o, e within the word
+  const out = [];
+  ks.forEach((k, j) => { const t = rd.sy[k]; if (j && /^[aoeāáǎàōóǒòēéěè]/i.test(t.s)) out.push({ sep: "’" }); out.push(t); });
+  return out;
+}
+function rdRead(a, n) {                            // the reading of the characters a… in the text ("" when not lined up), low at a sentence's start
+  const s = rdPyToks(rdKs(a, n)).map(t => t.sep || t.s).join("");
+  return rd.sents.some(S => S.a === a) ? s.charAt(0).toLowerCase() + s.slice(1) : s;
+}
+function rdSpan(a, n) {
+  // the characters a… of the text: {h, read (their reading in the text), words (those of the dictionary, the text's reading first)}
+  const h = rd.hz.slice(a, a + n).join(""), read = rdRead(a, n), ws = [...(rdIndex().get(h) || [])];
+  if (read) {
+    const fit = w => (pyKey(w.p) === pyKey(read) ? 3 : sameReading(h, w.p, read) ? 2 : sameReading(h, w.p, read, true) ? 1 : 0);
+    ws.sort((x, y) => fit(y) - fit(x));
+  }
+  return { h, read, words: ws };
+}
+const rdWord = X => X.words.find(x => x.id === rd.sel.pick) || X.words[0] || null;   // the word of the bubble
+const rdNear = h => DECK.filter(w => w.h !== h && w.h.includes(h)).sort((x, y) => x.h.length - y.h.length).slice(0, 3);   // the shortest words that hold h
+
+/* the screens: the genre's list, the text */
+function readOn(home, fresh) {
+  // renderHsk: the reader in the place of the home while it is open (an exercise on screen closes it). fresh: the view opens
+  // again (the look may have changed: drawn again)
+  const box = $("#hsk-read");
+  if (!rd.g || !home || !HSK) {
+    if (!box.hidden) { rdClose(); rdHush(); box.hidden = true; box.innerHTML = ""; }
+    rd.g = rd.id = null; rd.list = "";
+    return false;
+  }
+  $("#hsk-home").hidden = true; $("#hsk-run").hidden = true;
+  if (rd.id && !HSK_BY.has(rd.id)) rd.id = null;  // (a text gone)
+  if (box.hidden || fresh) { box.hidden = false; if (rd.id && rd.deck !== DECK) rdLoad(); rdRender(); }
+  else if (rd.id && rd.deck !== DECK) { if (rdSig() !== rd.sig) { rdLoad(); rdRender(true); } else rd.deck = DECK; }   // a word added: the text cut again
+  else if (!rd.id && rdListHTML() !== rd.list) rdRender(true);   // (the texts read on another device)
+  rdSayBtn();
+  return true;
+}
+function rdGo(g, id) {
+  // a genre's texts (id null), or a text: read now (state.lus), the answers of its questions in a new order
+  const it = id && HSK_BY.get(id), T = it ? rdText(g, it) : null, box = $("#hsk-read");
+  rdClose(); rdHush();
+  rd.g = g; rd.id = T ? id : null; rd.T = T; rd.ans = {};
+  if (T) { rd.perm = T.qs.map(x => shuffle([...x.opts.keys()])); lus()[id] = Date.now(); save(); rdLoad(); }
+  if (box.hidden) renderHsk(); else rdRender();
+  $("#main").scrollTop = 0;
+  const f = $(rd.id ? '#hsk-read [data-rd="list"]' : '#hsk-read [data-rd="home"]');
+  if (f) f.focus({ preventScroll: true });
+}
+function rdRender(keep) {                          // keep: the view stays where it is
+  const box = $("#hsk-read"), top = $("#main").scrollTop;
+  rdClose();
+  if (rd.id) { box.innerHTML = rdReaderHTML(); rd.list = ""; }
+  else box.innerHTML = rd.list = rdListHTML();
+  if (keep) $("#main").scrollTop = top;
+}
+function rdListHTML() {                            // a genre's texts: the beginning of each, those read marked
+  const [k, nom] = rdGenre(rd.g), all = rdPool(k), L = lus(), read = all.filter(it => L[it.id]).length, first = all.find(it => !L[it.id]);
+  const row = (it, n) => {
+    const T = rdText(k, it), at = L[it.id], qs = T.qs.length, hn = [...T.zh].filter(isHan).length;
+    return `<li><button type="button" class="hsk-part" data-rd-id="${esc(it.id)}"><span class="m"><span class="rd-first zh" lang="zh-Hans">${esc((T.zh.match(RD_SENT) || [T.zh])[0])}</span>` +
+      `<small>${esc(frTypo(`${n + 1}. ${plural(hn, "caractère", "caractères")}${qs ? `, ${plural(qs, "question", "questions")}` : ""}`))}</small></span>` +
+      `<span class="r">${at ? `<span class="rd-lu">Lu</span><small>${esc(rdWhen(at))}</small>` : ""}</span></button></li>`;
+  };
+  return `<div class="hsk-top"><button type="button" class="btn ghost" data-rd="home">← HSK</button><p class="hsk-where"><span class="zh" lang="zh-Hans">${HSK_PARTS[k].zh}</span>${esc(nom)}</p></div>` +
+    `<p class="explain" style="margin:0 0 10px">${esc(frTypo(`${read ? `${plural(read, "texte lu", "textes lus")} sur ${all.length}` : `${plural(all.length, "texte", "textes")}, aucun encore lu`}. Touche un texte pour le lire.`))}</p>` +
+    (first ? `<div class="btnrow"><button type="button" class="btn primary" data-rd-id="${esc(first.id)}">Lire un texte pas encore lu</button></div>` : "") +
+    `<ul class="hsk-parts rd-list">${all.map(row).join("")}</ul>`;
+}
+function rdReaderHTML() {
+  const [k, nom] = rdGenre(rd.g), all = rdPool(k), n = all.findIndex(it => it.id === rd.id), T = rd.T, tones = state.settings.toneColors ? " tones" : "";
+  const sw = (key, label) => `<label class="rd-sw"><span>${label}</span><button type="button" class="switch" role="switch" data-rd="${key}" aria-checked="${rd[key]}"></button></label>`;
+  return `<div class="hsk-top"><button type="button" class="btn ghost" data-rd="list">← Les textes</button><p class="hsk-where"><span class="zh" lang="zh-Hans">${HSK_PARTS[k].zh}</span>${esc(nom + (n >= 0 ? ` · ${n + 1} sur ${all.length}` : ""))}</p></div>` +
+    `<div class="rd-tools">${T.py ? sw("py", "Pinyin") : ""}${T.fr ? sw("fr", "Traduction") : ""}${tts.ok ? `<button type="button" class="btn" data-rd="say">${SPEAKER}<span>Écouter</span></button>` : ""}</div>` +
+    `<div class="rd-text${rd.py ? " show-py" : ""}${tones}" id="rd-text" lang="zh-Hans" role="group" aria-label="Le texte, un bouton par mot" aria-describedby="rd-hint">${rdTextHTML()}</div>` +
+    `<p class="hsk-fr rd-fr" id="rd-fr"${rd.fr ? "" : " hidden"}>${hskFr(T.fr)}</p>` +
+    `<p class="explain rd-hint" id="rd-hint">${esc(frTypo("Touche un mot : son pinyin, son sens. « Mot plus long » quand le découpage s’est trompé."))}</p>` +
+    `<div id="rd-qs">${rdQsHTML()}</div>` +
+    `<div class="hsk-nav"><button type="button" class="btn" data-rd="prev"${n > 0 ? "" : " disabled"}>← Texte précédent</button><button type="button" class="btn" data-rd="next"${n >= 0 && n < all.length - 1 ? "" : " disabled"}>Texte suivant →</button></div>` +
+    `<div class="rd-pop" id="rd-pop" role="dialog" aria-labelledby="rd-pop-h" tabindex="-1" hidden></div>`;
+}
+function rdTextHTML() {
+  // the sentences, their words (a group: a word and the punctuation after it, kept on its line), the pinyin above the words or
+  // under each sentence
+  const sylH = toks => toks.map((t, j) => sylGap(toks, j) + sylHTML(toks, j)).join("");
+  return rd.sents.map((S, s) => {
+    let h = "", pre = "", open = false;
+    for (const p of S.pieces) {
+      if (p.w) {
+        const ks = rdKs(p.a, p.n);
+        h += `${open ? "</span>" : ""}<span class="rg">${pre}<button type="button" class="rw" data-i="${p.i}" tabindex="${p.i ? -1 : 0}">${rd.syl ? `<span class="rp">${ks.length ? sylH(rdPyToks(ks)) : "&nbsp;"}</span>` : ""}<span class="rz">${esc(p.t)}</span></button>`;
+        pre = ""; open = true;
+      } else for (const c of p.t) {
+        const x = c === "\n" ? "<br>" : `<span class="rx">${esc(c)}</span>`;
+        if (RD_OPEN.includes(c)) pre += x; else h += x;
+      }
+    }
+    return `<span class="rs" data-s="${s}">${h}${open ? "</span>" : ""}${pre}${rd.pyl === "lines" && S.py ? `<span class="rd-pyl">${pinyinHTML(S.py)}</span>` : ""}</span>`;
+  }).join("") + (rd.pyl === "all" ? `<span class="rd-pyl">${pinyinHTML(rd.T.py)}</span>` : "");
+}
+function rdQsHTML() {                              // the questions of the exercise, each corrected once answered
+  const qs = rd.T.qs;
+  if (!qs.length) return "";
+  return `<h3 class="exh">${qs.length > 1 ? "Les questions" : "La question"}</h3><p class="sub">${esc(frTypo("Celles de l’exercice, après la lecture : chacune corrigée tout de suite."))}</p>` + qs.map((x, j) => {
+    const a = rd.ans[j], done = a !== undefined, perm = rd.perm[j] || [...x.opts.keys()];
+    return `<div class="hsk-mq rd-q"><p class="hsk-zh"><span class="hsk-star">★</span><span lang="zh-Hans">${esc(x.q.zh)}</span></p><div class="hsk-opts" role="group" aria-label="${esc(`Réponses à la question ${j + 1}`)}">` +
+      perm.map((o, n) => `<button type="button" class="hsk-opt${done ? (o === x.ans ? " ok" : a === o ? " ko" : "") : ""}" data-rd="ans" data-j="${j}" data-o="${o}" aria-pressed="${a === o}"${done ? " disabled" : ""}><span class="lt">${LETTERS[n]}</span><span class="zh" lang="zh-Hans">${esc(x.opts[o].zh)}</span></button>`).join("") + `</div>` +
+      (done ? `<div class="hsk-corr"><p class="hsk-verdict ${a === x.ans ? "ok" : "ko"}" data-j="${j}" tabindex="-1">${a === x.ans ? "Juste" : "Raté"}</p>${hskT(x.q)}${x.opts[x.ans] ? hskT(x.opts[x.ans]) : ""}</div>` : "") + `</div>`;
+  }).join("");
+}
+
+/* the bubble of a word */
+function rdPopHTML() {
+  const S = rd.sel, X = rdSpan(S.a, S.n), w = rdWord(X), tones = state.settings.toneColors ? "tones" : "", sent = rd.sents[S.s];
+  const chip = (attrs, inner, cls = "") => `<button type="button" class="rd-chip${cls}" ${attrs}>${inner}</button>`;
+  let h = `<div class="rd-pop-top"><p class="rd-pop-h${covered(X.h) ? "" : " sysfont"}" id="rd-pop-h" lang="zh-Hans">${esc(X.h)}</p><button type="button" class="close" data-rd="x" aria-label="Fermer">×</button></div>`;
+  if (w) {
+    const fs = senses(w.f), ls = w.lists.map(l => LISTBYID.get(l)).filter(Boolean).map(L => L.nom), alt = X.words.filter(x => x !== w).slice(0, 3);
+    h += `<p class="rd-pop-py ${tones}">${pinyinHTML(w.p)}</p><ol class="rd-pop-f${fs.length > 1 ? "" : " one"}">${(fs.length ? fs : ["—"]).slice(0, 5).map(f => `<li>${zhWrap(f)}</li>`).join("")}</ol>` +
+      (w.n ? `<p class="rd-pop-meta">${zhWrap(w.n)}</p>` : "") + `<p class="rd-pop-meta">${esc(frTypo(ls.length ? `${ls.length > 1 ? "Listes" : "Liste"} ${ls.join(", ")}.` : "Dans aucune liste."))}</p>`;
+    if (alt.length) h += `<div class="rd-chips"><span>Aussi :</span>${alt.map(x => chip(`data-rd="pick" data-id="${esc(x.id)}"`, `<span class="${tones}">${pinyinHTML(x.p)}</span> ${zhWrap(senses(x.f)[0] || "")}`)).join("")}</div>`;
+  } else {
+    const near = rdNear(X.h);
+    h += (X.read ? `<p class="rd-pop-py ${tones}">${pinyinHTML(X.read)}</p>` : "") + `<p class="rd-pop-meta">${esc(frTypo(X.read ? "Pas dans le dictionnaire ; le pinyin est celui du texte." : "Pas dans le dictionnaire."))}</p>`;
+    if (near.length) h += `<div class="rd-chips"><span>Dans :</span>${near.map(x => chip(`data-rd="sheet" data-id="${esc(x.id)}"`, `<span class="zh" lang="zh-Hans">${esc(x.h)}</span> <span class="${tones}">${pinyinHTML(x.p)}</span>`)).join("")}</div>`;
+  }
+  h += `<div class="rd-pop-btns">${tts.ok ? `<button type="button" class="btn" data-rd="hear">${SPEAKER}Écouter</button>` : ""}<button type="button" class="btn" data-rd="lists"${w ? ` aria-expanded="${rd.lists}"` : ""}>Ajouter à une liste</button>${w ? `<button type="button" class="btn" data-rd="sheet">La fiche</button>` : ""}</div>`;
+  if (w && rd.lists) {
+    const Ls = editableLists();
+    h += Ls.length ? `<ul class="inlists">${Ls.map((L, n) => `<li><label for="rd-l${n}">${esc(L.nom)}</label><button type="button" class="switch" role="switch" id="rd-l${n}" data-rd="inl" data-l="${esc(L.id)}" aria-checked="${inList(L.id, w.id)}"></button></li>`).join("")}</ul>` : `<p class="rd-pop-meta">Aucune liste modifiable.</p>`;
+  }
+  const grow = [[S.a - 1, S.n + 1], [S.a, S.n + 1]].filter(([a, n]) => n <= RD_LONG && a >= sent.a && a + n <= sent.a + sent.hn);
+  if (grow.length) h += `<div class="rd-chips"><span>Mot plus long :</span>${grow.map(([a, n]) => {
+    const t = rd.hz.slice(a, a + n).join(""), known = rdIndex().has(t);
+    return chip(`data-rd="grow" data-sa="${a}" data-sn="${n}"`, `<span class="zh" lang="zh-Hans">${esc(t)}</span>${known ? '<span class="sr"> (dans le dictionnaire)</span>' : ""}`, known ? " known" : "");
+  }).join("")}</div>`;
+  return h;
+}
+function rdMarkSel() {                             // the characters of the bubble marked in the text; the word touched expanded
+  const S = rd.sel;
+  for (const b of $$("#rd-text .rw")) {
+    const p = rd.words[+b.dataset.i];
+    b.classList.toggle("sel", !!S && !!p && p.a < S.a + S.n && p.a + p.n > S.a);
+    if (S && p && S.i === p.i) { b.setAttribute("aria-expanded", "true"); b.setAttribute("aria-controls", "rd-pop"); } else { b.removeAttribute("aria-expanded"); b.removeAttribute("aria-controls"); }
+  }
+}
+function rdFill(focus) {                           // the bubble drawn again (focus: what gets the focus in it, else the bubble)
+  const pop = $("#rd-pop");
+  if (!pop || !rd.sel) return;
+  pop.innerHTML = rdPopHTML(); pop.hidden = false;
+  rdMarkSel(); rdPlace();
+  (focus && $(focus, pop) || pop).focus({ preventScroll: true });
+}
+function rdShow(i) {
+  const p = rd.words[i];
+  if (!p) return;
+  rd.sel = { a: p.a, n: p.n, s: p.s, i, pick: null }; rd.lists = false;
+  for (const b of $$("#rd-text .rw")) b.tabIndex = +b.dataset.i === i ? 0 : -1;   // (the keyboard comes back to it)
+  rdFill();
+}
+function rdClose(back) {                           // back: the focus goes back to the word
+  const pop = $("#rd-pop"), i = rd.sel ? rd.sel.i : -1;
+  rd.sel = null; rd.lists = false;
+  if (pop) { pop.hidden = true; pop.innerHTML = ""; }
+  rdMarkSel();
+  if (back && i >= 0) { const b = $(`#rd-text .rw[data-i="${i}"]`); if (b) b.focus({ preventScroll: true }); }
+}
+function rdPlace() {
+  // the bubble under the word touched, else over it; never out of main's box (without the bars, the safe areas, the menu)
+  const pop = $("#rd-pop"), b = rd.sel && $(`#rd-text .rw[data-i="${rd.sel.i}"]`);
+  if (!pop || pop.hidden || !b) return;
+  const m = 8, M = $("#main").getBoundingClientRect(), r = b.getBoundingClientRect();
+  const L = M.left + m, R = M.right - m, T = M.top + m, B = M.bottom - m, w = Math.min(340, R - L);
+  pop.style.width = w + "px"; pop.style.maxHeight = "none";
+  const h = pop.offsetHeight, below = B - r.bottom - 6, above = r.top - 6 - T, down = h <= below || below >= above;
+  const room = Math.min(B - T, Math.max(140, down ? below : above)), hh = Math.min(h, room);
+  pop.style.maxHeight = room + "px";
+  pop.style.top = Math.round(down ? Math.min(Math.max(r.bottom + 6, T), B - hh) : Math.max(T, r.top - 6 - hh)) + "px";
+  pop.style.left = Math.round(Math.min(Math.max(r.left + r.width / 2 - w / 2, L), R - w)) + "px";
+}
+function rdAdd(X) {                                // a word not in the dictionary: the form, filled in from the text
+  const S = rd.sents[rd.sel.s];
+  rdClose(); rdHush();
+  addSheet(undefined, { ...prefillFrom(X.h), ...(X.read ? { p: X.read } : {}), e: S.zh.trim(), ...(S.py ? { ep: S.py } : {}) });
+  const f = $("#f-f");
+  if (f) f.focus();                                // (its sense is what is left to write)
+}
+
+/* « Écouter »: the text, a sentence at a time, the sentence heard marked */
+function rdListen() {
+  if (rd.playing && rd.tok === hsk.tok) { rdHush(); return; }
+  const said = rd.sents.map((S, s) => [S, s]).filter(([S]) => S.hn);
+  hsk.tok++; rd.tok = hsk.tok; rd.playing = true; rdSayBtn();
+  hskSpeak(said.map(([S]) => [rd.T.s, S.zh]), 1, () => {}, () => { rd.playing = false; rdSayBtn(); }, 0,
+    i => { if (rd.tok === hsk.tok) rdMark(i >= 1 && i <= said.length ? said[i - 1][1] : -1); });
+}
+function rdHush() { if (rd.playing && rd.tok === hsk.tok) { hsk.tok++; hskSilence(); } rd.playing = false; rdSayBtn(); }
+function rdSayBtn() {                              // « Écouter » or « Arrêter » (the voice stopped elsewhere: hskQuiet)
+  const on = rd.playing && rd.tok === hsk.tok, b = $('#hsk-read [data-rd="say"]');
+  if (!on) { rd.playing = false; rdMark(-1); }
+  if (b) b.lastElementChild.textContent = on ? "Arrêter" : "Écouter";
+}
+function rdMark(s) {
+  for (const el of $$("#rd-text .rs.on")) el.classList.remove("on");
+  const el = s >= 0 && $(`#rd-text .rs[data-s="${s}"]`);
+  if (el) { el.classList.add("on"); if (!rd.sel) el.scrollIntoView({ block: "nearest", behavior: reducedMotion() ? "auto" : "smooth" }); }
+}
+
+/* buttons and keys */
+function rdAct(b) {
+  const a = b.dataset.rd, S = rd.sel;
+  if (b.dataset.rdId) { rdGo(rd.g, b.dataset.rdId); return; }
+  if (b.classList.contains("rw")) {                // a word: its bubble (again: closed; a longer word: the word again)
+    const i = +b.dataset.i, p = rd.words[i];
+    if (S && S.i === i && S.a === p.a && S.n === p.n) rdClose(true); else rdShow(i);
+    return;
+  }
+  if (a === "home") {
+    const g = rd.g; rdHush(); rd.g = rd.id = null; renderHsk();
+    const r = $(`#hsk-home [data-rd-g="${g}"]`);
+    if (r) { r.scrollIntoView({ block: "center" }); r.focus({ preventScroll: true }); }
+  }
+  else if (a === "list") {
+    const id = rd.id; rdHush(); rd.id = null; rdRender(); $("#main").scrollTop = 0;
+    const r = $(`#hsk-read .rd-list [data-rd-id="${CSS.escape(id)}"]`);
+    if (r) { r.scrollIntoView({ block: "center" }); r.focus({ preventScroll: true }); }
+  }
+  else if (a === "prev" || a === "next") { const all = rdPool(rd.g), n = all.findIndex(it => it.id === rd.id) + (a === "next" ? 1 : -1); if (all[n]) rdGo(rd.g, all[n].id); }
+  else if (a === "py") { rd.py = !rd.py; b.setAttribute("aria-checked", String(rd.py)); $("#rd-text").classList.toggle("show-py", rd.py); }
+  else if (a === "fr") { rd.fr = !rd.fr; b.setAttribute("aria-checked", String(rd.fr)); $("#rd-fr").hidden = !rd.fr; }
+  else if (a === "say") rdListen();
+  else if (a === "ans") {
+    const j = +b.dataset.j;
+    if (rd.ans[j] !== undefined) return;
+    rd.ans[j] = +b.dataset.o; $("#rd-qs").innerHTML = rdQsHTML();
+    const v = $(`#rd-qs .hsk-verdict[data-j="${j}"]`); if (v) v.focus({ preventScroll: true });
+  }
+  else if (!S) return;
+  else if (a === "x") rdClose(true);
+  else if (a === "hear") { const X = rdSpan(S.a, S.n), w = rdWord(X); rdHush(); tts.say(w ? w.s || w.h : X.h, b); }
+  else if (a === "lists") { const X = rdSpan(S.a, S.n); if (rdWord(X)) { rd.lists = !rd.lists; rdFill('[data-rd="lists"]'); } else rdAdd(X); }
+  else if (a === "inl") {                          // in a list or out of it, as on the word's sheet
+    const w = rdWord(rdSpan(S.a, S.n)), L = LISTBYID.get(b.dataset.l);
+    if (!w || !L) return;
+    const on = b.getAttribute("aria-checked") !== "true";
+    S.pick = w.id;
+    setInList(L.id, w.id, on); save(); rebuildDeck(); afterDeckChange();
+    rdFill(`[data-rd="inl"][data-l="${CSS.escape(L.id)}"]`);
+    toast(on ? `« ${w.h} » ajouté à ${L.nom}` : `« ${w.h} » retiré de ${L.nom}`);
+  }
+  else if (a === "sheet") { const id = b.dataset.id || (rdWord(rdSpan(S.a, S.n)) || {}).id; rdClose(); if (id && BYID.has(id)) wordSheet(id); }
+  else if (a === "pick") { S.pick = b.dataset.id; rd.lists = false; rdFill(); }
+  else if (a === "grow") { S.a = +b.dataset.sa; S.n = +b.dataset.sn; S.pick = null; rd.lists = false; rdFill('[data-rd="grow"]'); }
+}
+function rdKey(e) {
+  // in the text: the arrows go from word to word (Début, Fin), Échap closes the bubble
+  if (e.key === "Escape" && rd.sel) { e.preventDefault(); e.stopPropagation(); rdClose(true); return; }
+  const b = e.target.closest && e.target.closest("#rd-text .rw");
+  if (!b || e.ctrlKey || e.metaKey || e.altKey) return;
+  const all = $$("#rd-text .rw"), i = all.indexOf(b), to = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: all.length - 1 }[e.key];
+  if (to === undefined || !all[to]) return;
+  e.preventDefault(); b.tabIndex = -1; all[to].tabIndex = 0; all[to].focus();
+}
+let rdRaf = 0;
+function bindRead() {
+  $("#view-hsk").addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if (!b || b.disabled) return;
+    if (b.dataset.rdG) rdGo(b.dataset.rdG, null);
+    else if (b.closest("#hsk-read")) rdAct(b);
+  });
+  $("#hsk-read").addEventListener("keydown", rdKey);
+  // a tap elsewhere closes the bubble (a scroll does not); it follows its word as the view scrolls or the window changes
+  document.addEventListener("click", e => { if (rd.sel && !(e.target.closest && e.target.closest("#rd-pop, #rd-text .rw"))) rdClose(); }, true);
+  $("#main").addEventListener("scroll", () => { if (rd.sel && !rdRaf) rdRaf = requestAnimationFrame(() => { rdRaf = 0; rdPlace(); }); }, { passive: true });
+  window.addEventListener("resize", () => { if (rd.sel) rdPlace(); });
+}
+
 /* answers and buttons */
 function hskAnswer(b) {
   const run = state.hskRun, p = run.pages[run.i], exam = run.kind === "exam";
@@ -7945,6 +8363,7 @@ function bindHsk() {
   });
   $("#view-hsk").addEventListener("input", e => { if (e.target.id === "wri-txt") wriTyped(e.target); if (e.target.dataset.mark) papMark(e.target); });
   $("#view-hsk").addEventListener("change", e => { if (e.target.id === "wri-file") wriPhoto(e.target.files && e.target.files[0]); });
+  bindRead();
 }
 
 /* toast */
