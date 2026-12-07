@@ -14,7 +14,7 @@ compilation : `index.html` contient tout le HTML, le CSS et le JavaScript. C'est
 | Chemin | Rôle |
 |---|---|
 | `index.html` | L'appli entière (environ 2 500 lignes). |
-| `sw.js` | Service worker : réseau d'abord (4 s au plus), sinon copie locale ; garde l'appli hors ligne. |
+| `sw.js` | Service worker : réseau d'abord (4 s au plus), sinon copie locale ; garde l'appli hors ligne. Montre le rappel chaque jour (`push` : `showReminder`, étiquette `rappel`) et, touché, ouvre Réviser (`notificationclick` : `openStudy`, message `{rappel: true}` à la fenêtre ouverte). |
 | `manifest.webmanifest`, `*.png` | Installation sur l'écran d'accueil. |
 | `fonts/` | Sous-ensembles de LXGW WenKai (police `"WK"`, environ 3 040 caractères : HSK 2.0 niveaux 1-6 et HSK 3.0) et d'Andika (police `"AndikaX"`, latin). Licence OFL. |
 | `decks/` | Les listes de mots : `decks.json` et un `.tsv` par liste. Source de vérité, modifiée par Guillaume, par toi, et par le téléphone (publication via l'API GitHub). |
@@ -30,8 +30,8 @@ compilation : `index.html` contient tout le HTML, le CSS et le JavaScript. C'est
 | `outils/version_appli.py` | À lancer après toute modification de l'appli (voir plus bas). |
 | `traits/`, `outils/traits.py` | Ordre des traits : `00.json`…`31.json` (caractère rangé par code % 32 → contours SVG des traits et lignes médianes, repère 1024 × 1024, y vers le haut, base à 900), `index.json` (version `v`), `ARPHICPL.TXT` (licence Arphic Public License, à garder telle quelle). Produits par `py outils\traits.py <graphics.txt>` depuis Make Me a Hanzi (github.com/skishore/makemeahanzi, fichier non gardé dans le dépôt) pour les caractères de `COVER`. |
 | `outils/cles.py` | Clés (部首) des caractères pour la recherche par clé : lit la base Unihan d'Unicode (`Unihan.zip` et `CJKRadicals.txt` de unicode.org, non gardés dans le dépôt ; licence Unicode) et réécrit la ligne `const CLES = …;` de `index.html` pour les caractères de `COVER` et de `decks/` ; le nombre de traits d'un caractère vient de `traits/` (Unihan compte 艹, 辶… comme les formes anciennes : 草 10 au lieu de 9), sinon traits de la clé + traits restants. Formes de côté (`FORMS` : 亻 pour 人…) et traits des formes simplifiées (`STROKES` : 艹 3, 辶 3, 阝 2…) fixés dans l'outil. |
-| `outils/sync/` | Serveur de synchronisation des appareils : `worker.mjs` (Cloudflare Worker + base D1 liée sous le nom `DB`, un document versionné par code, 409 sur une version dépassée, une copie par jour, 30 au plus ; `POST /p/<clé>/ecoute` : Whisper de Workers AI, liaison `AI`, pour la prononciation vérifiée en ligne, comptes du jour dans la table `ecoute`, limites `EAR_CALLS` et `EAR_MIN`), `serveur_local.mjs` (le même avec `node:sqlite` et un Whisper factice, `--whisper`, `--sans-ia`, réglé par les tests sur `/__whisper`, pour les tests et pour essayer), `LISEZMOI.md` (adresses ; mise en place : `LISEZMOI.md` principal, section 7.4). |
-| `tests/` | Tests Playwright (`test_seance.py`, `test_seaux.py`, `test_listes.py`, `test_dico.py`, `test_affichage.py` (onglet Affichage), `test_dessin.py` (recherche en dessinant et par clé), `test_tons.py` (tons d'un mot dit, voix de synthèse, micro simulé ; la série de dix mots, au micro et à l'oreille), `test_hsk.py` (onglet HSK, voix factice ; les caractères à la main et la dictée sur les vraies listes de `decks/` ; l'oral avec un micro simulé par Chromium ; l'atelier d'écriture ; la grammaire ; l'écoute et la lecture ; l'examen sur papier ; le carnet d'erreurs ; la lecture avec le dictionnaire ; la prononciation vérifiée en ligne, serveur local et Whisper factice ; le lexique du pinyin automatique), `test_sync.py` deux appareils et le serveur local, avec le test, l'apprentissage et le carnet d'erreurs partagés, aides communes dans `commun.py`) et `test_serveur_sync.mjs` (le serveur seul, Node) ; `tests/donnees/decks` est une copie figée des listes d'origine, avec les anciens champs `mode`/`parJour` (ne pas la synchroniser avec `decks/` ni la modifier). |
+| `outils/sync/` | Serveur de synchronisation des appareils : `worker.mjs` (Cloudflare Worker + base D1 liée sous le nom `DB`, un document versionné par code, 409 sur une version dépassée, une copie par jour, 30 au plus ; `POST /p/<clé>/ecoute` : Whisper de Workers AI, liaison `AI`, pour la prononciation vérifiée en ligne, comptes du jour dans la table `ecoute`, limites `EAR_CALLS` et `EAR_MIN` ; rappel chaque jour : `GET`/`PUT /p/<clé>/rappel` (clé publique, abonnement, désabonnement), `POST /p/<clé>/rappel/essai`, table `rappels`, `scheduled` pour le déclencheur Cron `*/15 * * * *`, Web Push chiffré (RFC 8291, `pushBody`) et signé (VAPID, RFC 8292, `vapidAuth` ; secrets `VAPID_PUBLIC`, `VAPID_PRIVATE`, variable `VAPID_SUBJECT`) avec WebCrypto, texte `remindText` d'après `plan`, `log` et `errs` du document), `serveur_local.mjs` (le même avec `node:sqlite`, un Whisper factice, `--whisper`, `--sans-ia`, réglé par les tests sur `/__whisper`, des clés VAPID neuves, `--sans-vapid`, un faux service de notifications `/__push` et `/__cron` qui lance le déclencheur, pour les tests et pour essayer), `cles_vapid.mjs` (une paire de clés VAPID), `LISEZMOI.md` (adresses ; mise en place : `LISEZMOI.md` principal, section 7.4). |
+| `tests/` | Tests Playwright (`test_seance.py`, `test_seaux.py`, `test_listes.py`, `test_dico.py`, `test_affichage.py` (onglet Affichage), `test_dessin.py` (recherche en dessinant et par clé), `test_tons.py` (tons d'un mot dit, voix de synthèse, micro simulé ; la série de dix mots, au micro et à l'oreille), `test_hsk.py` (onglet HSK, voix factice ; les caractères à la main et la dictée sur les vraies listes de `decks/` ; l'oral avec un micro simulé par Chromium ; l'atelier d'écriture ; la grammaire ; l'écoute et la lecture ; l'examen sur papier ; le carnet d'erreurs ; la lecture avec le dictionnaire ; la prononciation vérifiée en ligne, serveur local et Whisper factice ; le lexique du pinyin automatique), `test_sync.py` deux appareils et le serveur local, avec le test, l'apprentissage et le carnet d'erreurs partagés, et un troisième pour le rappel chaque jour (Chromium complet, `channel="chromium"`, qui seul montre les notifications ; abonnement imité dans la page, message déchiffré, événement `push` par CDP), aides communes dans `commun.py`) et `test_serveur_sync.mjs` (le serveur seul, Node) ; `tests/donnees/decks` est une copie figée des listes d'origine, avec les anciens champs `mode`/`parJour` (ne pas la synchroniser avec `decks/` ni la modifier). |
 | `LISEZMOI.md` | Guide de l'utilisateur, en français. À tenir à jour quand une fonction visible change. |
 
 ## Commandes (PowerShell : une commande par ligne, pas de `&&`)
@@ -46,9 +46,10 @@ py tests\test_affichage.py             # Affichage : thèmes, taille du texte, p
 py tests\test_dessin.py                # Mots : caractère dessiné (reconnaissance sans ordre des traits ; vérification d'un dessin), au doigt et à la souris
 py tests\test_tons.py                  # Tes tons : jugement des tons d'un mot de deux à quatre syllabes sur des voix de synthèse (aussi comme au téléphone), « Dire » et le panneau avec un micro simulé, la série de dix mots (onglet HSK)
 py tests\test_hsk.py                   # HSK : carnet d'erreurs, caractères à la main, dictée, grammaire, écoute et lecture, examen sur papier, lecture avec le dictionnaire, écriture, oral et conversations (HSK 4), prononciation vérifiée en ligne (serveur local, Whisper factice), chaque partie, fiches d'ordre des mots, examen blanc (pause, reprise, temps), synchronisation des résultats, hors ligne
-py tests\test_sync.py                  # deux appareils synchronisés par le serveur local (demande Node 22.13 ou plus)
+py tests\test_sync.py                  # deux appareils synchronisés par le serveur local (demande Node 22.13 ou plus), rappel chaque jour
 node tests\test_serveur_sync.mjs       # le serveur de synchronisation seul
 node outils\sync\serveur_local.mjs     # le serveur de synchronisation sur http://localhost:8787
+node outils\sync\cles_vapid.mjs        # les clés VAPID du rappel chaque jour, à mettre en secrets du Worker (LISEZMOI, section 7.4)
 py outils\decks.py verifier            # contrôle de decks/
 py outils\oral.py verifier             # contrôle de exos/oral4.json ; « ajouter <lot.txt> » pour des textes, questions, images ou conversations
 py outils\ecrit.py verifier            # contrôle de exos/ecrit4.json ; « ajouter <lot.txt> » pour des phrases, des textes ou la méthode
@@ -103,7 +104,9 @@ l'iPhone : Réglages › Appli › Vérifier. Le téléphone peut lui aussi écr
   "xingyinyi:" + code, at dernière réussite, err dernier échec, listsAt}`, jamais dans les sauvegardes) et `xingyinyi.sync-base`
   (`{v, doc}` : le dernier document échangé avec le serveur, base de la fusion), `xingyinyi.sync-pending` (empreintes
   `docHash` des derniers envois : un envoi reçu par le serveur dont la réponse s'est perdue devient la base, `ours`), `xingyinyi.avant-seaux` (`KEY_OLD` : copie brute de l'état d'avant les seaux, écrite une seule fois par
-  `loadState` lors de la migration, lue par aucun code ; à garder pour pouvoir récupérer l'ancienne progression).
+  `loadState` lors de la migration, lue par aucun code ; à garder pour pouvoir récupérer l'ancienne progression),
+  `xingyinyi.rappel` (`RKEY` : le rappel chaque jour de cet appareil, `{on, at minutes après minuit, ep adresse de
+  l'abonnement, key code auquel il est lié, tz, err}`, jamais dans les sauvegardes ni dans le document partagé).
 - **État** : `{v:2, sched:1, settings, cards, edits, custom, lists, tel, listEdits, sent, decks, log, moved, test, learn, learnLog, ended, hskLog, hskRun, errs, toneLog, lus}`
   (`hskLog`, `hskRun`, `errs` : onglet HSK, `cleanHskLog`, `cleanHskRun`, voir Exercices HSK ; `cleanErrs`, voir Carnet d'erreurs ; `toneLog` : séries de Tes tons,
   `cleanToneLog`, voir Tes tons ; `lus` : textes lus, voir Lecture avec le dictionnaire). `custom` :
@@ -542,6 +545,21 @@ l'iPhone : Réglages › Appli › Vérifier. Le téléphone peut lui aussi écr
   pinyin du texte attendu par `alignHan`), `hearRel` (`ok`, `same`, `tone`, `ko` ; 二 pour 两 juste), `hearReads` (lectures
   d'un caractère dans `DECK`), `hearNums`/`zhNum` (chiffres de Whisper en caractères). `run.ans` reste le jugement de
   l'élève.
+- **Rappel chaque jour** (Réglages › Synchroniser les appareils, `#remind-row`, `#sw-remind`, `#remind-box` : heures et minutes
+  `#remind-h`/`#remind-m` de 15 en 15, `#remind-status`, `[data-remind="test"]` ; `renderRemind`, `bindRemind`) : Web Push,
+  sur iPhone seulement dans l'appli installée (iOS 16.4 ou plus), avec un code de synchronisation (`pushOK`). `remindOn` (le
+  bouton : la permission demandée d'abord, pendant le toucher), `remindSub` (clé publique du serveur, `pushManager.subscribe`,
+  un abonnement d'une autre clé refait ; `PUT /p/<clé>/rappel` avec l'adresse, ses clés, `at`, `tz`, l'adresse d'avant `old`,
+  le plan), `remindOff` (le serveur prévenu, puis `unsubscribe` ; aussi par « Arrêter » de la synchronisation), `remindCheck`
+  (6 s après le démarrage, réseau retrouvé, code changé une fois par code `remindTried` : abonnement disparu, autre adresse,
+  autre code, autre fuseau ou erreur : `remindSub` de nouveau), `remindHour` (un changement pendant un échange part après,
+  `remindPend`), `remindTest` (synchronise, puis `POST …/rappel/essai`), `remindCall` (404 « adresse inconnue » : serveur pas
+  redéployé). Le texte, calculé par le serveur : `remindPlan(cards)` (`{day, at, voir, due}` : mots à voir des listes actives,
+  `due[i]` mots à revoir le jour `day + i` au plus tard, ratés compris, 14 jours, `REMIND_DAYS` ; null avant les listes),
+  ajouté à chaque document envoyé (`withPlan` dans `syncNow`) et retiré de chaque document reçu (`planLess` dans `checkDoc`) :
+  ce n'est jamais un changement à fusionner, `docOf` et `mergeDocs` l'ignorent ; aussi envoyé avec l'abonnement et l'essai (le
+  serveur le garde s'il est plus récent). Le serveur lit aussi `log[jour]` et `errs` (carnet d'erreurs, jour dû `d`). Message
+  `{rappel: true}` de sw.js (notification touchée) : `showView("study")`.
 - **Exercices HSK** (onglet `hsk`, `#view-hsk` : `#hsk-home`, `#hsk-run` avec `#hsk-where`, `#hsk-clock`, `#hsk-stop`,
   `#hsk-page`) : le HSK 3 (2.0) sans les images (écoute, partie 1). `HSK_PARTS` (par partie : section `sec` 0 écoute, 1
   lecture, 2 écriture, nom chinois et français, `n` questions à l'examen, `first` son premier numéro au HSK, `group` : plusieurs
@@ -621,7 +639,7 @@ l'iPhone : Réglages › Appli › Vérifier. Le téléphone peut lui aussi écr
   réglages : ceux de l'appareil qui fusionne ; sans base (premier code sur un appareil) : maximum,
   union, réglages du côté le plus avancé. `syncNow` : sans changement ici, `GET ?have=v` ; sinon `PUT {v de la base}` ; un 409
   apporte le document du serveur, fusion, nouvel envoi ; les changements faits pendant l'échange restent (`mergeDocs(local, now,
-  …)`) ; `checkDoc` refuse un document d'une version plus récente (`SYNC_FMT`, `SCHED`). `syncSoon(ms, dirty)` (jamais plus
+  …)`) ; `checkDoc` refuse un document d'une version plus récente (`SYNC_FMT`, `SCHED`) et retire son `plan` (rappel chaque jour). `syncSoon(ms, dirty)` (jamais plus
   tard qu'une synchronisation déjà prévue) : `save()` (20 s), démarrage (`useLists` « first »), retour au premier plan,
   réseau retrouvé ; mise en arrière-plan : tout de suite si un changement attend. `listsBehind()` (un autre appareil a des
   listes de decks/ plus récentes, `listsAt`) : `mergeTel` ne retire pas les ids inconnus ni les `listEdits`, `dropSameEdits` et

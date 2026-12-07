@@ -54,3 +54,27 @@ async function answer(req, key, network) {
              () => { clearTimeout(timer); resolve(cached); });
   });
 }
+
+/* The daily reminder (Réglages › Rappel chaque jour): the sync server sends it at the hour chosen, encrypted for this
+   device ({title, body}); each one replaces the last (tag). Touching it opens the app on Réviser. */
+self.addEventListener("push", event => {
+  let m = {};
+  try { m = (event.data && event.data.json()) || {}; } catch (e) {}
+  event.waitUntil(showReminder(m));
+});
+function showReminder(m) {
+  return self.registration.showNotification(String(m.title || "形音义"), {
+    body: String(m.body || "C’est l’heure de réviser."), tag: "rappel", icon: "icon-192.png", badge: "icon-192.png", data: { view: "study" } });
+}
+self.addEventListener("notificationclick", event => {
+  event.notification.close();
+  event.waitUntil(openStudy());
+});
+async function openStudy() {
+  // the app's window if it is open (it goes to Réviser: message « rappel »), otherwise a new one, which starts there
+  const wins = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+  const w = wins.find(c => c.focused) || wins[0];
+  if (!w) return self.clients.openWindow("./");
+  w.postMessage({ rappel: true });
+  return w.focus().catch(() => {});
+}
