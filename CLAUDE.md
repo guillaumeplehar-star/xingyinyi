@@ -616,10 +616,12 @@ l'iPhone : Réglages › Appli › Vérifier. Le téléphone peut lui aussi écr
 - **Carnet d'erreurs** (onglet HSK, en haut : `errHomeHTML`, `#err-box`, classe `quiet` sans rien à revoir ; Progrès :
   `#errs-glance`, `renderErrGlance`) : `state.errs[question] = {b étape (0 à ERR_OUT), d jour où elle revient, n erreurs, at
   dernier changement}` (`ERR_DAYS` = 1, 3, 7, 14 jours ; `b` = `ERR_OUT` sans `d` : sortie, gardée pour que la fusion ne la
-  fasse pas revenir), ids des questions de `hskQids` (`id.j` sur une page de groupe, `w2:` et `hand:` + caractère). Constantes
+  fasse pas revenir), ids des questions de `hskQids` (`id.j` sur une page de groupe, `w2:` et `hand:` + caractère, `dic:` + phrase). Constantes
   et `cleanErrs`, `errsFrom` (premier remplissage, d'après le dernier résultat de chaque question de `hskLog`, dans
   `normalizeState`) avant `loadState` ; `errK(q)` la partie d'une question, `null` hors de `ERR_PARTS` (parties jugées par
-  l'ordinateur ; une nouvelle partie dont `hskPage`/`errItem` savent refaire la page s'y ajoute). `errNote(ok, ko)` (dans
+  l'ordinateur, dictée, `conf` et `clf` compris ; une nouvelle partie dont `hskPage`/`errItem` savent refaire la page s'y ajoute ;
+  une phrase de dictée revient au niveau 4, `c` = 4 : tous ses caractères à savoir écrire, puisqu'elle a pu être ratée dans une série de
+  tous les niveaux ; à la main, une phrase sans caractère à écrire n'est pas posée). `errNote(ok, ko)` (dans
   `hskFinish`, tout exercice) : un raté (mauvaise réponse, rien, « Je ne sais pas ») entre ou revient à l'étape 0, dû le
   lendemain ; un réussi dû passe à l'étape suivante, sort après la dernière ; réussi avant d'être dû : rien. Partie `err`
   (`HSK_PARTS.err`, dans `HSK_NEW` pour `handBack`) : `hskStart` prend `errPages()` (dus, les plus anciens d'abord, une page

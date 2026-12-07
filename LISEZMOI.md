@@ -521,8 +521,9 @@ seaux. Un mot raté revient à la fin de l’entraînement. **Arrêter** ramène
 ### Les exercices HSK
 
 **Carnet d’erreurs** (en haut de l’onglet) : chaque question ratée dans les exercices y entre, quel que soit
-l’exercice : grammaire, écoute et lecture du HSK 4 et du HSK 3, caractères à la main, ordre des mots, caractère d’après son
-pinyin, examens blancs, examen sur papier. Une mauvaise réponse, une question laissée sans réponse ou « Je ne sais pas »
+l’exercice : grammaire, mots qui se confondent, classificateurs, écoute et lecture du HSK 4 et du HSK 3, caractères à la
+main, dictée, ordre des mots, caractère d’après son pinyin, examens blancs, examen sur papier. Une phrase de dictée revient
+avec tous les caractères à savoir écrire pour le HSK 4, même ratée dans une série d’un niveau plus bas. Une mauvaise réponse, une question laissée sans réponse ou « Je ne sais pas »
 comptent comme ratées ; ce que tu juges toi-même (l’oral, les phrases et textes de l’écriture) n’y entre pas. Une question
 ratée revient le lendemain, puis au bout de 3, de 7 et de 14 jours : réussie à chaque fois, elle sort du carnet ; ratée
 de nouveau, elle reprend au début. **Revoir (n)** lance une série des questions du jour, toutes parties mélangées (20

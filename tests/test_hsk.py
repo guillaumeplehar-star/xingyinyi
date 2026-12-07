@@ -517,6 +517,46 @@ def dictation(browser, errors):
     page.wait_for_selector("#hsk-home .hsk-part")
     check("2/4" in nb(page.inner_text("#hsk-home")) and "Dictée" in nb(page.inner_text("#hsk-home .hsk-log")), "the home: the last result", nb(page.inner_text("#hsk-home .hsk-log"))[:200])
 
+    print("the dictation in the error notebook")
+    today = page.evaluate("() => dayNum()")
+    ko = page.evaluate("() => state.hskLog.filter(e => e.k === 'dic').flatMap(e => e.ko)")
+    E = page.evaluate(ERRS, ko + [c["id"]])
+    check(len(set(ko)) == 4 and all(E[q] and E[q]["b"] == 0 and E[q]["d"] == today + 1 for q in ko) and E[c["id"]] is None,
+          "the sentences missed (by hand, in pinyin) enter the error notebook, due tomorrow; one right does not", E)
+    page.evaluate(SHIFT, 1)
+    page.evaluate("() => renderHsk()")
+    page.click('#err-box .err-group[data-err="dic"] summary')
+    gist = nb(page.inner_text('#err-box .err-group[data-err="dic"]'))
+    check("Dictée" in gist and page.locator('#err-box .err-group[data-err="dic"] li').count() == 4 and c3["zh"][:5] in gist, "the notebook: the sentences, by their start", gist)
+    page.click('#err-box [data-part="err"]')
+    page.wait_for_selector("#dic-py")
+    run = page.evaluate("() => state.hskRun.pages.map(p => [p.k, p.c])")
+    check(len(run) == 4 and all(x == ["dic", 4] for x in run), "Revoir: the four sentences, every character of the syllabus to write", run)
+    check("Dictée · carnet d’erreurs" in nb(page.inner_text("#hsk-where")), "the part and the notebook on top", page.inner_text("#hsk-where"))
+    first = None
+    for n in range(4):
+        page.wait_for_selector("#dic-py")
+        d = page.evaluate(DIC_CUR)
+        if n == 0:
+            first = d["id"]
+            page.fill("#dic-py", d["py"])
+            page.click('[data-hsk="d-check"]')
+        else:
+            page.click('[data-hsk="d-idk"]')
+        page.wait_for_selector("#hsk-page .hsk-corr .hsk-verdict")
+        page.click('[data-hsk="next"]')
+    page.wait_for_selector("#hsk-page .hsk-score")
+    E = page.evaluate(ERRS, ko)
+    check(E[first]["b"] == 1 and E[first]["d"] == today + 3 and all(E[q]["b"] == 0 and E[q]["n"] == 2 for q in ko if q != first),
+          "right: its next step; missed again: back to its start", E)
+    check(page.evaluate("() => errItem('dic:不是一句话') === null && errK('dic:不是一句话') === 'dic'"), "a sentence no longer in the lists: not asked")
+    hand = page.evaluate("""() => { state.settings.hskDic = 'main'; const x = dicList().find(y => !dicMake(y.w, 4).write.length), R = x ? errItem(x.id) : 0;
+        const y = dicList().find(z => dicMake(z.w, 4).write.length), S = errItem(y.id); state.settings.hskDic = 'py';
+        return [R, S && S.it.c, S && hskPage('dic', S.it).c]; }""")
+    check(hand[0] in (None, 0) and hand[1:] == [4, 4], "by hand: a sentence with nothing to write not asked; the others, every character to write", hand)
+    page.click('#hsk-page [data-hsk="home"]')
+    page.wait_for_selector("#hsk-home .hsk-part")
+
     print("the dictation without a voice")
     page.evaluate("() => { tts.ok = false; renderHskHome(); }")
     mute = page.evaluate("""() => { const s = [...document.querySelectorAll('#hsk-home .section')].find(x => /dictée/.test(x.querySelector('h2').textContent));
@@ -1440,6 +1480,33 @@ def words(browser, errors):
     ids = page.evaluate("() => state.hskRun.pages.map(p => p.id)")
     check(set(bad) <= set(ids) and not (set(first["ids"]) - set(bad)) & set(ids), "those missed again, then new ones; none passed", ids)
     page.click("#hsk-stop")
+
+    print("words in the error notebook")
+    page.wait_for_selector("#hsk-home .hsk-part, #hsk-page [data-hsk='home']")
+    if page.locator("#hsk-page [data-hsk='home']").is_visible():
+        page.click("#hsk-page [data-hsk='home']")
+    today = page.evaluate("() => dayNum()")
+    E = page.evaluate(ERRS, [missed] + bad)
+    check(all(E[q] and E[q]["b"] == 0 and E[q]["d"] == today + 1 for q in [missed] + bad), "the words missed enter the error notebook, due tomorrow", E)
+    page.evaluate(SHIFT, 1)
+    page.evaluate("() => renderHsk()")
+    groups = page.evaluate("() => [...document.querySelectorAll('#err-box .err-group')].map(d => [d.dataset.err, d.querySelectorAll('li').length])")
+    check(groups == [["conf", 1], ["clf", 3]], "a list for each, in the order of the home", groups)
+    page.click('#err-box [data-part="err"]')
+    page.wait_for_selector("#hsk-page .hsk-opt")
+    ks = page.evaluate("() => state.hskRun.pages.map(p => p.k).sort()")
+    check(ks == ["clf", "clf", "clf", "conf"], "Revoir: the four questions", ks)
+    for n in range(4):
+        c = page.evaluate(CUR)
+        if n == 0:
+            check(nb(page.inner_text("#hsk-where")).endswith("· carnet d’erreurs") and page.locator(".mots-opts .hsk-opt").count() == len(c["it"]["opts"]),
+                  "asked as in its part, the notebook on top", page.inner_text("#hsk-where"))
+        page.click('#hsk-page .hsk-opt[data-a="0"]')
+        page.wait_for_selector("#hsk-page .hsk-verdict")
+        page.click('[data-hsk="next"]')
+    page.wait_for_selector(".hsk-score")
+    E = page.evaluate(ERRS, [missed] + bad)
+    check(all(E[q]["b"] == 1 and E[q]["d"] == today + 3 for q in [missed] + bad), "passed: the next step, back in 3 days", E)
     ctx.close()
     httpd.shutdown()
 
