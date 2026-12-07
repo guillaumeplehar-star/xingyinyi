@@ -264,6 +264,286 @@ def by_hand(browser, errors):
     httpd.shutdown()
 
 
+# the pinyin of a sentence of the dictation typed with digits: neutral without one (sep, as typed: " " or ""), or with 5 (five);
+# f(syllable, k): its tone; 儿 glued after the digit (na3r)
+DIGITS = """(S, sep = ' ', five = false, f = null) => S.map((x, k) => { const t = f ? f(x, k) : x.t, er = x.hz.length > 1 && x.hz.endsWith('儿');
+  return (er ? x.b.slice(0, -1) : x.b).replace(/ü/g, 'v') + (t === 5 && !five ? '' : t) + (er ? 'r' : ''); }).join(sep)"""
+DIC_CUR = "() => { const r = state.hskRun, p = r.pages[r.i], it = hskItem(p); return { id: p.id, i: r.i, zh: it.zh, py: it.py, chars: it.chars, write: it.write, S: dicSyls(it.zh, it.py).S }; }"
+
+
+def dictation(browser, errors):
+    """HSK 4 (3.0): the dictation, with the real lists (decks/: the test's own have no HSK 3.0) and the fake voice."""
+    site = fresh_copy("site-hsk-dictee")
+    shutil.rmtree(os.path.join(site, "decks"))
+    shutil.copytree(os.path.join(REPO, "decks"), os.path.join(site, "decks"))
+    httpd, url = serve(site)
+    ctx, page = new_page(browser, errors)
+    ctx.add_init_script(VOICE)
+    page.goto(url)
+    wait_ready(page)
+    page.evaluate("() => { window.__rates = []; const s = speechSynthesis.speak; speechSynthesis.speak = u => { __rates.push(u.rate); s.call(speechSynthesis, u); }; }")
+    open_hsk(page)
+    cdp = ctx.new_cdp_session(page)
+
+    print("HSK 4 (3.0): the dictation")
+    pool = page.evaluate("""() => {
+        const L = dicList(), lv = w => Math.min(...LISTS.filter(L => /^hsk30-[1-4]$/.test(L.id) && L.words.includes(w)).map(L => +L.id.slice(-1)));
+        const han = s => [...s].filter(isHan).length, H = c => new Set([...HANDS.values()].filter(x => x.lv <= Math.max(2, c)).flatMap(x => [...x.chars]));
+        const sets = Array.from({ length: 20 }, () => hskPick('dic', 10, 'dic2'));
+        return { n: L.length, per: [1, 2, 3, 4].map(n => L.filter(x => x.lv === n).length), ids: new Set(L.map(x => x.id)).size === L.length,
+                 size: L.every(x => han(x.w.e) >= 5 && han(x.w.e) <= 14 && x.id === 'dic:' + x.w.e), level: L.every(x => lv(x.w) === x.lv),
+                 write: [1, 2, 3, 4].every(c => L.slice(0, 300).every(x => { const it = dicMake(x.w, c), S = H(c); return it.chars.every((ch, i) => S.has(ch) === it.write.includes(i)); })),
+                 hand: dicPool('dic1').every(x => x.lv === 1 && dicMake(x.w, 1).write.length), all4: dicPool().length,
+                 sets: sets.every(S => S.length === 10 && new Set(S.map(p => p.id)).size === 10 && S.every(p => { const it = hskItem(p); return it && it.id === p.id && p.c === 2 && L.find(x => x.id === p.id).lv === 2; })) }; }""")
+    check(pool["n"] > 1000 and min(pool["per"]) > 100 and pool["ids"], "the sentences of the lists 3.0, each once, at each level", pool)
+    check(pool["size"] and pool["level"], "five to fourteen characters, at the level of their word", pool)
+    check(pool["write"], "by hand: the characters of the syllabus up to the level to write, the others given", pool)
+    check(pool["hand"] and pool["sets"], "a level: its sentences only, ten distinct by set", pool)
+    forms = page.evaluate("""() => { const dig = %s, bad = [];
+        for (const x of dicList()) { const it = dicMake(x.w, 4), S = dicSyls(it.zh, it.py).S;
+          for (const t of [it.py, dig(S), dig(S, '', true), dig(S, ' ', true).toUpperCase(), it.py.normalize('NFD')]) if (!dicJudge(it, t).ok) bad.push([it.zh, t]); }
+        return bad.slice(0, 5); }""" % DIGITS)
+    check(forms == [], "every sentence right typed with its tone marks, with digits (neutral bare or 5, apart or joined, capitals)", forms)
+    rules = page.evaluate("""() => { const dig = %s, out = {};
+        const find = pred => { for (const x of dicList()) { const it = dicMake(x.w, 4), S = dicSyls(it.zh, it.py).S, k = S.findIndex((s, i) => pred(s, i, S)); if (k >= 0) return { it, S, k }; } return null; };
+        const run = (name, pred, f, text) => { const F = find(pred); if (!F) return; const t = text ? text(F) : dig(F.S, ' ', false, (x, k) => (k === F.k ? f(x) : x.t)), J = dicJudge(F.it, t);
+          out[name] = { zh: F.it.zh, t, st: J.st[F.k], ok: J.ok, good: J.good, n: J.S.length, extra: J.extra, notes: J.notes.join(' | ') }; };
+        run('yi', s => s.hz === '一' && s.t !== 1, () => 1);
+        run('bu', s => s.hz === '不' && s.t === 2, () => 4);
+        run('neutral', s => s.t === 5 && !/[一不]/.test(s.hz), () => 1);
+        run('bare', s => s.t !== 5 && !/[一不]/.test(s.hz), () => 5);
+        run('sandhi', (s, i, S) => s.t === 3 && S[i + 1] && S[i + 1].t === 3 && !/[一不]/.test(s.hz), () => 2);
+        run('erApart', s => s.hz.length > 1 && s.hz.endsWith('儿'), null, F => dig(F.S).replace(/(\\S+)r(?=\\s|$)/, (m, a) => (m === dig([F.S[F.k]]) ? a + ' er' : m)));
+        run('none', s => true, null, F => F.S.map(x => x.b).join(' '));
+        run('missing', (s, i) => i === 1, null, F => dig(F.S.filter((_, i) => i !== 1)));
+        run('extra', (s, i) => i === 0, null, F => dig(F.S) + ' ma5');
+        run('other', (s, i) => i === 0 && s.b !== 'ta', null, F => dig([{ ...F.S[0], b: 'ta', hz: '他' }, ...F.S.slice(1)]));
+        return out; }""" % DIGITS)
+    yi, bu = rules.get("yi") or {}, rules.get("bu") or {}
+    check(yi.get("st") == "tn" and "一 se lit avec son ton réel" in yi.get("notes", ""), "一 with its real tone: yī where it is yí or yì, a wrong tone, the rule said", yi)
+    check(bu.get("st") == "tn" and "不 se lit bú devant un 4e ton" in bu.get("notes", ""), "不: bù where it is bú, a wrong tone, the rule said", bu)
+    ne = rules.get("neutral") or {}
+    check(ne.get("st") == "tn" and "Ton neutre" in ne.get("notes", ""), "a neutral tone given a tone: wrong, said", ne)
+    ba = rules.get("bare") or {}
+    check(ba.get("st") == "tn" and "sans chiffre ni accent compte comme ton neutre" in ba.get("notes", ""), "a syllable without its tone, beside others: neutral, so wrong", ba)
+    sa = rules.get("sandhi") or {}
+    check(sa.get("st") == "tn" and "Deux 3e tons de suite" in sa.get("notes", ""), "two 3rd tones: the first written 2, wrong (the pinyin keeps 3), said", sa)
+    er = rules.get("erApart") or {}
+    check(er.get("ok") and " er" in er.get("t", "") and "儿 se colle" in er.get("notes", ""), "儿 written apart: right, glued shown", er)
+    no = rules.get("none") or {}
+    check(not no.get("ok") and no.get("notes", "").startswith("Aucun ton noté") and "一 se lit" not in no.get("notes", ""), "no tone at all: not right, said once", no)
+    mi, ex, ot = rules.get("missing") or {}, rules.get("extra") or {}, rules.get("other") or {}
+    check(mi.get("st") == "miss" and mi.get("good") == mi.get("n", 0) - 1 and not mi.get("ok"), "a syllable left out", mi)
+    check(ex.get("extra") == 1 and ex.get("good") == ex.get("n") and not ex.get("ok"), "a syllable in excess", ex)
+    check(ot.get("st") == "ko" and ot.get("good") == ot.get("n", 0) - 1, "another syllable", ot)
+    read = page.evaluate("() => ['na3r', 'lv4 nü3 jv2', 'lu:4', 'xi1an1', 'ni3hao3ma', 'zhe4rhen3', 'zhe4ren2'].map(t => dicRead(t).syl.map(x => x.b + x.t).join(' '))")
+    check(read == ["nar3", "lü4 nü3 ju2", "lü4", "xi1 an1", "ni3 hao3 ma5", "zher4 hen3", "zhe4 ren2"], "what is typed read: 儿 after the digit, v and u: for ü, joined syllables", read)
+
+    print("the dictation: the home")
+    home = page.evaluate("""() => { const s = [...document.querySelectorAll('#hsk-home .section')].find(x => /dictée/.test(x.querySelector('h2').textContent));
+        return s && [s.querySelectorAll('.hsk-part[data-part="dic"][data-g]').length, !!s.querySelector('.btn[data-part="dic"]:not([data-g])'), s.querySelector('[data-hsk="d-mode"][aria-checked="true"]').dataset.v, s.innerText]; }""")
+    check(home and home[0] == 4 and home[1] and home[2] == "main" and "0 sur" in nb(home[3]), "a row per level, all levels, by hand at first", home and home[:3])
+    no_overflow(page, "dictation, the home")
+
+    print("the dictation by hand")
+    page.click('.hsk-part[data-part="dic"][data-g="dic1"]')
+    page.wait_for_selector("#hsk-pad")
+    page.wait_for_function("() => __said.length > 0")
+    c = page.evaluate(DIC_CUR)
+    check(page.evaluate("() => __said.length") == 1 and page.evaluate("() => __said[0].text") == c["zh"], "the sentence said as the page opens, once", page.evaluate("() => __said"))
+    check("HSK 1" in nb(page.inner_text("#hsk-where")) and "Phrase 1 sur 10" in nb(page.inner_text("#hsk-page .hsk-n")), "the level, ten sentences", page.inner_text("#hsk-where"))
+    cells = page.evaluate("() => [document.querySelectorAll('#hsk-page .dic-c.w').length, [...document.querySelectorAll('#hsk-page .dic-c.g, #hsk-page .dic-p')].map(x => x.textContent).join(''), document.querySelector('#hsk-page .dic-cells').textContent]")
+    given = "".join(ch for i, ch in enumerate(c["chars"]) if i not in c["write"])
+    check(cells[0] == len(c["write"]) and cells[1] == given and not any(c["chars"][i] in cells[2] for i in c["write"]), "the cells to write empty, the other characters and the punctuation given", (cells, c["zh"]))
+    page.click('[data-hsk="d-slow"]')
+    check(page.get_attribute('[data-hsk="d-slow"]', "aria-pressed") == "true" and page.evaluate("() => state.settings.hskDicLent"), "Plus lent: on")
+    for k in range(3):
+        page.click('[data-hsk="d-play"]')
+    page.wait_for_function("() => __said.length === 4")
+    rates = page.evaluate("() => __rates")
+    check(rates[0] == 0.8 and all(r == 0.48 for r in rates[1:]), "heard again three times, slower", rates)
+    check(page.is_disabled('[data-hsk="d-play"]') and "Plus d’écoute" in page.inner_text('[data-hsk="d-play"]'), "then no more", page.inner_text('[data-hsk="d-play"]'))
+    page.click('[data-hsk="d-slow"]')
+    check(not page.evaluate("() => state.settings.hskDicLent"), "Plus lent: off")
+    no_overflow(page, "dictation by hand")
+    page.click('[data-hsk="d-check"]')
+    check("Écris d’abord" in page.inner_text("#toast") and page.evaluate("() => state.hskRun.chk.length") == 0, "Vérifier without a stroke: not an answer")
+    for n, i in enumerate(c["write"]):
+        if n:
+            page.click('[data-hsk="d-next"]')
+        check(page.get_attribute('#hsk-page .dic-c[data-n="%d"]' % n, "aria-current") == "true", "cell %d under way" % (n + 1)) if n < 2 else None
+        draw(page, cdp, medians(page, c["chars"][i]))
+    page.wait_for_timeout(100)
+    inked = page.evaluate("() => [...document.querySelectorAll('#hsk-page .dic-c.w')].map(b => b.querySelectorAll('polyline').length)")
+    check(all(inked) and len(inked) == len(c["write"]), "each drawing in its cell", inked)
+    if len(c["write"]) > 1:
+        check("Toutes les cases sont écrites" in nb(page.inner_text("#hsk-pad-hint")), "all written: said", page.inner_text("#hsk-pad-hint"))
+    shot(page, "hsk-dictee-main")
+    page.wait_for_timeout(900)
+    page.reload()
+    wait_ready(page)
+    open_hsk(page)
+    page.wait_for_selector("#hsk-pad")
+    cdp = ctx.new_cdp_session(page)
+    check(page.evaluate("() => [...document.querySelectorAll('#hsk-page .dic-c.w')].map(b => b.querySelectorAll('polyline').length)") == inked, "after a reload: the drawings still there")
+    page.evaluate("() => { window.__rates = []; const s = speechSynthesis.speak; speechSynthesis.speak = u => { __rates.push(u.rate); s.call(speechSynthesis, u); }; }")
+    page.click('[data-hsk="d-cell"][data-n="0"]')
+    page.click('[data-hsk="d-check"]')
+    page.wait_for_selector("#hsk-page .hsk-corr .hsk-verdict")
+    check(page.inner_text("#hsk-page .hsk-verdict") == "Juste" and page.locator("#hsk-page .dic-c.ok").count() == len(c["write"]), "the characters drawn: right", page.inner_text("#hsk-page .hsk-corr"))
+    corr = nb(page.inner_text("#hsk-page .dic-t"))
+    check(c["zh"] in corr.replace("\n", "") and page.locator("#hsk-page .dic-t mark").count() == 0 and page.locator("#hsk-page .dic-h").count() == 0, "the sentence, its pinyin and translation, nothing marked", corr)
+    check(not page.is_disabled('[data-hsk="d-play"]') and page.inner_text('[data-hsk="d-play"]').strip() == "Écouter", "corrected: heard as often as wanted")
+    no_overflow(page, "dictation by hand, corrected")
+
+    page.click('[data-hsk="next"]')
+    page.wait_for_selector("#hsk-pad")
+    c2 = page.evaluate(DIC_CUR)
+    first = c2["chars"][c2["write"][0]]
+    other = "谈" if first != "谈" else "顺"
+    draw(page, cdp, medians(page, other))
+    page.click('[data-hsk="d-check"]')
+    page.wait_for_selector("#hsk-page .hand-model .steps svg")
+    n2 = len(c2["write"])
+    check(nb(page.inner_text("#hsk-page .hsk-verdict")) == "0 sur %d caractère%s" % (n2, "s" if n2 > 1 else ""), "another character, the others left empty: none right", page.inner_text("#hsk-page .hsk-verdict"))
+    check(page.locator("#hsk-page .dic-h").count() == n2 and page.locator("#hsk-page .dic-t mark.dic-ko").count() == len({c2["chars"][i] for i in c2["write"]}) or page.locator("#hsk-page .dic-t mark.dic-ko").count() == n2,
+          "each character missed marked in the sentence, beside its model", page.locator("#hsk-page .dic-h").count())
+    say = nb(page.inner_text("#hsk-page .dic-h .hand-say"))
+    check("« %s »" % other in say and page.locator("#hsk-page .dic-h .hand-me").count() == 1, "the drawing beside the model, the one it looks like said", say)
+    shot(page, "hsk-dictee-main-corrigee")
+    if n2 == 1:
+        page.click('[data-hsk="d-count"]')
+        check(page.inner_text("#hsk-page .hsk-verdict") == "Juste" and page.inner_text('[data-hsk="d-count"]') == "Compter faux", "Compter juste: the verdict overruled")
+        page.click('[data-hsk="d-count"]')
+        check(page.inner_text("#hsk-page .hsk-verdict") != "Juste", "Compter faux: back")
+    else:
+        page.click('[data-hsk="d-count"][data-n="0"]')
+        check(nb(page.inner_text("#hsk-page .hsk-verdict")) == "1 sur %d caractères" % n2 and page.locator("#hsk-page .dic-c.ok").count() == 1, "Compter juste: one character more", page.inner_text("#hsk-page .hsk-verdict"))
+        page.click('[data-hsk="d-count"][data-n="0"]')
+        check(page.locator("#hsk-page .dic-c.ok").count() == 0, "Compter faux: back")
+
+    page.click('[data-hsk="next"]')
+    page.wait_for_selector("#hsk-pad")
+    c3 = page.evaluate(DIC_CUR)
+    page.click('[data-hsk="d-idk"]')
+    page.wait_for_selector("#hsk-page .hand-model .steps svg")
+    check(page.inner_text("#hsk-page .hsk-verdict") == "Pas de réponse" and page.locator("#hsk-page .dic-h").count() == len(c3["write"]) and page.locator("#hsk-page .hand-me").count() == 0,
+          "Je ne sais pas: each character's model")
+    page.click('[data-hsk="next"]')
+    page.wait_for_selector("#hsk-pad")
+    page.keyboard.press("Enter")
+    check("Écris d’abord" in page.inner_text("#toast"), "Entrée: Vérifier")
+    page.click("#hsk-stop")
+    page.wait_for_selector("#hsk-page .hsk-score")
+    e = page.evaluate("() => state.hskLog[0]")
+    check(e["k"] == "dic" and e["g"] == "dic1" and e["ok"] == [c["id"]] and e["ko"] == [c2["id"], c3["id"]], "the result kept, with its level; the sentence not checked left out", e)
+    check(nb(page.inner_text('[data-hsk="again"]')) == "Encore 10 phrases" and "Dictée · HSK 1" in nb(page.inner_text("#hsk-where")), "Encore 10 phrases", page.inner_text("#hsk-where"))
+    page.click("#hsk-page .hsk-miss summary")
+    page.wait_for_selector("#hsk-page .hsk-miss[open] .hand-model .steps svg")
+    check(page.locator("#hsk-page .hsk-miss .hand-btns").count() == 0 and page.locator("#hsk-page .hsk-miss .oral-hear").count() == 2, "the corrections again at the end, to hear", page.locator("#hsk-page .hsk-miss .oral-hear").count())
+    nxt = page.evaluate("() => [0, 1, 2].map(() => hskPick('dic', 10, 'dic1').map(p => p.id))")
+    check(all(c["id"] not in s for s in nxt), "the next set: new sentences first", nxt[0][:3])
+    page.click('#hsk-page [data-hsk="home"]')
+    page.wait_for_selector("#hsk-home .hsk-part")
+    row = nb(page.inner_text('.hsk-part[data-part="dic"][data-g="dic1"]'))
+    check("1 sur" in row and "1/3" in row, "the home: one sentence right", row)
+
+    print("the dictation in pinyin")
+    page.click('[data-hsk="d-mode"][data-v="py"]')
+    check(page.evaluate("() => state.settings.hskDic") == "py" and page.get_attribute('[data-hsk="d-mode"][data-v="py"]', "aria-checked") == "true", "En pinyin: chosen")
+    check(page.evaluate("() => !('hskDic' in docOf(state).settings) && !('hskDicLent' in docOf(state).settings)"), "the way of writing, this device's own (not shared)")
+    page.click('.btn[data-part="dic"]')
+    page.wait_for_selector("#dic-py")
+    page.wait_for_function("() => __said.length > 4")
+    c = page.evaluate(DIC_CUR)
+    check(page.evaluate("() => __said[__said.length - 1].text") == c["zh"] and page.locator("#hsk-page .dic-cells").count() == 0, "a sentence of any level, said; nothing of it shown")
+    page.click('[data-hsk="d-check"]')
+    check("Écris d’abord la phrase en pinyin" in nb(page.inner_text("#toast")), "Vérifier with nothing typed: not an answer")
+    digits = page.evaluate("(S) => (%s)(S)" % DIGITS, c["S"])
+    page.fill("#dic-py", digits)
+    see = page.evaluate("() => document.querySelectorAll('#dic-see .t1, #dic-see .t2, #dic-see .t3, #dic-see .t4, #dic-see .t5').length")
+    check(see == len(c["S"]), "what is typed shown as pinyin, a syllable each", (see, digits))
+    shot(page, "hsk-dictee-pinyin")
+    no_overflow(page, "dictation in pinyin")
+    page.press("#dic-py", "Enter")
+    page.wait_for_selector("#hsk-page .hsk-corr .hsk-verdict")
+    check(page.inner_text("#hsk-page .hsk-verdict") == "Juste" and page.locator("#hsk-page .dic-errs").count() == 0, "typed with digits: right (Entrée)", (digits, page.inner_text("#hsk-page .hsk-corr")))
+    page.click('[data-hsk="next"]')
+    page.wait_for_selector("#dic-py")
+    c2 = page.evaluate(DIC_CUR)
+    page.fill("#dic-py", c2["py"])
+    page.click('[data-hsk="d-check"]')
+    page.wait_for_selector("#hsk-page .hsk-corr .hsk-verdict")
+    check(page.inner_text("#hsk-page .hsk-verdict") == "Juste", "typed with tone marks: right", c2["py"])
+    page.click('[data-hsk="next"]')
+    page.wait_for_selector("#dic-py")
+    c3 = page.evaluate(DIC_CUR)
+    k = next(k for k, s in enumerate(c3["S"]) if s["t"] != 5 and not any(h in s["hz"] for h in "一不"))
+    wrong = page.evaluate("([S, k]) => (%s)(S, ' ', false, (x, j) => (j === k ? x.t %% 4 + 1 : x.t))" % DIGITS, [c3["S"], k])
+    page.fill("#dic-py", wrong)
+    page.click('[data-hsk="d-check"]')
+    page.wait_for_selector("#hsk-page .hsk-corr .hsk-verdict")
+    n3 = len(c3["S"])
+    errs = nb(page.inner_text("#hsk-page .dic-errs"))
+    check(nb(page.inner_text("#hsk-page .hsk-verdict")) == "%d sur %d syllabes" % (n3 - 1, n3) and "ton faux" in errs and c3["S"][k]["hz"] in errs, "a wrong tone: the syllable named", (wrong, errs))
+    check(page.locator("#hsk-page .dic-t mark.dic-tn").count() == len(c3["S"][k]["hz"]) and page.locator("#hsk-page .dic-t .hsk-py .dic-tn").count() == 1 and page.locator("#hsk-page .dic-mine .dic-tn").count() == 1,
+          "marked in the sentence, its pinyin and the answer")
+    shot(page, "hsk-dictee-pinyin-corrigee")
+    page.evaluate("() => { state.settings.theme = 'dark'; applyLook(state.settings); }")
+    shot(page, "hsk-dictee-pinyin-sombre")
+    page.evaluate("() => { state.settings.theme = 'auto'; applyLook(state.settings); }")
+    page.click('[data-hsk="next"]')
+    page.wait_for_selector("#dic-py")
+    page.fill("#dic-py", "wo3 shi4")
+    page.wait_for_timeout(1000)
+    page.reload()
+    wait_ready(page)
+    open_hsk(page)
+    page.wait_for_selector("#dic-py")
+    check(page.input_value("#dic-py") == "wo3 shi4", "after a reload: the text typed still there", page.input_value("#dic-py"))
+    page.click('[data-hsk="d-idk"]')
+    page.wait_for_selector("#hsk-page .hsk-corr .hsk-verdict")
+    check(page.inner_text("#hsk-page .hsk-verdict") == "Pas de réponse" and page.locator("#hsk-page .dic-cells").count() == 0, "Je ne sais pas: the sentence")
+    c4 = page.evaluate(DIC_CUR)
+    page.click("#hsk-stop")
+    page.wait_for_selector("#hsk-page .hsk-score")
+    e = page.evaluate("() => state.hskLog[0]")
+    check(e["k"] == "dic" and "g" not in e and e["ok"] == [c["id"], c2["id"]] and e["ko"] == [c3["id"], c4["id"]], "the result kept", e)
+    norm = page.evaluate("() => normalizeState({ settings: { hskDic: 'x', hskDicLent: 'oui' } }).settings")
+    check(norm.get("hskDic") == "main" and norm.get("hskDicLent") is True, "a way of writing unknown: by hand", norm)
+    page.click('#hsk-page [data-hsk="home"]')
+    page.wait_for_selector("#hsk-home .hsk-part")
+    check("2/4" in nb(page.inner_text("#hsk-home")) and "Dictée" in nb(page.inner_text("#hsk-home .hsk-log")), "the home: the last result", nb(page.inner_text("#hsk-home .hsk-log"))[:200])
+
+    print("the dictation without a voice")
+    page.evaluate("() => { tts.ok = false; renderHskHome(); }")
+    mute = page.evaluate("""() => { const s = [...document.querySelectorAll('#hsk-home .section')].find(x => /dictée/.test(x.querySelector('h2').textContent));
+        return [s.querySelectorAll('[data-part="dic"]').length, s.querySelectorAll('[data-part="hand"], [data-part="phr"]').length, s.innerText]; }""")
+    check(mute[0] == 0 and mute[1] == 2 and "Pas de voix" in mute[2], "no voice: said, something else offered", mute)
+    page.evaluate("() => hskStart('part', 'dic')")
+    page.wait_for_selector("#hsk-page .hsk-n")
+    check(page.locator("#dic-py, #hsk-pad, [data-hsk='d-check']").count() == 0 and "Pas de voix" in page.inner_text("#hsk-page") and page.locator('#hsk-page [data-part="hand"]').count() == 1,
+          "a dictation begun without a voice: nothing to write, something else offered")
+    page.click('#hsk-page [data-part="hand"]')
+    page.wait_for_selector("#hsk-pad")
+    check(page.evaluate("() => state.hskRun.k") == "hand", "the characters by hand instead")
+    page.evaluate("() => { tts.ok = true; }")
+    ctx.close()
+
+    ctx, page = new_page(browser, errors, size=(1366, 768), mobile=False)
+    ctx.add_init_script(VOICE)
+    page.goto(url)
+    wait_ready(page)
+    open_hsk(page)
+    page.click('[data-hsk="d-mode"][data-v="py"]')
+    page.click('.hsk-part[data-part="dic"][data-g="dic3"]')
+    page.wait_for_selector("#dic-py")
+    check(page.evaluate("() => document.activeElement && document.activeElement.id") == "dic-py", "on a computer: the field ready")
+    shot(page, "hsk-dictee-ordinateur")
+    ctx.close()
+    httpd.shutdown()
+
+
 def speech_wav(path):
     """A voice for the fake microphone: 0.9 s of a tone, then 3.2 s of silence, again and again."""
     rate = 16000
@@ -1488,6 +1768,7 @@ def main():
     with sync_playwright() as p:
         browser = p.chromium.launch()
         by_hand(browser, errors)
+        dictation(browser, errors)
         speaking(p, errors)
         writing(browser, errors)
         grammar(browser, errors)

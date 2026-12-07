@@ -703,6 +703,36 @@ input[type=range]{width:120px;accent-color:var(--accent)}
 .wri-list{margin:4px 0 12px}
 .wri-list summary,.wri-topic summary{cursor:pointer;padding:11px 0;font-size:calc(15px * var(--tz,1))}
 .wri-topic summary{font-weight:700}
+/* the dictation: the sentence in cells (to write, given), the pinyin typed and how it reads, the marks of the correction */
+.dic-cue{margin:0 0 10px;font-size:calc(14px * var(--tz,1));color:var(--pencil);text-wrap:pretty}
+.dic-cells{display:flex;flex-wrap:wrap;align-items:flex-end;gap:4px 2px;margin:0 0 14px;font-family:var(--zh)}
+.dic-c{appearance:none;position:relative;flex:none;width:calc(40px * var(--tz,1));height:calc(40px * var(--tz,1));padding:0;display:grid;place-items:center;
+  border:1.5px solid var(--grid);border-radius:0;background:var(--page);color:var(--ink);font-family:var(--zh);font-size:calc(28px * var(--tz,1));line-height:1}
+.dic-c.g{border-color:var(--rule);color:var(--pencil)}
+.dic-c[aria-current="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
+.dic-c svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.dic-ink{fill:none;stroke:var(--ink);stroke-width:60;stroke-linecap:round;stroke-linejoin:round}
+.dic-c.ok{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.dic-c.ko{border-color:var(--pen);box-shadow:inset 0 0 0 1px var(--pen)}
+.dic-c.ko b{font-weight:400;color:var(--pen)}
+.dic-p{flex:none;font-size:calc(24px * var(--tz,1));line-height:calc(40px * var(--tz,1));padding:0 1px;color:var(--pencil)}
+.dic-box{margin:0 0 6px;max-width:640px}
+.dic-box textarea{font-size:max(16px, calc(18px * var(--tz,1)));line-height:1.5;min-height:0}
+.dic-see{min-height:1.4em;margin:0 0 6px;max-width:640px}
+.dic-slow[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.dic-tn{text-decoration:underline wavy var(--pen);text-decoration-thickness:1.5px;text-underline-offset:.25em}
+.dic-ko{text-decoration:underline var(--pen);text-decoration-thickness:2px;text-underline-offset:.22em;font-weight:700}
+.dic-t mark.dic-tn{color:inherit;text-decoration-style:wavy}
+.dic-t .zh,.dic-t .hsk-py{padding-bottom:.2em}
+.dic-t .hsk-py .dic-tn,.dic-t .hsk-py .dic-ko{text-underline-offset:.16em}
+.dic-mine{margin:0 0 8px;font-size:calc(17px * var(--tz,1));line-height:1.7}
+.dic-mine .dic-ko,.dic-gap,.dic-x{color:var(--pen)}
+.dic-errs{margin:4px 0 10px;padding-left:20px;font-size:calc(15px * var(--tz,1));line-height:1.5}
+.dic-errs .zh{font-family:var(--zh);font-size:calc(18px * var(--tz,1))}
+.dic-h{margin:14px 0 0;padding-top:10px;border-top:1px dashed var(--rule)}
+.dic-hh{display:flex;align-items:baseline;gap:8px;margin:0 0 6px;font-size:calc(16px * var(--tz,1))}
+.dic-hh .zh{font-family:var(--zh);font-size:calc(26px * var(--tz,1))}
+.dic-hh .hsk-verdict{margin:0}
 /* speaking: the picture, the times, the level of the voice; a conversation in bubbles */
 .oral-img{display:block;width:100%;max-width:520px;border-radius:12px;margin:0 0 14px}
 :root[data-mode="dark"] .oral-img{filter:brightness(.88)}
@@ -1389,7 +1419,7 @@ const SYLL = new Set(("chuang shuang zhuang biang chang cheng chong chuai chuan 
 const LEGACY = ["阿姨","啊","矮","爱好","安静","把","班","搬","办法","办公室","半","帮忙","包","饱","北方","被","鼻子","比较","比赛","笔记本","必须","变化","别人","冰箱","不但","而且","菜单","参加","草","层","差","超市","衬衫","成绩","城市","迟到","除了","船","春","词典","聪明","打扫","打算","带","担心","蛋糕","当然","地","灯","地方","地铁","地图","电梯","电子邮件","东","冬","动物","短","段","锻炼","多么","饿","耳朵","发","发烧","发现","方便","放","放心","分","附近","复习","干净","感冒","感兴趣","刚才","个子","根据","跟","更","公斤","公园","故事","刮风","关","关系","关心","关于","国家","过","过去","还是","害怕","黑板","后来","护照","花","画","坏","欢迎","还","环境","换","黄河","回答","会议","或者","几乎","机会","极","记得","季节","检查","简单","见面","健康","讲","教","角","脚","接","街道","节目","节日","结婚","结束","解决","借","经常","经过","经理","久","旧","句子","决定","可爱","渴","刻","客人","空调","口","哭","裤子","筷子","蓝","老","离开","礼物","历史","脸","练习","辆","聊天","了解","邻居","留学","楼","绿","马","马上","满意","帽子","米","面包","明白","拿","奶奶","南","难","难过","年级","年轻","鸟","努力","爬山","盘子","胖","皮鞋","啤酒","瓶子","其实","其他","奇怪","骑","起飞","起来","清楚","请假","秋","裙子","然后","热情","认为","认真","容易","如果","伞","上网","生气","声音","世界","试","瘦","叔叔","舒服","树","数学","刷牙","双","水平","司机","太阳","特别","疼","提高","体育","甜","条","同事","同意","头发","突然","图书馆","腿","完成","碗","万","忘记","为","为了","位","文化","西","习惯","洗手间","洗澡","夏","先","相信","香蕉","向","像","小心","校长","新闻","新鲜","信用卡","行李箱","熊猫","需要","选择","要求","爷爷","一般","一边","一定","一共","一会儿","一样","一直","以前","音乐","银行","饮料","应该","影响","用","游戏","有名","又","遇到","元","愿意","月亮","越","站","张","长","着急","照顾","照片","照相机","只","只有","才","中间","中文","终于","种","重要","周末","主要","注意","自己","自行车","总是","嘴","最后","最近","作业"];
 const IS_PWA = true;
 const XH = 0.5078;
-const BUILD = "6 décembre 2026 à 13 h 06";
+const BUILD = "7 décembre 2026 à 18 h 09";
 
 /* ---------- utilities ---------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -1561,11 +1591,11 @@ const KEY = "xingyinyi.v2", KEY_V1 = "xingyinyi.v1", LKEY = "xingyinyi.listes";
 const KEY_OLD = "xingyinyi.avant-seaux";          // the progress as it was before the switch to buckets, kept once
 const LEARN_LOG_MAX = 100, ENDED_MAX = 40;        // learnings finished kept for Progrès; starts of the learnings and tests over
 const HSK_KEYS = ["e2", "e3", "e4", "l1", "l2", "l3", "w1", "w2"], HSK_LOG_MAX = 200;   // the parts of the HSK 3 exercises (HSK_PARTS); results kept
-const HSK_NEW = ["hand", "rep", "img", "ask", "dia", "oral", "phr", "txt", "ecr", "gq", "gs", "gram", "t1", "t2", "t3", "t4", "r1", "r2", "r3", "r4", "r5", "ex4", "pap"];
+const HSK_NEW = ["hand", "rep", "img", "ask", "dia", "oral", "phr", "txt", "ecr", "gq", "gs", "gram", "t1", "t2", "t3", "t4", "r1", "r2", "r3", "r4", "r5", "ex4", "pap", "dic"];
 // HSK 4 (3.0), not in the HSK 3 mock exam: the characters by hand; speaking (a text to say again, a picture, a question, a
 // conversation; a mock speaking test); writing (a sentence, a text; a mock writing test); grammar (a word to choose, a sentence to
 // build; a fiche's questions, or of every fiche); listening (two dialogues, two texts), reading (two sorts of words to place, two of
-// texts, sentences to place), and their mock exam; the exam on paper
+// texts, sentences to place), and their mock exam; the exam on paper; the dictation
 const HSK_EXAM = { exam: 3, ex4: 2, pap: 4 };      // the mock exams in the results, how many marks each has
 const PAP_PH = ["ecoute", "report", "lecture", "ecriture", "fin", "saisie"];   // the exam on paper: its phases (PAP)
 const WRIT = ["phr", "txt"], WRI_MAX = 2000;       // written (exos/ecrit4.json), judged by the learner; characters kept of a text typed
@@ -1576,6 +1606,7 @@ const DEFAULTS = { evalSize: 20, learnSize: 20, startFace: 0, autoAudio: true, r
   hskBook: "papier",                               // HSK 4, the exam on paper: its questions printed or on the screen (« ecran »)
   hskPen: "papier",                                // HSK 4, writing: on paper (as in the exam) or typed in the app (« ecran »)
   hskWrite: "main",                                // HSK, writing part 2: drawn (« main », the exam on paper) or chosen (« clavier », on a computer)
+  hskDic: "main", hskDicLent: false,               // HSK 4, the dictation: written by hand (« main ») or in pinyin (« py »); said slower
   listOrder: [],                                   // Réglages › Listes: the lists' ids in the order of the first pass (inOrder); [] = the files' order
   theme: "auto", textSize: "m", zhFont: "kai", grid: "tian", pinyinNum: false, tonePalette: "app", motion: "auto", compact: false };   // Affichage: LOOK
 let storageOK = true, migratedV1 = false, migratedSched = false;
@@ -1625,6 +1656,8 @@ function normalizeState(s) {
   for (const [k, a] of [["theme", LOOK.themes], ["zhFont", LOOK.zh], ["grid", LOOK.grid], ["tonePalette", LOOK.tones], ["motion", LOOK.motion],
     ["hskWrite", ["main", "clavier"]], ["hskTalk", ["pas", "suite"]], ["hskPen", ["papier", "ecran"]], ["hskBook", ["papier", "ecran"]], ["hskGram", ["ordre", "trad"]]])
     if (!a.includes(st.settings[k])) st.settings[k] = DEFAULTS[k];
+  if (!["main", "py"].includes(st.settings.hskDic)) st.settings.hskDic = DEFAULTS.hskDic;
+  st.settings.hskDicLent = !!st.settings.hskDicLent;
   if (!(st.settings.textSize in LOOK.text)) st.settings.textSize = DEFAULTS.textSize;
   st.settings.pinyinNum = !!st.settings.pinyinNum; st.settings.compact = !!st.settings.compact;
   st.settings.listOrder = [...new Set(strs(st.settings.listOrder))];
@@ -1690,7 +1723,7 @@ function normalizeState(s) {
   st.hskRun = cleanHskRun(s.hskRun);
   return st;
 }
-function hskG(k, g) { return ["w1", "gram", "hand", "dia", "txt", "pap"].includes(k) && g && typeof g === "string" ? { g } : {}; }   // the fiche practised (writing 1, grammar), the level or the text (by hand), the conversation, the subject, the paper
+function hskG(k, g) { return ["w1", "gram", "hand", "dia", "txt", "pap", "dic"].includes(k) && g && typeof g === "string" ? { g } : {}; }   // the fiche practised (writing 1, grammar), the level or the text (by hand), the conversation, the subject, the paper, the dictation's level
 function fichesBack(log, from) {
   // the fiche practised (g) of an HSK result, once known, stays: a version of the app from before the fiches drops it
   // (cleanHskLog), and none takes it off on purpose. log: results (an array, or a map by start), from: other copies
@@ -4749,7 +4782,7 @@ function restoreSheet() {
 // from the lists, corrections the files now have, switches of decks.json; it reloads its lists instead.
 const SYNC_URL = "https://xingyinyi-sync.guillaume-plehar.workers.dev";   // the server (outils/sync/worker.mjs on Cloudflare); empty: typed in Réglages
 const SKEY = "xingyinyi.sync", SBASE = "xingyinyi.sync-base", SYNC_FMT = 1;
-const DEVICE_SETTINGS = ["autoAudio", "rate", "theme", "textSize", "motion", "compact", "zhFont", "hskPen", "hskBook"];   // each device its own voice, screen and fonts
+const DEVICE_SETTINGS = ["autoAudio", "rate", "theme", "textSize", "motion", "compact", "zhFont", "hskPen", "hskBook", "hskDic", "hskDicLent"];   // each device its own voice, screen and fonts
 const SYNC_ERRORS = { 0: "pas de connexion avec le serveur", 404: "adresse du serveur introuvable (vérifie-la)",
   403: "le serveur a déjà tous les codes qu’il accepte (variable MAX_CODES du Worker)",
   413: "progression trop grosse pour le serveur", 500: "le serveur a un problème (base D1 liée sous le nom DB ?)" };
@@ -5592,6 +5625,7 @@ const HSK_PARTS = {
   r5: { sec: 1, zh: "阅读 第三部分", nom: "Phrases à replacer", d: "Remets chaque phrase à sa place dans le texte.", n: 7, first: 58, group: true, sizes: [3, 4] },
   ex4: { zh: "模拟考试", nom: "Examen blanc HSK 4", mock: ["t1", "t2", "t3", "t4", "r1", "r2", "r3", "r4", "r5"] },
   pap: { zh: "纸笔考试", nom: "Examen sur papier", mock: ["t1", "t2", "t3", "t4", "r1", "r2", "r3", "r4", "r5"], secs: [0, 1, 2, 3] },
+  dic: { sec: 2, zh: "听写", nom: "Dictée", d: "La voix dit une phrase : écris-la." },
 };
 const EXAM3 = { nom: "Examen blanc", mock: HSK_KEYS };
 const hskExam = k => (HSK_EXAM[k] ? HSK_PARTS[k] || EXAM3 : EXAM3);   // the mock exam of a run or of a result of kind k
@@ -5723,7 +5757,7 @@ function hskWord(h) {                              // the word h of the dictiona
 /* the questions */
 function hskPool(k, g) {                           // the questions of part k (g: writing 1, those of the fiche g; by hand, of the level or text g; the conversation or subject g); a copy
   if (HSK_PARTS[k].mix) return HSK_PARTS[k].mix.flatMap(x => hskPool(x, g));
-  return k === "w2" ? [...w2Chars()] : k === "hand" ? handPool(g) : HSK && Array.isArray(HSK[k]) ? HSK[k].filter(it => it && it.id && (!g || it.g === g || it.id === g) && !papHeld().has(it.id)) : [];
+  return k === "w2" ? [...w2Chars()] : k === "hand" ? handPool(g) : k === "dic" ? dicPool(g) : HSK && Array.isArray(HSK[k]) ? HSK[k].filter(it => it && it.id && (!g || it.g === g || it.id === g) && !papHeld().has(it.id)) : [];
 }
 function hskQids(p) {
   if (p.k === "dia") return diaTurns(HSK_BY.get(p.id)).map((_, j) => p.id + "." + j);   // the learner's turns
@@ -5733,10 +5767,10 @@ function hskQids(p) {
 }
 const hskAsk = (it, j) => (it.qs ? it.qs[j] : it);   // the j-th question of a page: {q, opts, ans}
 const hskPerm = (p, it, j) => (it.qs ? p.perm.slice(4 * j, 4 * j + 4) : p.perm);   // the order of its answers on screen
-const hskOf = g => HSK_FICHES.get(g) || HANDS.get(g) || HSK_BY.get(g) || papOf(g);   // what g names: a fiche of word order, a level, a conversation, a subject, a paper
+const hskOf = g => HSK_FICHES.get(g) || HANDS.get(g) || DICS.get(g) || HSK_BY.get(g) || papOf(g);   // what g names: a fiche of word order, a level (by hand, the dictation), a conversation, a subject, a paper
 const diaTurns = it => (it && Array.isArray(it.tours) ? it.tours.filter(t => t.o) : []);
 // (w2: the word of the sentence is p.w; a page from before the questions by character has "w2:" + the word's id)
-function hskItem(p) { return p.k === "w2" || p.k === "hand" ? w2Make(BYID.get(p.w || p.id.slice(3)), p.c) : HSK_BY.get(p.id) || null; }
+function hskItem(p) { return p.k === "dic" ? dicItem(p) : p.k === "w2" || p.k === "hand" ? w2Make(BYID.get(p.w || p.id.slice(3)), p.c) : HSK_BY.get(p.id) || null; }
 function hskSeen() {                               // question -> its last answer: true passed, false missed
   const m = new Map();
   for (const e of state.hskLog) { for (const q of e.ok) if (!m.has(q)) m.set(q, true); for (const q of e.ko) if (!m.has(q)) m.set(q, false); }
@@ -5763,6 +5797,7 @@ function hskPage(k, it, used) {
     if (k === "w2") p.cands = w2Same(m.py, m.ch);
     if (used) used.add(w.id);
   }
+  if (k === "dic") { p.w = it.w.id; p.c = it.c; }   // (the dictation: the word whose example it is, the level of the characters to write)
   return p;
 }
 function hskPick(k, n, g, sizes) {
@@ -5786,6 +5821,7 @@ const hskEmpty = v => v === undefined || v === null || v === "" || (Array.isArra
 function hskRight(p, j, a) {                       // is a the right answer of question j of page p
   const it = hskItem(p);
   if (!it || hskEmpty(a)) return false;
+  if (p.k === "dic") return dicRight(it, a);
   if (p.k === "e2") return a === it.ok;
   if (it.pairs || it.parts) return a === j;
   if (it.items) return a === it.items[j].mot;
@@ -7266,6 +7302,341 @@ function wriHomeHTML(seen) {
     `<div class="btnrow"><button type="button" class="btn" data-part="ecr"${off}>Écriture blanche (${HSK_PARTS.ecr.min} min)</button><button type="button" class="btn" data-hsk="w-guide"${off}>La méthode</button><button type="button" class="btn" data-hsk="w-print">Feuille à imprimer</button></div></div>`;
 }
 
+/* ---------- the dictation (HSK 4, 3.0) ----------
+   The device's voice says a sentence, the learner writes it: the example (e, ep, ef) of a word of the lists HSK 1 to 4 (3.0),
+   of DIC_MIN to DIC_MAX characters, each sentence once, at the level of its word (dicList); g: a level ("dic1"…"dic4", DICS),
+   none for all. Heard as the page opens, then DIC_PLAYS times more at most (« Réécouter »), slower if asked
+   (settings.hskDicLent). Written (settings.hskDic, this device's own):
+   - by hand ("main"): the characters of HANDS up to the level (all four: every one) in empty cells, the others and the
+     punctuation given; each drawn on the pad (run.ink[id + "#" + n]: the n-th cell to write, kept at each stroke), judged by
+     judgeInk at « Vérifier »; the answer: the characters read, one per cell ("" left empty, "×" not read);
+   - in pinyin ("py"): typed with digits or tone marks (run.txt: the text under way), compared syllable by syllable with ep
+     (dicJudge: right, tone wrong, another syllable, left out, in excess; 儿 glued, 一 and 不 with their real tone, the neutral
+     tone without a mark, as in the textbooks); the answer: the text.
+   A page: {k: "dic", id: "dic:" + the sentence, w: the word's id, c: the level of the characters to write}. */
+const DICS = new Map([1, 2, 3, 4].map(n => ["dic" + n, { nom: "HSK " + n, lv: n }]));
+const DIC_MIN = 5, DIC_MAX = 14, DIC_PLAYS = 3, DIC_TXT = 400;
+// in memory: the page on screen (at), its replays, whether it was heard as it opened, the cell being written (n), the utterance
+// said (Safari loses the end of one no longer referenced), the save to come
+const dic = { at: "", plays: 0, heard: false, n: 0, u: null, save: 0 };
+let dicAll = null, dicDeck = null;
+function dicList() {
+  // the sentences of the words of the lists HSK 1 to 4 (3.0), the lowest level first, each once: [{id, w, lv}]
+  if (dicAll && dicDeck === DECK) return dicAll;
+  const met = new Set(), said = new Set(), out = [];
+  const hs = LISTS.map(L => [L, /^hsk30-([1-4])$/.exec(L.id)]).filter(x => x[1]).sort((a, b) => a[1][1] - b[1][1]);
+  for (const [L, m] of hs) for (const w of L.words) {
+    if (met.has(w.id)) continue;
+    met.add(w.id);
+    if (!w.e || !w.ep || said.has(w.e)) continue;
+    const n = [...w.e].filter(isHan).length;
+    if (n < DIC_MIN || n > DIC_MAX || !dicSyls(w.e, w.ep)) continue;
+    said.add(w.e); out.push({ id: "dic:" + w.e, w, lv: +m[1] });
+  }
+  dicAll = out; dicDeck = DECK;
+  return out;
+}
+const dicSets = new Map();
+function dicChars(c) {                             // the characters to write by hand at level c: those of HANDS up to it
+  if (!dicSets.has(c)) dicSets.set(c, new Set([...HANDS.values()].filter(H => H.lv <= Math.max(2, c)).flatMap(H => [...H.chars])));
+  return dicSets.get(c);
+}
+function dicMake(w, c) {
+  // the sentence of w as asked: {id, zh, py, fr, w, c, chars (its characters), write (the places of those to write by hand)}
+  c = Number.isInteger(c) ? c : 4;
+  const chars = [...w.e], S = dicChars(c);
+  return { id: "dic:" + w.e, zh: w.e, py: w.ep, fr: w.ef || "", w, c, chars, write: chars.map((ch, i) => (S.has(ch) ? i : -1)).filter(i => i >= 0) };
+}
+function dicPool(g) {                              // the questions of the level g (none: of every level); by hand, those with a character to write
+  const D = DICS.get(g), c = D ? D.lv : 4, hand = state.settings.hskDic !== "py";
+  return dicList().filter(x => !D || x.lv === D.lv).map(x => ({ ...x, c })).filter(x => !hand || dicMake(x.w, c).write.length);
+}
+function dicItem(p) {                              // the word's sentence; the word changed since: the one whose sentence it is
+  let w = BYID.get(p.w);
+  if (!w || "dic:" + w.e !== p.id) { const x = dicList().find(y => y.id === p.id); w = x ? x.w : null; }
+  return w ? dicMake(w, p.c) : null;
+}
+const dicHand = a => (Array.isArray(a) ? true : typeof a === "string" && a ? false : state.settings.hskDic !== "py");   // written by hand (an answer tells how it was given)
+
+/* the pinyin: the sentence's, the one typed, compared */
+const dicBase = s => String(s).normalize("NFD").replace(/[\u0300\u0301\u0304\u030c]/g, "").normalize("NFC").toLowerCase().replace(/u:|v/g, "ü").replace(/^([jqxy])ü/, "$1u");   // a syllable without its tone (jü = ju)
+function dicSyls(zh, ep) {
+  // the syllables of the sentence's pinyin: {S: [{s (as written), b (dicBase), t (1 to 4, 5 neutral), hz (its characters)}], at: the
+  // syllable of each Han character}; null when they do not line up with the characters
+  const toks = parsePinyin(ep).filter(t => !t.sep), han = [...zh].filter(isHan), at = alignHan(han, toks.map(t => fold(t.s)));
+  if (!at) return null;
+  const S = toks.map(t => ({ s: t.s, b: dicBase(t.s), t: t.t >= 1 && t.t <= 4 ? t.t : 5, hz: "" }));
+  han.forEach((h, i) => { S[at[i]].hz += h; });
+  return { S, at };
+}
+const DIC_RE = /([a-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü]+)([0-5]?)/g;
+function dicRead(text) {
+  // the syllables typed: {syl: [{s, b, t}], marks (a tone given somewhere)}; a digit after a syllable (0 or 5: neutral; a syllable
+  // without one, next to others that have one: neutral), or tone marks (none: neutral); « r » after a syllable's digit: its erhua
+  const src = String(text || "").normalize("NFC").toLowerCase().replace(/u:/g, "ü").replace(/v/g, "ü"), syl = [];
+  for (let [, run, d] of src.matchAll(DIC_RE)) {
+    const z = syl[syl.length - 1];
+    if (run === "r" && z) { z.s += "r"; z.b += "r"; continue; }   // na3r, yi2hui4r5
+    if (z && run[0] === "r" && !splitRun(run, true) && splitRun(run.slice(1), true)) { z.s += "r"; z.b += "r"; run = run.slice(1); }   // zhe4rhen3
+    const cut = splitRun(run, true) || [{ s: run, t: 0 }];
+    cut.forEach((x, k) => syl.push({ s: x.s, b: dicBase(x.s), t: k === cut.length - 1 && d ? +d || 5 : x.t >= 1 && x.t <= 4 ? x.t : 5 }));
+  }
+  return { syl, marks: /[0-5āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/.test(src) };
+}
+const dicShow = x => sylHTML([{ s: markSyllable(x.b, x.t), t: x.t }], 0);   // a syllable typed, with its tone (or its digit: Affichage)
+function dicJudge(it, text) {
+  // the text typed against the sentence's pinyin, aligned at the least cost (another tone 0.4, another syllable 1, one left out or in
+  // excess 1; a 儿 written apart, « hui4 er », counts as glued): {S (the sentence's syllables), at, U (those typed), st (per
+  // syllable of the sentence: ok, tn its tone wrong, ko another syllable, miss left out), got (the one typed in its place), path
+  // (the steps: how sub, er, del, ins; i, j), good (how many right), extra, ok (all right, none in excess), notes}
+  const X = dicSyls(it.zh, it.py) || { S: [], at: [] }, E = X.S, R = dicRead(text), U = R.syl, m = E.length, n = U.length;
+  const D = [...Array(m + 1)].map(() => new Array(n + 1).fill(Infinity)), B = [...Array(m + 1)].map(() => new Array(n + 1).fill(null));
+  const tone = (e, u) => (e.t === u.t ? 0 : 0.4), go = (i, j, i2, j2, c, how) => { if (D[i][j] + c < D[i2][j2]) { D[i2][j2] = D[i][j] + c; B[i2][j2] = [i, j, how]; } };
+  D[0][0] = 0;
+  for (let i = 0; i <= m; i++) for (let j = 0; j <= n; j++) {
+    if (D[i][j] === Infinity) continue;
+    if (i < m && j < n) go(i, j, i + 1, j + 1, E[i].b === U[j].b ? tone(E[i], U[j]) : 1, "sub");
+    if (i < m && j + 1 < n && U[j + 1].b === "er" && E[i].b !== "er" && U[j].b + "r" === E[i].b) go(i, j, i + 1, j + 2, tone(E[i], U[j]) + 0.1, "er");
+    if (i < m) go(i, j, i + 1, j, 1, "del");
+    if (j < n) go(i, j, i, j + 1, 1, "ins");
+  }
+  const st = new Array(m).fill("miss"), got = new Array(m).fill(null), path = [];
+  for (let i = m, j = n; i || j;) { const [pi, pj, how] = B[i][j]; path.unshift({ how, i: pi, j: pj }); i = pi; j = pj; }
+  for (const x of path) {
+    if (x.how === "del") x.st = "miss";
+    else if (x.how === "ins") x.st = "x";
+    else { const e = E[x.i], u = U[x.j]; x.st = st[x.i] = e.b === u.b || x.how === "er" ? (e.t === u.t ? "ok" : "tn") : "ko"; got[x.i] = u; }
+  }
+  const notes = [], add = t => { if (!notes.includes(t)) notes.push(t); }, neutral = new Set();
+  if (n && !R.marks) add("Aucun ton noté : mets un chiffre après chaque syllabe (ni3 hao3) ou les accents (nǐ hǎo).");
+  E.forEach((e, k) => {
+    if (st[k] !== "tn" || !R.marks) return;        // (no tone at all: said once)
+    if (e.hz.includes("一")) add("一 se lit avec son ton réel : yí devant un 4e ton, yì devant les autres tons ; yī seul, en comptant ou dans un numéro.");
+    else if (e.hz.includes("不")) add("不 se lit bú devant un 4e ton, bù partout ailleurs.");
+    else if (e.t === 5) neutral.add(e.s.toLowerCase());
+    else if (got[k].t === 5) add("Une syllabe sans chiffre ni accent compte comme ton neutre.");
+    else if (e.t === 3 && got[k].t === 2 && E[k + 1] && E[k + 1].t === 3) add("Deux 3e tons de suite : le premier se dit comme un 2e, mais le pinyin garde le 3e (nǐ hǎo).");
+  });
+  if (neutral.size) add(`Ton neutre, sans accent (ou avec 5) : ${[...neutral].join(", ")}.`);
+  if (path.some(x => x.how === "er")) add("儿 se colle à la syllabe d’avant : yíhuìr, nǎr.");
+  const extra = path.filter(x => x.how === "ins").length, good = st.filter(s => s === "ok").length;
+  return { S: E, at: X.at, U, st, got, path, good, extra, ok: m > 0 && good === m && !extra, notes };
+}
+function dicRight(it, a) {                         // by hand: every cell right; in pinyin: every syllable, none in excess
+  return Array.isArray(a) ? a.length === it.write.length && it.write.every((i, n) => a[n] === it.chars[i]) : typeof a === "string" && dicJudge(it, a).ok;
+}
+function dicScore(it, a) {                         // the verdict of a page: {right, text}
+  if (hskEmpty(a)) return { right: false, text: "Pas de réponse" };
+  if (dicRight(it, a)) return { right: true, text: "Juste" };
+  if (Array.isArray(a)) return { right: false, text: `${it.write.filter((i, n) => a[n] === it.chars[i]).length} sur ${plural(it.write.length, "caractère", "caractères")}` };
+  const J = dicJudge(it, a);
+  return { right: false, text: `${J.good} sur ${plural(J.S.length, "syllabe", "syllabes")}` + (J.extra ? `, ${J.extra} en trop` : "") };
+}
+
+/* the voice */
+function dicPlay() {                               // the sentence said, slower if asked
+  const R = hskLive(["dic"]);
+  if (!R || !R.it || !tts.ok) return;
+  hskSilence(); clearTimeout(hsk.timer);
+  const tok = ++hsk.tok, slow = state.settings.hskDicLent, V = hskVoices(), v = V.f || V.m, text = R.it.zh;
+  let over = false, guard = 0;
+  const end = () => { if (over) return; over = true; clearTimeout(guard); if (tok === hsk.tok) hskHeard(""); };
+  try {
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "zh-CN"; u.rate = slow ? Math.max(0.35, Math.round(state.settings.rate * 60) / 100) : state.settings.rate;
+    if (v) u.voice = v;
+    u.onend = u.onerror = end; dic.u = u;
+    guard = setTimeout(end, 3000 + text.length * 500 / u.rate);   // an end never announced
+    hskHeard(slow ? "Écoute, plus lentement…" : "Écoute…");
+    speechSynthesis.speak(u);
+  } catch (e) { end(); }
+}
+function dicEarHTML(chk) {                         // « Réécouter » (DIC_PLAYS times; corrected: « Écouter », as often as wanted), « Plus lent »
+  const left = DIC_PLAYS - dic.plays, on = chk || left > 0;
+  return `<div class="hsk-listen"><button type="button" class="btn" data-hsk="d-play"${on ? "" : " disabled"}${chk ? "" : ` aria-label="${esc(left > 0 ? `Réécouter, encore ${left} fois` : "Plus d’écoute")}"`}>${SPEAKER}${chk ? "Écouter" : left > 0 ? `Réécouter <span class="num">(${left})</span>` : "Plus d’écoute"}</button>` +
+    `<button type="button" class="btn dic-slow" data-hsk="d-slow" aria-pressed="${state.settings.hskDicLent}">Plus lent</button><span class="hsk-heard" id="hsk-heard" aria-live="polite">${esc(hsk.heard)}</span></div>`;
+}
+function dicMute(page) {                           // no voice on this device: said, and something else offered
+  return `<p class="explain err" style="margin-top:0">${esc(frTypo("Pas de voix sur cet appareil : la phrase ne peut pas être dite, donc pas de dictée ici. Installe une voix chinoise (sur l’iPhone : Réglages › Accessibilité › Contenu énoncé › Voix), ou entraîne-toi autrement :"))}</p>` +
+    `<div class="btnrow"><button type="button" class="btn${page ? " primary" : ""}" data-part="hand"${handPool().length ? "" : " disabled"}>Caractères à la main</button><button type="button" class="btn" data-part="phr">Phrase d’après une image</button>${page ? `<button type="button" class="btn" data-hsk="home">Retour aux exercices</button>` : ""}</div>`;
+}
+
+/* a page: the cells or the field, the correction */
+const dicStrokes = K => K.s.map(a => { const pts = []; for (let i = 0; i + 1 < a.length; i += 2) pts.push([a[i] / 1000, a[i + 1] / 1000]); return pts; });   // a drawing kept, as the pad's strokes
+const dicInkSVG = K => (K ? `<svg viewBox="0 0 1000 1000" aria-hidden="true">${K.s.map(st => `<polyline class="dic-ink" points="${st.length > 2 ? st.join(" ") : [...st, ...st].join(" ")}"/>`).join("")}</svg>` : "");
+const dicCellLabel = (n, done) => `Case ${n + 1}, ${done ? "écrite" : "vide"}`;
+function dicCellsHTML(run, p, it, chk) {
+  // the sentence in cells: those to write (buttons: the one under way marked; corrected: right or wrong), the others given
+  const ink = run.ink || {}, a = run.ans[p.id], at = new Map(it.write.map((i, n) => [i, n]));
+  return `<div class="dic-cells" role="group" aria-label="La phrase" lang="zh-Hans">${it.chars.map((ch, i) => {
+    if (!isHan(ch)) return `<span class="dic-p">${esc(ch)}</span>`;
+    if (!at.has(i)) return `<span class="dic-c g">${esc(ch)}</span>`;
+    const n = at.get(i), K = ink[p.id + "#" + n];
+    if (!chk) return `<button type="button" class="dic-c w" data-hsk="d-cell" data-n="${n}"${n === dic.n ? ' aria-current="true"' : ""} aria-label="${dicCellLabel(n, !!K)}">${dicInkSVG(K)}</button>`;
+    const ok = Array.isArray(a) && a[n] === ch;
+    return `<span class="dic-c w ${ok ? "ok" : "ko"}">${K ? dicInkSVG(K) : `<b>${esc(ch)}</b>`}<span class="sr">${ok ? " juste" : " faux"}</span></span>`;
+  }).join("")}</div>`;
+}
+function dicHTML(run, p, it) {
+  const chk = run.chk.includes(run.i), a = run.ans[p.id], tones = state.settings.toneColors ? " tones" : "";
+  let h = `<p class="hsk-n">Phrase ${run.i + 1} sur ${run.pages.length}</p>`;
+  if (!tts.ok && !chk) return h + dicMute(true);
+  h += dicEarHTML(chk);
+  if (chk) { const T = dicScore(it, a); return h + `<div class="hsk-corr"><p class="hsk-verdict ${T.right ? "ok" : "ko"}">${esc(T.text)}</p>${dicCorrHTML(run, p, it)}</div>`; }
+  if (dicHand(a)) return h + `<p class="dic-cue">${esc(frTypo(it.write.length > 1 ? `Écris de mémoire les ${it.write.length} caractères des cases vides ; les autres sont donnés.` : "Écris de mémoire le caractère de la case vide ; les autres sont donnés."))}</p>` + dicCellsHTML(run, p, it, false) +
+    hskPadHTML(" hand-draw dic-draw", "", hskPadBtns(it.write.length > 1 ? `<button type="button" class="btn small" data-hsk="d-next">Case suivante</button>` : ""));
+  return h + `<div class="field dic-box"><label class="sr" for="dic-py">La phrase en pinyin</label><textarea id="dic-py" rows="2" maxlength="${DIC_TXT}" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="${esc("wo3 shi4 xue2sheng… ou wǒ shì xuésheng…")}">${esc(run.txt[p.id] || "")}</textarea></div>` +
+    `<p class="dic-see hsk-py${tones}" id="dic-see" aria-hidden="true"></p><p class="dic-cue">${esc(frTypo("Toute la phrase, avec les tons : un chiffre après chaque syllabe (rien ou 5 pour le ton neutre), ou les accents."))}</p>`;
+}
+function dicNav(run, p, it) {
+  if (run.chk.includes(run.i)) return `<div class="btnrow"><button type="button" class="btn primary" data-hsk="next">${run.i === run.pages.length - 1 ? "Voir le résultat" : "Phrase suivante"}</button></div>`;
+  return tts.ok ? `<div class="btnrow"><button type="button" class="btn primary" data-hsk="d-check">Vérifier</button><button type="button" class="btn" data-hsk="d-idk">Je ne sais pas</button></div>` : "";
+}
+function dicCorrHTML(run, p, it) {
+  // the sentence in characters, its pinyin and its translation, the mistakes marked; in pinyin: the text typed, the mistakes one by
+  // one, the rules; by hand: the cells, then each character missed beside its model (« Compter juste »: the app's verdict overruled)
+  const a = run.ans[p.id], live = !run.done, tones = state.settings.toneColors ? " tones" : "", X = dicSyls(it.zh, it.py) || { S: [], at: [] };
+  const J = typeof a === "string" && a ? dicJudge(it, a) : null, mk = new Map(), lbl = t => `<p class="hsk-lbl">${esc(t)}</p>`;
+  const hanAt = i => it.chars.slice(0, i).filter(isHan).length, sylOf = i => X.S[X.at[hanAt(i)]];
+  if (J) it.chars.forEach((c, i) => { if (isHan(c)) { const s = J.st[X.at[hanAt(i)]]; if (s !== "ok") mk.set(i, s === "tn" ? "tn" : "ko"); } });
+  if (Array.isArray(a)) it.write.forEach((i, n) => { if (a[n] !== it.chars[i]) mk.set(i, "ko"); });
+  const toks = parsePinyin(it.py);
+  let k = 0, h = Array.isArray(a) || (!J && dicHand(a)) ? dicCellsHTML(run, p, it, true) : "";
+  const py = toks.map((t, x) => { if (t.sep) return sylHTML(toks, x); const s = J ? J.st[k] : "ok"; k++; return sylGap(toks, x) + (s === "ok" ? sylHTML(toks, x) : `<span class="dic-${s === "tn" ? "tn" : "ko"}">${sylHTML(toks, x)}</span>`); }).join("");
+  h += `<div class="hsk-t dic-t"><p class="zh" lang="zh-Hans">${it.chars.map((c, i) => (mk.has(i) ? `<mark class="dic-${mk.get(i)}">${esc(c)}</mark>` : esc(c))).join("")}</p><p class="hsk-py${tones}">${py}</p>${it.fr ? `<p class="hsk-fr">${hskFr(it.fr)}</p>` : ""}</div>`;
+  if (!live) h += `<div class="btnrow oral-hear">${oralSayBtn(it.zh, "Écouter")}</div>`;
+  if (J) {
+    const said = e => `<span class="zh" lang="zh-Hans">${esc(e.hz)}</span> ${sylHTML([{ s: e.s.toLowerCase(), t: e.t }], 0)}`;
+    h += lbl("Ta réponse") + `<p class="dic-mine">${J.path.map(x => (x.how === "del" ? `<span class="dic-gap" title="oubliée">＿</span>` : x.how === "ins" ? `<s class="dic-x">${dicShow(J.U[x.j])}</s>` : `<span class="dic-${x.st}">${dicShow(J.U[x.j])}${x.how === "er" ? " " + dicShow(J.U[x.j + 1]) : ""}</span>`)).join(" ")}</p>`;
+    const errs = J.path.filter(x => x.st !== "ok").map(x => (x.how === "ins" ? `En trop : ${dicShow(J.U[x.j])}` : `${said(J.S[x.i])} : ${x.st === "miss" ? "oubliée" : x.st === "tn" ? "ton faux, tu as écrit " + dicShow(J.got[x.i]) : "tu as écrit " + dicShow(J.got[x.i])}`));
+    if (errs.length) h += `<ul class="dic-errs${tones}">${errs.map(x => `<li>${frTypo(x)}</li>`).join("")}</ul>`;
+    h += J.notes.map(t => `<p class="wri-note">${zhWrap(t)}</p>`).join("");
+  }
+  if (Array.isArray(a) || (!J && dicHand(a))) h += it.write.map((i, n) => {
+    // each character missed (or counted right against the app's verdict): the drawing beside the model, what was seen
+    const ch = it.chars[i], K = (run.ink || {})[p.id + "#" + n], good = Array.isArray(a) && a[n] === ch;
+    if (good && !(K && Number.isInteger(K.n) && !K.ok)) return "";
+    const s = sylOf(i), me = K ? `<figure class="hand-me"><svg viewBox="0 0 1000 1000" role="img" aria-label="Ton dessin"><rect class="tf" x="7" y="7" width="986" height="986"/><path class="tl" d="M0 500H1000M500 0V1000"/>` +
+      K.s.map((st, q) => `<polyline class="hand-ink${(K.extra || []).includes(q) ? " bad" : ""}" points="${st.length > 2 ? st.join(" ") : [...st, ...st].join(" ")}"/>`).join("") + `</svg><figcaption>Toi</figcaption></figure>` : "";
+    return `<div class="dic-h"><p class="dic-hh"><span class="zh" lang="zh-Hans">${esc(ch)}</span>${s ? `<span class="${tones.trim()}">${sylHTML([{ s: s.s.toLowerCase(), t: s.t }], 0)}</span>` : ""}${good ? ' <span class="hsk-verdict ok">√</span>' : ""}</p>` +
+      `<p class="hand-say">${esc(frTypo(K ? handSay(K, ch) : "Pas écrit : voici le modèle."))}</p><div class="hand-cmp" data-ch="${esc(ch)}" data-miss="${K ? esc((K.miss || []).join(" ")) : ""}">${me}<div class="hand-model"></div></div>` +
+      (live && K ? `<div class="btnrow hand-btns"><button type="button" class="btn small" data-hsk="d-count" data-n="${n}">${good ? "Compter faux" : "Compter juste"}</button></div>` : "") + `</div>`;
+  }).join("");
+  return h;
+}
+
+/* writing: the pad of the cell under way, the text typed */
+function dicLive(run, p, it, fresh) {
+  if (dic.at !== p.id) {                           // a new page: its replays, the first cell not written yet
+    const ink = run.ink || {}, n = it.write.findIndex((_, x) => !ink[p.id + "#" + x]);
+    Object.assign(dic, { at: p.id, plays: 0, heard: false, n: Math.max(0, n) });
+  }
+  dic.n = Math.max(0, Math.min(it.write.length - 1, dic.n));
+  const chk = run.chk.includes(run.i), t = $("#dic-py");
+  if (chk) handFill();
+  else if ($("#hsk-pad")) dicPad(run, p, it);
+  if (t) {
+    t.addEventListener("input", () => { run.txt[p.id] = t.value.slice(0, DIC_TXT); dicSee(t.value); clearTimeout(dic.save); dic.save = setTimeout(dicKeep, 800); });
+    t.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); dicCheck(); } });
+    dicSee(t.value);
+    if (fresh && WIDE.matches) t.focus({ preventScroll: true });
+  }
+  if (fresh && !chk && !dic.heard && tts.ok) { dic.heard = true; dicPlay(); }   // heard as it opens (once: coming back to the view is not a replay)
+}
+function dicSee(v) { const el = $("#dic-see"); if (el) el.innerHTML = dicRead(v).syl.map(dicShow).join(" "); }   // the text typed, as pinyin
+function dicKeep() { if (!dic.save) return; clearTimeout(dic.save); dic.save = 0; if (state.hskRun && !state.hskRun.done) hskSaved(); }
+function dicPad(run, p, it) {                      // the pad, with the drawing of the cell under way
+  const c = $("#hsk-pad"), K = (run.ink || {})[p.id + "#" + dic.n];
+  hsk.pad = { strokes: K ? dicStrokes(K) : [], cur: null, id: null, seq: 0, top: [], end: dicStroke };
+  bindDraw(c, hsk.pad, dicStroke);
+  if (shapesMissing) shapes = null;                // the packets missing before: again
+  loadShapes();
+  padDraw(c, hsk.pad); dicHint(run, p, it);
+}
+function dicStroke() {                             // after each stroke (and one taken off): the drawing kept in its cell
+  const R = hskLive(["dic"]);
+  if (!R || !R.it || R.run.chk.includes(R.run.i)) return;
+  const { run, p, it } = R, key = p.id + "#" + dic.n, cell = $(`#hsk-page .dic-c[data-n="${dic.n}"]`);
+  run.ink = run.ink || {};
+  if (hsk.pad.strokes.length) run.ink[key] = handInk(hsk.pad.strokes); else delete run.ink[key];
+  if (cell) { cell.innerHTML = dicInkSVG(run.ink[key]); cell.setAttribute("aria-label", dicCellLabel(dic.n, !!run.ink[key])); }
+  dicHint(run, p, it);
+  clearTimeout(dic.save); dic.save = setTimeout(dicKeep, 800);
+}
+function dicHint(run, p, it) {
+  const el = $("#hsk-pad-hint"), n = hsk.pad.strokes.length, N = it.write.length, ink = run.ink || {};
+  if (!el) return;
+  const all = N > 1 && it.write.every((_, x) => ink[p.id + "#" + x]), say = n ? `${plural(n, "trait", "traits")}.` : "écris le caractère que tu entends.";
+  el.textContent = frTypo((N > 1 ? `Case ${dic.n + 1} sur ${N} : ${say}` : say[0].toUpperCase() + say.slice(1)) + (all ? " Toutes les cases sont écrites : touche « Vérifier »." : ""));
+}
+function dicNext(run, p, it) {                     // the next cell not written yet (all written: the next one)
+  const ink = run.ink || {}, N = it.write.length;
+  for (let k = 1; k <= N; k++) { const n = (dic.n + k) % N; if (!ink[p.id + "#" + n]) return n; }
+  return (dic.n + 1) % N;
+}
+async function dicCheck() {
+  const R = hskLive(["dic"]);
+  if (!R || !R.it || R.run.chk.includes(R.run.i)) return;
+  const { run, p, it } = R, i = run.i, q = p.id;
+  if (!dicHand(run.ans[q])) {
+    const el = $("#dic-py"), v = (el ? el.value : run.txt[q] || "").trim().slice(0, DIC_TXT);
+    if (!dicRead(v).syl.length) { toast("Écris d’abord la phrase en pinyin (ou « Je ne sais pas »)."); return; }
+    run.txt[q] = v; run.ans[q] = v;
+  } else {
+    const keys = it.write.map((_, n) => q + "#" + n), hint = $("#hsk-pad-hint");
+    if (!keys.some(x => (run.ink || {})[x])) { toast("Écris d’abord les caractères (ou « Je ne sais pas »)."); return; }
+    if (hint) hint.textContent = shapesReady ? "Vérification…" : "Chargement des formes des caractères…";
+    const S = await loadShapes(), ans = [];
+    for (const [n, x] of keys.entries()) {
+      if (state.hskRun !== run || run.i !== i || run.chk.includes(i)) return;   // (answered or left meanwhile)
+      const K = (run.ink || {})[x], ch = it.chars[it.write[n]];
+      if (!K) { ans.push(""); continue; }
+      const J = judgeInk(S, dicStrokes(K), ch);
+      run.ink = { ...run.ink, [x]: { s: K.s, ...(J || {}) } };
+      ans.push(J && J.ok ? ch : J && J.read !== ch ? J.read : "×");
+      await new Promise(r => setTimeout(r));         // (the screen breathes between two characters)
+    }
+    if (state.hskRun !== run || run.i !== i || run.chk.includes(i)) return;
+    run.ans[q] = ans;
+  }
+  clearTimeout(dic.save); dic.save = 0;
+  run.chk.push(i); hskHush(); hskSaved(); renderHskPage(false);
+}
+function dicAct(a, b) {
+  if (a === "d-mode") {                            // the home: by hand or in pinyin
+    state.settings.hskDic = b.dataset.v === "py" ? "py" : "main"; save(); renderHskHome();
+    const f = $(`#hsk-home [data-hsk="d-mode"][data-v="${state.settings.hskDic}"]`); if (f) f.focus();
+    return;
+  }
+  if (a === "d-slow") { state.settings.hskDicLent = !state.settings.hskDicLent; save(); if (hskLive(["dic"])) renderHskPage(false); return; }
+  const R = hskLive(["dic"]);
+  if (!R || !R.it) return;
+  const { run, p, it } = R, chk = run.chk.includes(run.i);
+  if (a === "d-play") { if (!chk) { if (dic.plays >= DIC_PLAYS) return; dic.plays++; } renderHskPage(false); dicPlay(); }
+  else if (chk && a === "d-count") {               // by hand: the app's verdict on a character overruled
+    const n = +b.dataset.n, x = Array.isArray(run.ans[p.id]) ? [...run.ans[p.id]] : null;
+    if (!x || !(n >= 0 && n < it.write.length)) return;
+    const ch = it.chars[it.write[n]];
+    x[n] = x[n] === ch ? "×" : ch; run.ans[p.id] = x; hskSaved(); renderHskPage(false);
+  }
+  else if (chk) return;
+  else if (a === "d-cell" || a === "d-next") { dicKeep(); dic.n = a === "d-next" ? dicNext(run, p, it) : Math.max(0, Math.min(it.write.length - 1, +b.dataset.n || 0)); renderHskPage(false); }
+  else if (a === "d-check") dicCheck();
+  else if (a === "d-idk") { clearTimeout(dic.save); dic.save = 0; run.ans[p.id] = ""; run.chk.push(run.i); hskHush(); hskSaved(); renderHskPage(false); }
+}
+function dicHomeHTML(seen) {
+  // the levels (each sentence at its word's level) and every level; by hand or in pinyin; without a voice, something else
+  const row = ([g, D]) => {
+    const S = hskStats("dic", g, seen);
+    return `<li><button type="button" class="hsk-part" data-part="dic" data-g="${g}"${S.n ? "" : " disabled"}><span class="m"><b>${esc(D.nom)}</b><small>${S.n ? esc(plural(S.n, "phrase", "phrases")) : ""}</small></span>` +
+      `<span class="r num">${hskScore(S.last)}<small>${S.n ? `${S.good} sur ${S.n} réussies` : listsReady ? "listes 3.0 absentes" : "listes en chargement"}</small></span></button></li>`;
+  };
+  const S = hskStats("dic", undefined, seen);
+  return `<div class="section"><h2>HSK 4 (3.0) : dictée</h2><p class="explain" id="lbl-dic" style="margin:0 0 10px">${esc(frTypo("La voix dit une phrase des listes HSK 3.0, tu l’écris : l’écoute et l’écriture à la fois. À la main : les caractères à savoir écrire (jusqu’au niveau choisi) dans leurs cases, les autres sont donnés. En pinyin : toute la phrase, avec les tons. Trois écoutes de plus au plus, plus lentes si tu veux ; dix phrases par série, celles pas encore faites d’abord."))}</p>` +
+    (!tts.ok ? dicMute(false) : `<div class="seg opt" role="radiogroup" aria-labelledby="lbl-dic">${[["main", "À la main"], ["py", "En pinyin"]].map(([v, t]) => `<button type="button" role="radio" data-hsk="d-mode" data-v="${v}" aria-checked="${state.settings.hskDic === v}">${t}</button>`).join("")}</div>` +
+      `<ul class="hsk-parts" style="margin-top:12px">${[...DICS].map(row).join("")}</ul><div class="btnrow"><button type="button" class="btn" data-part="dic"${S.n ? "" : " disabled"}>Tous les niveaux</button>${hskScore(S.last) ? `<span class="explain num">${hskScore(S.last)} la dernière fois</span>` : ""}</div>`) + `</div>`;
+}
+
 /* ---------- the exam on paper (HSK 4, 3.0) ----------
    A paper (HSK.sujet: its exercises, part by part, always the same) is done as on the day: the questions printed (papBook; or on the
    screen, settings.hskBook), the answers written on a sheet (papPrint), the app the invigilator. Its phases (run.ph, PAP): the
@@ -7584,7 +7955,7 @@ function examHomeHTML(seen) {                      // HSK 4 (3.0): listening and
 function renderHskHome() {
   // the HSK 4 (3.0): the characters by hand, grammar, listening and reading, writing, speaking, the exam on paper; then the HSK 3 (2.0)
   const seen = hskSeen(), today = dayNum(), exam = dayOfISO(state.settings.exam), left = exam !== null && exam >= today ? exam - today : null;
-  let h = handHomeHTML(seen) + gramHomeHTML(seen) + examHomeHTML(seen) + wriHomeHTML(seen) + oralHomeHTML(seen) + papHomeHTML(seen) + `<div class="section"><h2>HSK 3 (2.0)</h2><p class="explain" style="margin-top:0">${esc(frTypo("Les questions du HSK 3, partie par partie, sauf celles à images (écoute, partie 1). L’écoute passe par la voix de l’appareil : une voix d’homme et une de femme quand il en a deux." +
+  let h = handHomeHTML(seen) + dicHomeHTML(seen) + gramHomeHTML(seen) + examHomeHTML(seen) + wriHomeHTML(seen) + oralHomeHTML(seen) + papHomeHTML(seen) + `<div class="section"><h2>HSK 3 (2.0)</h2><p class="explain" style="margin-top:0">${esc(frTypo("Les questions du HSK 3, partie par partie, sauf celles à images (écoute, partie 1). L’écoute passe par la voix de l’appareil : une voix d’homme et une de femme quand il en a deux." +
     (left === null ? "" : left ? ` Examen le ${longDate(exam)} : dans ${plural(left, "jour", "jours")}.` : " L’examen, c’est aujourd’hui !")))}</p></div>`;
   h += `<div class="section"><h2>Examen blanc</h2><p class="explain" style="margin-top:0">${esc(frTypo("Les trois parties à la suite. Écoute : 30 questions, chaque enregistrement deux fois, puis 8 secondes pour répondre. Lecture : 30 questions en 30 minutes. Écriture : 10 questions en 15 minutes. Chaque partie est notée sur 100 ; il faut 180 points sur 300 pour réussir."))}</p>` +
     hskExamBox("exam", "exam") + `</div>`;
@@ -7615,6 +7986,7 @@ function renderHskPage(fresh, keep) {
   if (it && p.k === "w2" && !run.chk.includes(run.i) && state.settings.hskWrite === "main") hskPadBind(hskGuess);
   if (it && p.k === "hand") { if (!run.chk.includes(run.i) || hsk.redo === p.id) hskPadBind(handHint); handFill(); }
   if (it && WRIT.includes(p.k)) wriLive();
+  if (it && p.k === "dic") dicLive(run, p, it, fresh);
   if (fresh) { $("#main").scrollTop = 0; if (it && P.sec === 0 && (exam || !run.chk.includes(run.i))) hskListen(p, it); if (it && ORAL.includes(p.k) && !keep) oralGo(); }
   if (run.ends && !hsk.clock) hsk.clock = setInterval(hskClock, 1000);
   hskClock();
@@ -7623,6 +7995,7 @@ function hskQHTML(run, p, it) {
   const exam = run.kind === "exam", chk = !exam && run.chk.includes(run.i), mine = run.ans[p.id], ns = hskNums(run, run.i), k = p.k;
   if (ORAL.includes(k)) return (run.pages.length > 1 && oral.phase !== "bilan" ? `<p class="hsk-n">${run.i + 1} sur ${run.pages.length}</p>` : "") + oralHTML(run, p, it);
   if (WRIT.includes(k)) return wriHTML(run, p, it);
+  if (k === "dic") return dicHTML(run, p, it);
   const total = exam ? 0 : run.pages.reduce((s, q) => s + hskQids(q).length, 0);
   let h = `<p class="hsk-n">${ns.length > 1 ? `Questions ${ns[0]} à ${ns[ns.length - 1]}` : `Question ${ns[0]}`}${total ? ` sur ${total}` : ""}</p>`;
   const opt = (v, inner, right, j = -1, a = mine) => `<button type="button" class="hsk-opt${chk ? (right ? " ok" : a === v ? " ko" : "") : ""}"${j < 0 ? "" : ` data-q="${j}"`} data-a="${esc(String(v))}" aria-pressed="${a === v}"${chk ? " disabled" : ""}>${inner}</button>`;
@@ -7693,6 +8066,7 @@ function hskNavHTML(run, p, it) {
   if (it && ORAL.includes(p.k) && !run.chk.includes(i)) return "";
   if (it && WRIT.includes(p.k) && !run.chk.includes(i)) return wriNav(run);
   if (it && p.k === "gs" && p.m && !run.chk.includes(i)) return "";
+  if (it && p.k === "dic") return dicNav(run, p, it);
   if (!exam) {
     if (run.chk.includes(i) || !it) return `<div class="btnrow"><button type="button" class="btn primary" data-hsk="next">${i === run.pages.length - 1 ? "Voir le résultat" : "Question suivante"}</button></div>`;
     return `<div class="btnrow">${P.group || BLOCS(p) || p.k === "hand" ? `<button type="button" class="btn primary" data-hsk="check">Vérifier</button>` : ""}` +
@@ -7727,6 +8101,7 @@ function hskCorrHTML(run, p, it) {
   // the correction of a page: what was heard or read, with its pinyin and translation, the right answer, the one given
   if (ORAL.includes(p.k)) return oralCorrHTML(p, it);
   if (WRIT.includes(p.k)) return wriCorrHTML(run, p, it);
+  if (p.k === "dic") return dicCorrHTML(run, p, it);
   const lbl = t => `<p class="hsk-lbl">${esc(t)}</p>`, mine = run.ans[p.id], yours = t => `<p class="hsk-yours">${esc(frTypo(t))}</p>`;
   // a question, its answers: the right one, the one given
   const asked = (j, mk) => { const x = hskAsk(it, j), a = run.ans[hskQids(p)[j]]; return hskT(x.q, z => mk + esc(z)) + lbl("Réponses") + hskPerm(p, it, j).map((o, n) => hskT(x.opts[o], z => `<b>${LETTERS[n]}</b> ${esc(z)}${o === x.ans ? ' <span class="hsk-verdict ok">√</span>' : o === a ? ' <span class="hsk-verdict ko">×</span>' : ""}`)).join(""); };
@@ -7787,10 +8162,10 @@ function renderHskEnd() {
   const f = HSK_FICHES.get(run.g), R = HSK_PARTS[run.k], txt = pages.find(p => p.k === "txt"), own = txt && !run.back ? handPool(txt.id).length : 0;
   if (own) h += `<p class="explain">${esc(frTypo(`${plural(own, "caractère", "caractères")} du texte modèle à écrire de mémoire, dix par dix, les ratés d’abord.`))}</p><div class="btnrow"><button type="button" class="btn" data-part="hand" data-g="${esc(txt.id)}">Ses caractères à la main</button></div>`;
   if (run.back) h += `<div class="btnrow"><button type="button" class="btn primary" data-hsk="home">Suite de l’examen</button></div>`;
-  else h += `<div class="btnrow">${exam ? "" : `<button type="button" class="btn primary" data-hsk="again">${f || R.mock || (R.self && run.g) ? "Recommencer" : R.self ? "Encore" : `Encore ${HSK_PRACTICE} ${run.k === "hand" ? "caractères" : "questions"}`}</button>`}` +
+  else h += `<div class="btnrow">${exam ? "" : `<button type="button" class="btn primary" data-hsk="again">${f || R.mock || (R.self && run.g) ? "Recommencer" : R.self ? "Encore" : `Encore ${HSK_PRACTICE} ${{ hand: "caractères", dic: "phrases" }[run.k] || "questions"}`}</button>`}` +
     `${f ? `<button type="button" class="btn" data-fiche="${esc(f.id)}">La fiche</button>` : ""}<button type="button" class="btn${exam ? " primary" : ""}" data-hsk="home">Retour aux exercices</button></div>`;
   $("#hsk-page").innerHTML = h;
-  if (run.k === "hand") handFill();
+  if (run.k === "hand" || run.k === "dic") handFill();
 }
 
 /* word order, grammar: a fiche per rule ({id, tag, nom, schemas: [{slots: [[zh, role, 1 = the rule's]], zh, py, fr}], txt, ex,
@@ -7808,7 +8183,7 @@ function hskWhere(run) {                           // the top of an exercise: th
   if (zh) return `<span class="zh" lang="zh-Hans">${esc(zh)}</span>${hskFr(X.nom)}`;
   if (exam && (run.done || run.k === "pap")) return esc(hskExam(run.k).nom + (X ? " · " + X.nom.toLowerCase() : ""));
   const P = HSK_PARTS[run.done ? run.k : run.pages[run.i].k], M = !run.done && HSK_PARTS[run.k].mock ? HSK_PARTS[run.k].nom.toLowerCase() : "";
-  return `<span class="zh" lang="zh-Hans">${P.zh}</span>${esc(P.nom + (exam ? " · examen blanc" : M ? " · " + M : run.k === "hand" && X ? " · " + X.nom : ""))}`;
+  return `<span class="zh" lang="zh-Hans">${P.zh}</span>${esc(P.nom + (exam ? " · examen blanc" : M ? " · " + M : (run.k === "hand" || run.k === "dic") && X ? " · " + X.nom : ""))}`;
 }
 // the pieces of a fiche, and of the method of writing: its text, its examples (heard), its mistakes
 const ficheText = f => (f.txt || []).map(p => `<p class="fiche-p">${hskFr(p)}</p>`).join("");
@@ -7880,6 +8255,7 @@ function hskAct(a, b) {
   else if (a.startsWith("w-")) wriAct(a, b);
   else if (a.startsWith("g-")) gramAct(a, b);
   else if (a.startsWith("p-")) papAct(a, b);
+  else if (a.startsWith("d-")) dicAct(a, b);
   else if (!p) return;
   else if (a === "stop") { if (run.kind === "exam") hskPause(); else if (!oralCut() && !wriCut()) hskFinish(); }
   else if (a === "next") { if (hsk.more) hsk.more(); else hskGo(1); }   // (the next question of the recording, else the next page)
@@ -7915,7 +8291,7 @@ function hskKey(e) {
   if (!run || run.pause || run.done || !$("#sheet").hidden || e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || "")) return;
   if (e.key === "Enter") {
     if (e.target && e.target.closest && e.target.closest("button,summary")) return;   // (its own Enter)
-    const b = $('#hsk-page [data-hsk="next"]:not(:disabled)') || $('#hsk-page [data-hsk="check"]');
+    const b = $('#hsk-page [data-hsk="next"]:not(:disabled)') || $('#hsk-page [data-hsk="check"], #hsk-page [data-hsk="d-check"]');
     if (b) { e.preventDefault(); b.click(); }
     return;
   }
