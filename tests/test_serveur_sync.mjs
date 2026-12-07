@@ -97,5 +97,69 @@ check(r.status === 403 && /complet/.test(r.json.error), "a third code with MAX_C
 r = await call("PUT", "/p/" + K2, { v: 0, data: { cards: {} } });
 check(r.status === 409, "a code already there still gets its 409 when full", r.status);
 
+// the pronunciation checked online: a recording through Whisper (Workers AI), for the codes of the server only
+console.log("Whisper");
+function wav(sec, { rate = 16000, bits = 16, tag = 1 } = {}) {
+  const n = Math.round(sec * rate), b = Buffer.alloc(44 + 2 * n);
+  b.write("RIFF", 0, "latin1"); b.writeUInt32LE(36 + 2 * n, 4); b.write("WAVE", 8, "latin1");
+  b.write("fmt ", 12, "latin1"); b.writeUInt32LE(16, 16); b.writeUInt16LE(tag, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(rate, 24);
+  b.writeUInt32LE(rate * 2, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(bits, 34); b.write("data", 36, "latin1"); b.writeUInt32LE(2 * n, 40);
+  for (let i = 0; i < n; i++) b.writeInt16LE(Math.round(8000 * Math.sin(2 * Math.PI * 220 * i / rate)), 44 + 2 * i);
+  return b;
+}
+const runs = [];
+let reply = { text: "我想喝一点儿热水。" };
+const AI = { async run(model, input) { runs.push({ model, ...input, audio: Buffer.from(input.audio, "base64") }); if (reply.fail) throw new Error(reply.fail); return { text: reply.text }; } };
+async function hear(key, body, e = { DB, AI }) {
+  const res = await worker.fetch(new Request(`https://sync.test/p/${key}/ecoute`, { method: "POST", body }), e);
+  let json = null; try { json = JSON.parse(await res.text()); } catch (x) {}
+  return { status: res.status, json, cors: res.headers.get("Access-Control-Allow-Origin") };
+}
+clock = Date.parse("2026-12-07T10:00:00Z");
+const pre2 = await worker.fetch(new Request(`https://sync.test/p/${K}/ecoute`, { method: "OPTIONS" }), { DB, AI });
+check(pre2.status === 204 && pre2.headers.get("Access-Control-Allow-Methods").includes("POST"), "CORS: POST allowed");
+r = await hear(K, wav(1.5), { DB });
+check(r.status === 501 && /AI/.test(r.json.error) && r.cors === "*", "no AI binding: 501, a clear error", r.json);
+r = await hear("d".repeat(64), wav(1.5));
+check(r.status === 403 && /inconnu/.test(r.json.error) && !runs.length, "a code without a document here: 403, Whisper not called", r.json);
+r = await hear(K, wav(1.5));
+check(r.status === 200 && r.json.text === "我想喝一点儿热水。" && r.json.sec === 1.5 && r.json.n === 1 && r.json.min === 149, "a recording: the text understood, its length, the calls of the day", r.json);
+const ran = runs[0] || {};
+check(ran.model === "@cf/openai/whisper-large-v3-turbo" && ran.language === "zh" && ran.task === "transcribe" && ran.vad_filter === true &&
+  /普通话/.test(ran.initial_prompt) && ran.audio.equals(wav(1.5)), "Whisper: large-v3-turbo, Chinese, the WAV in base64, a prompt in simplified characters", { ...ran, audio: ran.audio && ran.audio.length });
+check((await worker.fetch(new Request(`https://sync.test/p/${K}/ecoute`), { DB, AI })).status === 405, "GET: 405");
+check((await hear(K, Buffer.from("pas un wav du tout, pas un wav du tout, pas un wav du tout"))).status === 400, "not a WAV: 400");
+check((await hear(K, wav(1, { bits: 8 }))).status === 400 && (await hear(K, wav(1, { tag: 3 }))).status === 400, "not PCM of 16 bits: 400");
+check((await hear(K, wav(0.1))).status === 400, "too short: 400");
+r = await hear(K, wav(131));
+check(r.status === 413 && runs.length === 1, "more than 130 s: 413, Whisper not called", r.json);
+check((await hear(K, wav(60, { rate: 44100 }))).status === 413, "too big (60 s at 44.1 kHz): 413");
+r = await hear(K, wav(2, { rate: 8000 }));
+check(r.status === 200 && r.json.sec === 2 && r.json.n === 2, "another rate (8 kHz): read as it is", r.json);
+reply = { text: " 以下是普通话的句子。 " };
+check((await hear(K, wav(1))).json.text === "", "nothing said, the prompt given back: no text");
+reply = { fail: "4006: daily free allocation used up" };
+r = await hear(K, wav(1));
+check(r.status === 502 && /4006/.test(r.json.error), "Whisper fails: 502, its message", r.json);
+reply = { text: "好。" };
+// the limits of the day: calls per code, minutes for the whole server
+const lim = { DB, AI, EAR_CALLS: "5", EAR_MIN: "3" };
+r = await hear(K, wav(1), lim);
+check(r.status === 200 && r.json.n === 5, "the fifth call of the day", r.json);
+r = await hear(K, wav(1), lim);
+check(r.status === 429 && /5 vérifications/.test(r.json.error) && r.json.n === 5, "the sixth: 429, the calls of the code used up", r.json);
+const n0 = runs.length;
+r = await hear(K2, wav(120), lim);
+check(r.status === 200 && r.json.min === 0, "another code: 2 min more", r.json);
+r = await hear(K2, wav(60), lim);
+check(r.status === 429 && /3 minutes/.test(r.json.error) && runs.length === n0 + 1, "then over the minutes of the server: 429, Whisper not called", r.json);
+clock += 86400e3;
+r = await hear(K, wav(1), lim);
+check(r.status === 200 && r.json.n === 1, "the next day (UTC): the counts start again", r.json);
+clock += 3 * 86400e3;
+await hear(K, wav(1), lim);
+check(sql.prepare("SELECT count(DISTINCT jour) AS n FROM ecoute").get().n === 1, "the counts of old days dropped");
+check(!sql.prepare("SELECT * FROM ecoute").all().some(x => Object.keys(x).some(c => !["jour", "k", "n", "sec"].includes(c))), "nothing kept but counts");
+
 console.log(`\n${oks} ok, échecs : ${fails || "aucun"}`);
 process.exit(fails ? 1 : 0);
