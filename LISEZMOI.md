@@ -203,7 +203,8 @@ et télécharge une voix de bonne qualité.
   absente de l’appareil ne peut pas être choisie (Song n’existe pas sur l’iPhone).
 - **Réglages** : les listes rangées en HSK 2.0, HSK 3.0 et Mes listes ; pour chaque liste, **Réviser** (elle entre dans la file) et **Afficher** (ses mots
   apparaissent dans Mots › Toutes) et l’ordre du premier tour (↑ et ↓) ; seaux et délais, nombre de mots par apprentissage et par évaluation, date de l’examen,
-  publication sur GitHub, voix, mise à jour de l’appli (Appli › Vérifier), sauvegarde.
+  publication sur GitHub, voix, mise à jour de l’appli (Appli › Vérifier), synchronisation des appareils et prononciation
+  vérifiée en ligne (oral du HSK 4), sauvegarde.
 
 Le premier tour suit l’ordre des listes actives : d’abord celles créées sur le téléphone (dont
 « Ajoutés ici »), puis Perso, HSK 3, HSK 2 et HSK 1, dans l’ordre de `decks/decks.json`. Dans
@@ -621,8 +622,8 @@ format décrit en tête de `outils/ecrit.py`, puis `py outils\ecrit.py ajouter m
 
 **HSK 4 (3.0) : oral** : les trois parties de l’examen, où tu parles vraiment. L’appli t’enregistre, puis
 tu te réécoutes (**Ma voix**) à côté d’un modèle (**Le modèle**) et tu juges toi-même : **Réussi** ou **À
-refaire**. Ta voix reste sur l’appareil, le temps de l’exercice ; sans micro, parle à voix haute, le
-temps passe quand même.
+refaire**. Ta voix reste sur l’appareil, le temps de l’exercice (sauf avec la vérification en ligne,
+plus bas) ; sans micro, parle à voix haute, le temps passe quand même.
 
 | Partie | Ce que tu fais |
 |---|---|
@@ -641,6 +642,37 @@ suite. Le texte de l’autre est caché (**Voir le texte**). **Pas à pas** : 
 compares avec des réponses possibles. **D’une traite** : comme une vraie conversation, le micro s’ouvre
 quand l’autre a fini et se ferme quand tu te tais ; si tu ne dis rien, l’autre te demande de répéter ; tu
 réécoutes tout à la fin. **Arrêter** montre ce que tu as déjà dit.
+
+**Vérifier ma prononciation en ligne** (Réglages › Synchroniser les appareils, coupé au départ ; il
+demande un code commun et du réseau). Après chaque enregistrement de l’oral (texte redit, image,
+question, réplique d’une conversation), l’appli l’envoie au serveur de synchronisation, sur le compte
+Cloudflare de Guillaume, où **Whisper** (la reconnaissance vocale d’OpenAI, que Cloudflare fait tourner)
+l’écrit en caractères ; l’enregistrement n’y est pas gardé. Sous le modèle s’affiche alors **Ce que
+Whisper a compris**, puis le texte attendu (pour une réplique : la réponse modèle la plus proche),
+comparé caractère par caractère :
+
+| Marque | Sens |
+|---|---|
+| fond rose, pointillés | caractère **oublié** : Whisper ne l’a pas entendu |
+| souligné, un caractère au-dessus | **autre mot** : au-dessus, ce que Whisper a écrit à sa place |
+| souligné en vague, un caractère au-dessus | **même syllabe, autre ton** (买 mǎi entendu 卖 mài) : vérifie ce ton |
+| un caractère au-dessus, sans trait | **même son, autre caractère** (她 pour 他) : compté juste |
+| barré, dans ce que Whisper a compris | **en trop** |
+
+et le compte : « 62 caractères entendus sur 65 ». Redire un texte avec tes mots ou répondre autrement que
+le modèle n’est pas une faute : regarde alors surtout la première ligne. Pour une image ou une question,
+seule la première ligne s’affiche.
+
+Whisper dit si tu es **compris**, pas si tes **tons** sont justes : il écrit le mot le plus probable et
+corrige souvent un ton faux sans le dire. Pour les tons, **Dire** sur la face 音 d’une carte (Tes tons,
+plus haut), qui juge sur l’appareil, sans rien envoyer. Le jugement **Réussi** ou **À refaire** reste le
+tien. Hors ligne, sans code, ou si le serveur ne répond pas (le message le dit), rien d’autre ne change.
+
+Ce qui part du téléphone : l’enregistrement seul (sans les silences du début et de la fin, en WAV 16 kHz,
+deux minutes au plus) et l’empreinte du code commun, rien d’autre (ni le texte attendu, ni ta
+progression). Le serveur ne garde que le nombre de vérifications du jour. Il en accepte 300 par jour et
+par code, et 150 minutes d’écoute par jour en tout (l’offre gratuite de Cloudflare en couvre environ
+200) ; au-delà, le message le dit, jusqu’au lendemain (1 h du matin, heure de Paris).
 
 Les textes, questions, images et conversations sont originaux, avec les caractères des niveaux 1 à 4.
 Pour en ajouter : un lot au format décrit en tête de `outils/oral.py`, puis
@@ -838,7 +870,8 @@ test complet et l’apprentissage en cours ou en pause, les apprentissages termi
 mots, listes et corrections créés sur un appareil, les réglages (listes actives et leur ordre, seaux, nombres de
 mots, date de l’examen, grille, pinyin et couleurs des tons…), les résultats des exercices HSK et le carnet d’erreurs (une
 question ratée d’un côté, réussie de l’autre : l’étape la plus avancée ; sortie du carnet d’un côté : sortie). Restent propres à chaque appareil : la voix
-(prononciation automatique, vitesse), le thème, la taille du texte, la police, les animations, la liste compacte et le jeton GitHub.
+(prononciation automatique, vitesse), le thème, la taille du texte, la police, les animations, la liste compacte, la
+vérification de la prononciation en ligne et le jeton GitHub.
 
 **En cas de conflit**, c’est-à-dire un mot travaillé sur les deux appareils entre deux
 synchronisations, le mot garde sa progression **la plus avancée** (le seau le plus haut, puis la
@@ -889,9 +922,36 @@ Cette adresse (sans `/sante`) va dans la constante `SYNC_URL` de `index.html` (C
 charge) : il ne reste alors que le code à taper sur chaque appareil. Laissée vide, l’appli demande
 l’adresse dans Réglages › Synchroniser les appareils.
 
+**La prononciation vérifiée en ligne (Whisper)** demande deux choses de plus au programme : sa
+nouvelle version, et une liaison à Workers AI, l’intelligence artificielle de Cloudflare (gratuite
+jusqu’à 10 000 « neurons » par jour, environ 200 minutes de Whisper ; au-delà, sur l’offre gratuite,
+Cloudflare refuse simplement jusqu’au lendemain). Une fois pour toutes :
+
+6. **La nouvelle version** : dans le programme `xingyinyi-sync`, « Edit code » : efface tout, colle
+   le contenu du fichier `outils/sync/worker.mjs` du dépôt, et « Deploy ». Pour le copier depuis
+   PowerShell, à la racine du dépôt :
+
+   ```powershell
+   Get-Content outils\sync\worker.mjs -Raw -Encoding UTF8 | Set-Clipboard
+   ```
+
+7. **Relier Workers AI** : dans le programme, onglet « Bindings » (ou « Settings » › « Bindings ») ›
+   « Add binding » › « Workers AI » ; « Variable name » : `AI` (en majuscules) ; « Add Binding »,
+   puis redéploie si Cloudflare le propose. La base `DB` reste liée comme avant.
+8. **Vérifier** : sur l’iPhone, Réglages › Synchroniser les appareils › **Vérifier ma prononciation en
+   ligne**, puis un texte de l’oral (HSK › 听后复述). Sous le modèle doit apparaître « Ce que Whisper a
+   compris ». Sinon, le message dit ce qui manque : « le serveur n’a pas encore cette fonction » (étape
+   6), « le serveur n’a pas la liaison Workers AI » (étape 7, nom `AI`).
+
+Les limites, pour ne pas dépasser l’offre gratuite, se règlent dans « Settings » › « Variables and
+Secrets » du programme, comme `MAX_CODES` : `EAR_CALLS` (vérifications par jour et par code, 300 par
+défaut) et `EAR_MIN` (minutes d’écoute par jour pour tout le serveur, 150 par défaut). Le tableau de
+bord « AI » › « Workers AI » de Cloudflare montre ce qui a été utilisé.
+
 Pour essayer sans Cloudflare, le même serveur tourne sur l’ordinateur (Node 22.13 ou plus) :
 `node outils/sync/serveur_local.mjs`, adresse `http://localhost:8787` (la progression s’y perd à
-l’arrêt, sauf avec `--base fichier.sqlite`).
+l’arrêt, sauf avec `--base fichier.sqlite`). Son Whisper est factice : il rend toujours le même texte
+(`--whisper "你好。"`).
 
 
 ## 8. Installer une nouvelle version de l’appli

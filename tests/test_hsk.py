@@ -10,6 +10,7 @@ les attentes de l'examen blanc sont raccourcies (hsk.pace).
 import json
 import math
 import os
+import re
 import shutil
 import struct
 import sys
@@ -493,6 +494,189 @@ def speaking(p, errors):
     ctx.close()
     browser.close()
     httpd.shutdown()
+
+
+def whisper(url, **set):
+    """The fake Whisper of the local server: set it (text, fail, wait, off), or read its calls."""
+    import urllib.request
+    req = urllib.request.Request(url + "/__whisper", data=json.dumps(set).encode("utf-8") if set else None, method="PUT" if set else "GET")
+    return json.loads(urllib.request.urlopen(req, timeout=5).read())
+
+
+def speak_rep(page):
+    """A text of the speaking test: heard, said into the fake microphone (a tone heard), « J'ai fini »."""
+    page.click('.hsk-part[data-part="rep"]')
+    page.wait_for_selector('#hsk-page [data-hsk="o-speak"]')
+    page.click('[data-hsk="o-speak"]')
+    page.wait_for_selector("#oral-lv")
+    page.wait_for_function("() => parseFloat((document.querySelector('#oral-lv').style.transform.match(/[0-9.]+/) || [0])[0]) > 0.1", timeout=10000)
+    page.wait_for_timeout(700)
+    page.click('[data-hsk="o-done"]')
+    page.wait_for_selector("#hsk-page .oral-rate")
+    return page.evaluate("() => { const p = state.hskRun.pages[0]; return { id: p.id, t: hskItem(p).t }; }")
+
+
+def end_rep(page, home=True):
+    """The page judged if it is not (√), the exercise stopped, its result, back home."""
+    if page.locator('[data-hsk="o-rate"]').count() and page.locator('.oral-rate .on').count() == 0:
+        page.click('[data-hsk="o-rate"][data-v="1"]')
+    page.click("#hsk-stop")
+    page.wait_for_selector("#hsk-page .hsk-score")
+    if home:
+        page.click('[data-hsk="home"]')
+
+
+def hearing(p, errors):
+    """HSK 4 (3.0): the pronunciation checked online by Whisper, through the local sync server (a fake Whisper), with a fake
+    microphone: off at first (nothing sent), the text understood beside the text expected, a turn of a conversation, the
+    server without Workers AI, offline, without a code."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from test_sync import start_server
+    srv, SURL = start_server()
+    wav = os.path.join(SORTIE, "voix.wav")
+    speech_wav(wav)
+    site = fresh_copy("site-hsk-whisper")
+    httpd, url = serve(site)
+    browser = p.chromium.launch(args=["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", "--use-file-for-fake-audio-capture=" + wav])
+    mine = []                                       # (the server's 501, without Workers AI, is expected)
+    ctx, page = new_page(browser, mine)
+    ctx.add_init_script(VOICE)
+    try:
+        page.goto(url)
+        wait_ready(page)
+        print("HSK 4 (3.0): pronunciation checked online (Whisper)")
+        page.click('.tab[data-view="settings"]')
+        check(page.get_attribute("#sw-hear", "aria-checked") == "false" and page.is_disabled("#sw-hear") and "code commun" in nb(page.inner_text("#hear-info")),
+              "Réglages: off, and only with a code of sync")
+        info = nb(page.inner_text("#hear-info"))
+        check("Cloudflare" in info and "Guillaume" in info and "pas tes tons" in info, "it says where the voice goes, and what Whisper judges", info)
+        page.evaluate("""async (u) => { writeSyncCfg({ url: u, code: 'test-whisper-42', key: await sha256('xingyinyi:testwhisper42'), at: 0, err: '', listsAt: 0, listsH: '' });
+            for (let i = 0; i < 200 && syncBusy; i++) await new Promise(r => setTimeout(r, 50)); await syncNow(true); renderSettings(); }""", SURL)
+        check(page.evaluate("() => !!syncCfg().at") and not page.is_disabled("#sw-hear") and page.get_attribute("#sw-hear", "aria-checked") == "false",
+              "a code: the switch can be turned on, still off")
+        print("  off")
+        page.evaluate("() => { const s = mic.start; mic.start = function (...a) { window.__micopt = a[3] || {}; return s.apply(this, a); }; }")
+        open_hsk(page)
+        check("reste sur l’appareil" in page.inner_text("#hsk-home"), "the home: the voice stays on the device")
+        r = speak_rep(page)
+        page.wait_for_timeout(400)
+        check(page.locator(".hear").count() == 0 and whisper(SURL)["calls"] == 0 and page.evaluate("() => window.__micopt.pcm") is False,
+              "off: nothing sent, the samples not even gathered")
+        end_rep(page)
+
+        print("  on: a text said again")
+        page.click('.tab[data-view="settings"]')
+        page.click("#sw-hear")
+        check(page.evaluate("() => state.settings.hskHear") and page.get_attribute("#sw-hear", "aria-checked") == "true" and
+              not page.evaluate("() => 'hskHear' in docOf(state).settings"), "on, for this device only (not in the shared document)")
+        open_hsk(page)
+        check("Whisper" in page.inner_text("#hsk-home"), "the home says the recordings go to Whisper")
+        whisper(SURL, text="", wait=600)
+        r = speak_rep(page)
+        zh = r["t"]["zh"]
+        han = [i for i, c in enumerate(zh) if 0x4E00 <= ord(c) <= 0x9FFF]
+        check(len(han) > 20, "a text of more than 20 characters", zh)
+        page.wait_for_selector(".hear")
+        check("Whisper écoute" in page.inner_text(".hear"), "while Whisper listens: said so", page.inner_text(".hear"))
+        page.wait_for_function("() => !document.querySelector('.hear').textContent.includes('écoute')")
+        check("Rien de compris" in page.inner_text(".hear"), "nothing understood: said so", page.inner_text(".hear"))
+        # what Whisper « understood » now: two characters left out, one heard as another, one more at the end
+        heard = zh[:han[1]] + zh[han[3]:han[8]] + "龘" + zh[han[8] + 1:] + "啊"
+        whisper(SURL, text=heard)
+        page.click('[data-hsk="o-open"]')            # « Recommencer »: said again
+        page.wait_for_selector('#hsk-page [data-hsk="o-speak"]')
+        page.click('[data-hsk="o-speak"]')
+        page.wait_for_function("() => parseFloat((document.querySelector('#oral-lv').style.transform.match(/[0-9.]+/) || [0])[0]) > 0.1", timeout=10000)
+        page.wait_for_timeout(700)
+        page.click('[data-hsk="o-done"]')
+        page.wait_for_selector(".hear .hear-score")
+        w = whisper(SURL)
+        last = w["last"] or {}
+        check(w["calls"] == 2 and last.get("language") == "zh" and last.get("rate") == 16000 and 0.5 < last.get("sec", 0) < 4,
+              "the recording sent as a WAV of 16 kHz, its silence cut, Chinese asked", w)
+        txt = nb(page.inner_text(".hear"))
+        n = len(han)
+        marks = [page.locator(".hear .hear-cmp .h-miss").count(), page.locator(".hear .hear-cmp ruby.h-ko").count(), page.locator(".hear .hear-said .h-x").count()]
+        check(marks == [2, 1, 1] and page.locator(".hear .hear-key .zh").count() == 3, "the characters left out, the one heard as another, the one too many; their key", marks)
+        check("龘" in page.inner_text(".hear ruby.h-ko rt") and ("%d caractères entendus sur %d" % (n - 3, n)) in txt, "what Whisper wrote above it; the count", txt[:300])
+        check("pas si tes tons sont justes" in txt and "Tes tons" in txt and "oublié" in txt and "en trop" in txt, "the key, and what Whisper does not judge")
+        check(page.evaluate("(q) => state.hskRun.ans[q]", r["id"]) is None and page.locator(".oral-rate").count() == 1, "the learner still judges")
+        no_overflow(page, "a text said again, checked by Whisper")
+        shot(page, "hsk-oral-whisper")
+        page.locator(".hear").screenshot(path=os.path.join(SORTIE, "captures", "hsk-oral-whisper-detail.png"))
+        page.click('[data-hsk="o-rate"][data-v="1"]')
+        check(page.locator(".hear .hear-score").count() == 1 and page.evaluate("(q) => state.hskRun.ans[q]", r["id"]) == 1, "judged: the comparison stays")
+        dark = page.evaluate(CONTRAST, ".hear .hsk-lbl, .hear .hear-note, .hear .h-miss, .hear rt")
+        check(dark == [], "the comparison readable in every theme", dark)
+        end_rep(page)
+
+        print("  the comparison")
+        u = page.evaluate("""() => [hearRel('她', '他'), hearRel('卖', '买'), hearRel('龘', '我'), hearRel('二', '两'), hearRel('的', '得'),
+            hearAlign([...'我去卖东西'], { zh: '我去买东西。', py: 'Wǒ qù mǎi dōngxi.' }).chars.map(x => x.k).join(' '),
+            hearNums('我有2个，3.5公里，50%，2026年，105个', '二零二六'), zhNum(10), zhNum(1010)]""")
+        check(u == ["same", "tone", "ko", "ok", "same", "ok ok tone ok ok", "我有二个，三点五公里，百分之五十，二零二六年，一百零五个", "十", "一千零一十"],
+              "same sound, same syllable with another tone, another character; figures in characters", u)
+        wv = page.evaluate("""() => { const r = 48000, d = new Float32Array(r * 3);
+            for (let i = r; i < r * 1.5; i++) d[i] = 0.05 * Math.sin(2 * Math.PI * 200 * i / r);
+            const w = hearWav({ data: d, rate: r }), v = new DataView(w);
+            return [v.getUint32(24, true), (w.byteLength - 44) / 32000, Math.max(...new Int16Array(w.slice(44))), hearWav({ data: new Float32Array(r), rate: r })]; }""")
+        check(wv[0] == 16000 and 1.0 < wv[1] < 1.2 and 15500 < wv[2] < 17000 and wv[3] is None, "the WAV: 16 kHz, the silence around cut, the level raised (ten times at most); silence: nothing", wv)
+
+        print("  a conversation, step by step")
+        d = page.evaluate("() => HSK_BY.get('dia-hotel')")
+        model = d["tours"][1]["o"][1]["r"][0]["zh"]
+        whisper(SURL, text=model)
+        page.click('.hsk-part[data-g="dia-hotel"]')
+        page.click('[data-hsk="o-dia"]')
+        page.wait_for_selector('[data-hsk="o-pick"]')
+        page.click('[data-hsk="o-pick"][data-n="1"]')
+        page.click('[data-hsk="o-turn"]')
+        page.wait_for_function("() => parseFloat(((document.querySelector('#oral-lv') || {}).style || { transform: '' }).transform.match(/[0-9.]+/) || [0]) > 0.1", timeout=10000)
+        page.wait_for_timeout(700)
+        page.click('[data-hsk="o-turndone"]')
+        page.wait_for_selector(".dia-you .hear .hear-score")
+        m = sum(1 for c in model if 0x4E00 <= ord(c) <= 0x9FFF)
+        txt = nb(page.inner_text(".dia-you .hear"))
+        check(("%d caractères entendus sur %d" % (m, m)) in txt and "réponse modèle" in txt and page.locator(".hear :is(.h-miss,.h-ko,.h-tone,.h-x)").count() == 0,
+              "the turn understood as its model: all heard", txt[:200])
+        page.click('[data-hsk="o-rate"][data-v="1"]')
+        page.wait_for_selector('[data-hsk="o-turn"], [data-hsk="o-pick"]')
+        page.click("#hsk-stop")
+        page.wait_for_selector('[data-hsk="o-end"]')
+        check(page.locator(".dia .hear .hear-score").count() == 1, "the end of the conversation: beside the turn")
+        page.click('[data-hsk="o-end"]')
+        page.wait_for_selector("#hsk-page .hsk-score")
+        page.click('[data-hsk="home"]')
+
+        print("  a server without Workers AI, offline, without a code")
+        whisper(SURL, off=True)
+        calls = whisper(SURL)["calls"]
+        speak_rep(page)
+        page.wait_for_function("() => document.querySelector('.hear') && document.querySelector('.hear').textContent.includes('impossible')")
+        check("liaison Workers AI" in nb(page.inner_text(".hear")) and page.locator(".oral-rate").count() == 1 and whisper(SURL)["calls"] == calls,
+              "no Workers AI: said so, the learner judges as before", page.inner_text(".hear"))
+        end_rep(page)
+        whisper(SURL, text="你好。")
+        ctx.set_offline(True)
+        page.evaluate("() => { window.__fetches = 0; const f = window.fetch; window.fetch = (...a) => { if (String(a[0]).includes('/ecoute')) window.__fetches++; return f(...a); }; }")
+        speak_rep(page)
+        page.wait_for_timeout(500)
+        check(page.locator(".hear").count() == 0 and page.evaluate("() => window.__fetches") == 0, "offline: nothing sent, nothing shown")
+        ctx.set_offline(False)
+        end_rep(page)
+        page.evaluate("() => { writeSyncCfg(null); writeBase(0, null); }")
+        speak_rep(page)
+        page.wait_for_timeout(500)
+        check(page.locator(".hear").count() == 0 and page.evaluate("() => window.__fetches") == 0, "without a code: nothing sent")
+        end_rep(page, False)
+        page.click('.tab[data-view="settings"]')
+        check(page.is_disabled("#sw-hear") and page.get_attribute("#sw-hear", "aria-checked") == "false", "Réglages: the switch waits for a code")
+    finally:
+        errors.extend(e for e in mine if not re.search(r"501|Not Implemented|ERR_INTERNET_DISCONNECTED|Failed to fetch|net::", e))
+        ctx.close()
+        browser.close()
+        httpd.shutdown()
+        srv.terminate()
 
 
 RIGHT = ["我想喝一点儿热水。", "下午我去公园，和朋友一起打球。", "星期二只有一节课。", "周二本来要开会。", "他老是很忙。", "他真是很聪明。", "我喜欢安静的工作环境。", "这是一个奇怪的问题。",
@@ -1716,6 +1900,7 @@ def main():
         notebook(browser, errors)
         by_hand(browser, errors)
         speaking(p, errors)
+        hearing(p, errors)
         writing(browser, errors)
         grammar(browser, errors)
         lexicon()

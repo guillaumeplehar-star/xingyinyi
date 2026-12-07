@@ -30,8 +30,8 @@ compilation : `index.html` contient tout le HTML, le CSS et le JavaScript. C'est
 | `outils/version_appli.py` | À lancer après toute modification de l'appli (voir plus bas). |
 | `traits/`, `outils/traits.py` | Ordre des traits : `00.json`…`31.json` (caractère rangé par code % 32 → contours SVG des traits et lignes médianes, repère 1024 × 1024, y vers le haut, base à 900), `index.json` (version `v`), `ARPHICPL.TXT` (licence Arphic Public License, à garder telle quelle). Produits par `py outils\traits.py <graphics.txt>` depuis Make Me a Hanzi (github.com/skishore/makemeahanzi, fichier non gardé dans le dépôt) pour les caractères de `COVER`. |
 | `outils/cles.py` | Clés (部首) des caractères pour la recherche par clé : lit la base Unihan d'Unicode (`Unihan.zip` et `CJKRadicals.txt` de unicode.org, non gardés dans le dépôt ; licence Unicode) et réécrit la ligne `const CLES = …;` de `index.html` pour les caractères de `COVER` et de `decks/` ; le nombre de traits d'un caractère vient de `traits/` (Unihan compte 艹, 辶… comme les formes anciennes : 草 10 au lieu de 9), sinon traits de la clé + traits restants. Formes de côté (`FORMS` : 亻 pour 人…) et traits des formes simplifiées (`STROKES` : 艹 3, 辶 3, 阝 2…) fixés dans l'outil. |
-| `outils/sync/` | Serveur de synchronisation des appareils : `worker.mjs` (Cloudflare Worker + base D1 liée sous le nom `DB`, un document versionné par code, 409 sur une version dépassée, une copie par jour, 30 au plus), `serveur_local.mjs` (le même avec `node:sqlite`, pour les tests et pour essayer), `LISEZMOI.md` (adresses ; mise en place : `LISEZMOI.md` principal, section 7.4). |
-| `tests/` | Tests Playwright (`test_seance.py`, `test_seaux.py`, `test_listes.py`, `test_dico.py`, `test_affichage.py` (onglet Affichage), `test_dessin.py` (recherche en dessinant et par clé), `test_tons.py` (tons d'un mot dit, voix de synthèse, micro simulé ; la série de dix mots, au micro et à l'oreille), `test_hsk.py` (onglet HSK, voix factice ; les caractères à la main sur les vraies listes de `decks/` ; l'oral avec un micro simulé par Chromium ; l'atelier d'écriture ; la grammaire ; l'écoute et la lecture ; l'examen sur papier ; le carnet d'erreurs ; le lexique du pinyin automatique), `test_sync.py` deux appareils et le serveur local, avec le test, l'apprentissage et le carnet d'erreurs partagés, aides communes dans `commun.py`) et `test_serveur_sync.mjs` (le serveur seul, Node) ; `tests/donnees/decks` est une copie figée des listes d'origine, avec les anciens champs `mode`/`parJour` (ne pas la synchroniser avec `decks/` ni la modifier). |
+| `outils/sync/` | Serveur de synchronisation des appareils : `worker.mjs` (Cloudflare Worker + base D1 liée sous le nom `DB`, un document versionné par code, 409 sur une version dépassée, une copie par jour, 30 au plus ; `POST /p/<clé>/ecoute` : Whisper de Workers AI, liaison `AI`, pour la prononciation vérifiée en ligne, comptes du jour dans la table `ecoute`, limites `EAR_CALLS` et `EAR_MIN`), `serveur_local.mjs` (le même avec `node:sqlite` et un Whisper factice, `--whisper`, `--sans-ia`, réglé par les tests sur `/__whisper`, pour les tests et pour essayer), `LISEZMOI.md` (adresses ; mise en place : `LISEZMOI.md` principal, section 7.4). |
+| `tests/` | Tests Playwright (`test_seance.py`, `test_seaux.py`, `test_listes.py`, `test_dico.py`, `test_affichage.py` (onglet Affichage), `test_dessin.py` (recherche en dessinant et par clé), `test_tons.py` (tons d'un mot dit, voix de synthèse, micro simulé ; la série de dix mots, au micro et à l'oreille), `test_hsk.py` (onglet HSK, voix factice ; les caractères à la main sur les vraies listes de `decks/` ; l'oral avec un micro simulé par Chromium ; l'atelier d'écriture ; la grammaire ; l'écoute et la lecture ; l'examen sur papier ; le carnet d'erreurs ; la prononciation vérifiée en ligne, serveur local et Whisper factice ; le lexique du pinyin automatique), `test_sync.py` deux appareils et le serveur local, avec le test, l'apprentissage et le carnet d'erreurs partagés, aides communes dans `commun.py`) et `test_serveur_sync.mjs` (le serveur seul, Node) ; `tests/donnees/decks` est une copie figée des listes d'origine, avec les anciens champs `mode`/`parJour` (ne pas la synchroniser avec `decks/` ni la modifier). |
 | `LISEZMOI.md` | Guide de l'utilisateur, en français. À tenir à jour quand une fonction visible change. |
 
 ## Commandes (PowerShell : une commande par ligne, pas de `&&`)
@@ -45,7 +45,7 @@ py tests\test_dico.py                  # dictionnaire : renvois, mot de plusieur
 py tests\test_affichage.py             # Affichage : thèmes, taille du texte, police, grille, pinyin en chiffres, tons, animations
 py tests\test_dessin.py                # Mots : caractère dessiné (reconnaissance sans ordre des traits ; vérification d'un dessin), au doigt et à la souris
 py tests\test_tons.py                  # Tes tons : jugement des tons d'un mot de deux à quatre syllabes sur des voix de synthèse (aussi comme au téléphone), « Dire » et le panneau avec un micro simulé, la série de dix mots (onglet HSK)
-py tests\test_hsk.py                   # HSK : carnet d'erreurs, caractères à la main, grammaire, écoute et lecture, examen sur papier, écriture, oral et conversations (HSK 4), chaque partie, fiches d'ordre des mots, examen blanc (pause, reprise, temps), synchronisation des résultats, hors ligne
+py tests\test_hsk.py                   # HSK : carnet d'erreurs, caractères à la main, grammaire, écoute et lecture, examen sur papier, écriture, oral et conversations (HSK 4), prononciation vérifiée en ligne (serveur local, Whisper factice), chaque partie, fiches d'ordre des mots, examen blanc (pause, reprise, temps), synchronisation des résultats, hors ligne
 py tests\test_sync.py                  # deux appareils synchronisés par le serveur local (demande Node 22.13 ou plus)
 node tests\test_serveur_sync.mjs       # le serveur de synchronisation seul
 node outils\sync\serveur_local.mjs     # le serveur de synchronisation sur http://localhost:8787
@@ -117,7 +117,7 @@ l'iPhone : Réglages › Appli › Vérifier. Le téléphone peut lui aussi écr
   dernier seau, `topBucket()` ; 1 à 9 délais), `evalSize` (mots par évaluation et par test « nouveau sens »,
   20, de 5 à 100), `learnSize` (mots par apprentissage, 20, de 5 à 50),
   `startFace`, `autoAudio`, `rate`, `toneColors`, `exDetails` (traduction de l'exemple ouverte d'office
-  sous la carte), `hskTalk` (conversations : `pas` à pas, d'une traite `suite`), `hskGram` (HSK 4, grammaire : `ordre` remettre dans l'ordre, `trad` traduire), `hskPen` (HSK 4, écriture : `papier`, `ecran` ; propre à l'appareil), `hskBook` (HSK 4, examen sur papier : le cahier `papier` imprimé ou à l'`ecran` ; propre à l'appareil), `exOnForm` (phrase sur les faces : caractères sur 形, pinyin sur 音 ; le nom est resté), `exam`, `hskWrite`
+  sous la carte), `hskTalk` (conversations : `pas` à pas, d'une traite `suite`), `hskGram` (HSK 4, grammaire : `ordre` remettre dans l'ordre, `trad` traduire), `hskPen` (HSK 4, écriture : `papier`, `ecran` ; propre à l'appareil), `hskBook` (HSK 4, examen sur papier : le cahier `papier` imprimé ou à l'`ecran` ; propre à l'appareil), `hskHear` (HSK 4, oral : chaque enregistrement envoyé à Whisper, `hearSend` ; faux au départ, propre à l'appareil), `exOnForm` (phrase sur les faces : caractères sur 形, pinyin sur 音 ; le nom est resté), `exam`, `hskWrite`
   (HSK, écriture partie 2 : `main` dessinée, `clavier` choisie parmi des homophones), `listOrder` (ids des listes dans l'ordre
   choisi dans Réglages › Listes, `[]` : celui des fichiers ; partagé par la synchronisation ; `inOrder`) ; Affichage :
   `theme` (`auto`, `light` Cahier, `paper`, `sepia`, `contrast`, `dark` Tableau noir, `night`), `textSize` (`s`, `m`, `l`,
@@ -490,11 +490,27 @@ l'iPhone : Réglages › Appli › Vérifier. Le téléphone peut lui aussi écr
   `oralListen`, `oralSpeak`, `oralDone`, `diaNext`, `diaSay`, `diaSpeak`, `diaDone`, `diaOn`, `oralCut` (« Arrêter » montre ce qui
   est dit), `oralStop` (appelé par `hskQuiet`). `mic` : un enregistrement à la fois (`MediaRecorder`, mp4 sur iPhone), niveau et
   fin de parole par un `AnalyserNode` (`onQuiet` : 1,8 s de silence après de la voix ; `onIdle` : rien en 9 s, l'autre
-  redemande, `DIA_AGAIN` ; `opt.quiet` change ce délai, `opt.pcm` : voir Tes tons), libéré après chaque prise (sinon l'iPhone
+  redemande, `DIA_AGAIN` ; `opt.quiet` change ce délai, `opt.pcm` : voir Tes tons, et l'oral quand `hearOn()`), libéré après chaque prise (sinon l'iPhone
   baisse le son). Jugement de l'élève : `run.ans[q]` 1 ou 0
   (une conversation : `id.n`, n = le n-ième tour de l'élève, `diaTurns`), `run.g`/`hskLog[].g` = la conversation. Pas de
-  reconnaissance vocale (indisponible dans une appli installée sur iPhone, et la voix partirait chez Apple ou Google) ; seuls
-  les tons d'un mot de deux à quatre syllabes sont jugés, d'après la hauteur de la voix (Tes tons).
+  reconnaissance vocale de l'appareil (indisponible dans une appli installée sur iPhone, et la voix partirait chez Apple ou
+  Google) ; seuls les tons d'un mot de deux à quatre syllabes sont jugés sur l'appareil, d'après la hauteur de la voix (Tes tons).
+- **Prononciation vérifiée en ligne** (réglage `hskHear`, Réglages › Synchroniser les appareils, `#hear-row`, `#sw-hear`,
+  `renderHear` : désactivé sans code) : `hearOn()` (réglage, code de synchronisation, `navigator.onLine`) ; `oralSpeak` et
+  `diaSpeak` demandent alors les échantillons (`opt.pcm`), et `oralDone`/`diaDone` appellent `hearSend(q, prise, textes
+  attendus, partie)` (`rep` : le texte ; `dia` : les réponses modèles `oral.o.r` ; `img`, `ask` : aucun) : les échantillons
+  quittent la prise (lourds), `hearWav` (WAV 16 kHz, 16 bits, mono, silences du début et de la fin coupés, niveau relevé dix
+  fois au plus, `HEAR_MAX` secondes), `hearCall` (`POST /p/<clé>/ecoute` du serveur de synchronisation, requête simple sans
+  `Content-Type` ; `HEAR_ERRORS` : 404 ou 405 = serveur pas redéployé, 501 = pas de liaison `AI`). `oral.heard` : question →
+  `{st (wait, ok, err), text, err, want, kind, cmp}`, oublié avec les prises (`oralForget`) ; une réponse d'une prise remplacée
+  n'agit plus. Affichage : `hearHTML(q)` (zone `aria-live` `[data-hear]`, sous le modèle de `rep`, `img`, `ask`, sous les
+  réponses modèles d'un tour pas à pas, dans `oralBilan` et `oralCorrHTML`), `hearShow` (la remplit quand Whisper répond),
+  `hearInner` (ce qu'il a compris, avec `.h-x` en trop ; le texte attendu marqué : `.h-miss` oublié, `ruby.h-ko` autre mot,
+  `.h-tone` même syllabe autre ton, `.h-same` même son, compté juste ; le compte ; la légende ; la note : compris, pas les
+  tons). Comparaison : `hearCmp` (la réponse attendue la plus proche), `hearAlign` (distance d'édition sur les caractères,
+  pinyin du texte attendu par `alignHan`), `hearRel` (`ok`, `same`, `tone`, `ko` ; 二 pour 两 juste), `hearReads` (lectures
+  d'un caractère dans `DECK`), `hearNums`/`zhNum` (chiffres de Whisper en caractères). `run.ans` reste le jugement de
+  l'élève.
 - **Exercices HSK** (onglet `hsk`, `#view-hsk` : `#hsk-home`, `#hsk-run` avec `#hsk-where`, `#hsk-clock`, `#hsk-stop`,
   `#hsk-page`) : le HSK 3 (2.0) sans les images (écoute, partie 1). `HSK_PARTS` (par partie : section `sec` 0 écoute, 1
   lecture, 2 écriture, nom chinois et français, `n` questions à l'examen, `first` son premier numéro au HSK, `group` : plusieurs
@@ -558,7 +574,7 @@ l'iPhone : Réglages › Appli › Vérifier. Le téléphone peut lui aussi écr
   `mergeDocs` (`mergeMap` et `errBoth` : l'étape la plus avancée, puis `d`, puis `at` ; `n` additionné depuis la base).
 - **Synchronisation des appareils** (Réglages › `#sync-box`, `renderSync`, `renderSyncStatus`, `syncJoin`, `copiesSheet`) :
   `docOf(state)` donne le document partagé (pris comme après un rechargement, `normalizeState` : ce qu'il complète n'est pas
-  un changement ; tout sauf `DEVICE_SETTINGS` = `autoAudio`, `rate`, `theme`, `textSize`, `motion`, `compact`, `zhFont`, `hskPen`, `hskBook`, et sauf la `pause` de l'apprentissage (`sansPause`), le jeton GitHub ; `custom`, `lists`,
+  un changement ; tout sauf `DEVICE_SETTINGS` = `autoAudio`, `rate`, `theme`, `textSize`, `motion`, `compact`, `zhFont`, `hskPen`, `hskBook`, `hskHear`, et sauf la `pause` de l'apprentissage (`sansPause`), le jeton GitHub ; `custom`, `lists`,
   `learnLog`, `hskLog` et `toneLog` (par `start`) en maps par id ; `listsAt` ; pas `hskRun`), `stateFromDoc` l'inverse (un champ absent du document, version
   d'avant ou copie du serveur, garde celui de l'appareil ; un apprentissage venu d'ailleurs est en pause ici), `applyDoc` l'applique (`recomputeDue` si les délais changent, `mergeTel`,
   `afterDeckChange`). `mergeDocs(base, ici, serveur)` : `mergeMap` (une clé changée d'un seul côté prend ce côté, même plus

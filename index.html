@@ -466,6 +466,7 @@ main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .switch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--page);box-shadow:0 1px 2px var(--shadow);transition:transform .15s}
 .switch[aria-checked="true"]{background:var(--accent)}
 .switch[aria-checked="true"]::after{transform:translateX(20px)}
+.switch:disabled{opacity:.45;cursor:default}
 input[type=range]{width:120px;accent-color:var(--accent)}
 /* ---------- Affichage ---------- */
 .themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px;margin:2px 0 4px}
@@ -752,6 +753,23 @@ input[type=range]{width:120px;accent-color:var(--accent)}
 .dia-more{appearance:none;border:0;background:none;padding:8px 2px;min-height:36px;color:var(--pencil);font-size:calc(14px * var(--tz,1));text-decoration:underline;text-underline-offset:3px}
 .dia-cue{font-size:calc(14px * var(--tz,1));color:var(--pencil)}
 .dia-cue.big{margin:0 0 10px;font-size:calc(17px * var(--tz,1));color:var(--ink);text-wrap:pretty}
+/* the pronunciation checked online (hearHTML): what Whisper understood, the text expected with what it missed */
+.hear{width:100%;margin:10px 0 6px;padding:2px 0 2px 12px;border-left:3px solid var(--grid-soft);max-width:62ch}
+.hear p{margin:0 0 6px}
+.hear .hsk-lbl{margin:0 0 2px}
+.hear .zh{font-size:calc(19px * var(--tz,1));line-height:1.45}
+.hear .hear-cmp{line-height:1.95}
+.hear ruby{ruby-position:over}
+.hear rt{font-size:.6em;line-height:1;color:var(--pencil);font-family:var(--zh)}
+.hear :is(.h-miss,.h-ko,.h-tone,.h-x){text-decoration-color:var(--pen);text-decoration-thickness:2px;text-underline-offset:.25em}
+.hear .h-miss{text-decoration-line:underline;text-decoration-style:dotted;background:color-mix(in srgb,var(--pen) 12%,transparent);border-radius:3px}
+.hear .h-ko{text-decoration-line:underline}
+.hear .h-tone{text-decoration-line:underline;text-decoration-style:wavy;text-decoration-thickness:1.5px}
+.hear .h-x{text-decoration-line:line-through}
+.hear-score{font-weight:700;font-size:calc(15px * var(--tz,1))}
+.hear-key{font-size:calc(13px * var(--tz,1));color:var(--pencil);line-height:1.7}
+.hear-key .zh{font-size:calc(16px * var(--tz,1));line-height:1}
+.hear-note{font-size:calc(13px * var(--tz,1));color:var(--pencil);text-wrap:pretty}
 .dia-you{margin-top:6px;padding:12px 0 4px;border-top:1px solid var(--rule)}
 .dia-you .hsk-opt{width:100%;margin:0 0 8px}
 .dia-m{width:100%;margin:0 0 8px}
@@ -1360,6 +1378,10 @@ try { applyLook((JSON.parse(localStorage.getItem("xingyinyi.v2")) || {}).setting
       <section class="sgroup">
         <p class="group-title">Synchroniser les appareils</p>
         <div class="ghbox" id="sync-box"></div>
+        <div class="set" id="hear-row">
+          <div class="t"><b id="lbl-hear">Vérifier ma prononciation en ligne</b><small id="hear-info"></small></div>
+          <button type="button" class="switch" role="switch" id="sw-hear" aria-labelledby="lbl-hear" aria-describedby="hear-info" aria-checked="false"></button>
+        </div>
       </section>
       <section class="sgroup">
         <p class="group-title">Sauvegarde</p>
@@ -1412,7 +1434,7 @@ const SYLL = new Set(("chuang shuang zhuang biang chang cheng chong chuai chuan 
 const LEGACY = ["阿姨","啊","矮","爱好","安静","把","班","搬","办法","办公室","半","帮忙","包","饱","北方","被","鼻子","比较","比赛","笔记本","必须","变化","别人","冰箱","不但","而且","菜单","参加","草","层","差","超市","衬衫","成绩","城市","迟到","除了","船","春","词典","聪明","打扫","打算","带","担心","蛋糕","当然","地","灯","地方","地铁","地图","电梯","电子邮件","东","冬","动物","短","段","锻炼","多么","饿","耳朵","发","发烧","发现","方便","放","放心","分","附近","复习","干净","感冒","感兴趣","刚才","个子","根据","跟","更","公斤","公园","故事","刮风","关","关系","关心","关于","国家","过","过去","还是","害怕","黑板","后来","护照","花","画","坏","欢迎","还","环境","换","黄河","回答","会议","或者","几乎","机会","极","记得","季节","检查","简单","见面","健康","讲","教","角","脚","接","街道","节目","节日","结婚","结束","解决","借","经常","经过","经理","久","旧","句子","决定","可爱","渴","刻","客人","空调","口","哭","裤子","筷子","蓝","老","离开","礼物","历史","脸","练习","辆","聊天","了解","邻居","留学","楼","绿","马","马上","满意","帽子","米","面包","明白","拿","奶奶","南","难","难过","年级","年轻","鸟","努力","爬山","盘子","胖","皮鞋","啤酒","瓶子","其实","其他","奇怪","骑","起飞","起来","清楚","请假","秋","裙子","然后","热情","认为","认真","容易","如果","伞","上网","生气","声音","世界","试","瘦","叔叔","舒服","树","数学","刷牙","双","水平","司机","太阳","特别","疼","提高","体育","甜","条","同事","同意","头发","突然","图书馆","腿","完成","碗","万","忘记","为","为了","位","文化","西","习惯","洗手间","洗澡","夏","先","相信","香蕉","向","像","小心","校长","新闻","新鲜","信用卡","行李箱","熊猫","需要","选择","要求","爷爷","一般","一边","一定","一共","一会儿","一样","一直","以前","音乐","银行","饮料","应该","影响","用","游戏","有名","又","遇到","元","愿意","月亮","越","站","张","长","着急","照顾","照片","照相机","只","只有","才","中间","中文","终于","种","重要","周末","主要","注意","自己","自行车","总是","嘴","最后","最近","作业"];
 const IS_PWA = true;
 const XH = 0.5078;
-const BUILD = "7 décembre 2026 à 18 h 07";
+const BUILD = "7 décembre 2026 à 18 h 08";
 
 /* ---------- utilities ---------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -1601,6 +1623,7 @@ const DEFAULTS = { evalSize: 20, learnSize: 20, startFace: 0, autoAudio: true, r
   hskBook: "papier",                               // HSK 4, the exam on paper: its questions printed or on the screen (« ecran »)
   hskPen: "papier",                                // HSK 4, writing: on paper (as in the exam) or typed in the app (« ecran »)
   hskWrite: "main",                                // HSK, writing part 2: drawn (« main », the exam on paper) or chosen (« clavier », on a computer)
+  hskHear: false,                                  // HSK 4, speaking: each recording also sent to Whisper on the sync server (hearSend); each device its own
   listOrder: [],                                   // Réglages › Listes: the lists' ids in the order of the first pass (inOrder); [] = the files' order
   theme: "auto", textSize: "m", zhFont: "kai", grid: "tian", pinyinNum: false, tonePalette: "app", motion: "auto", compact: false };   // Affichage: LOOK
 let storageOK = true, migratedV1 = false, migratedSched = false;
@@ -1651,7 +1674,7 @@ function normalizeState(s) {
     ["hskWrite", ["main", "clavier"]], ["hskTalk", ["pas", "suite"]], ["hskPen", ["papier", "ecran"]], ["hskBook", ["papier", "ecran"]], ["hskGram", ["ordre", "trad"]]])
     if (!a.includes(st.settings[k])) st.settings[k] = DEFAULTS[k];
   if (!(st.settings.textSize in LOOK.text)) st.settings.textSize = DEFAULTS.textSize;
-  st.settings.pinyinNum = !!st.settings.pinyinNum; st.settings.compact = !!st.settings.compact;
+  st.settings.pinyinNum = !!st.settings.pinyinNum; st.settings.compact = !!st.settings.compact; st.settings.hskHear = st.settings.hskHear === true;
   st.settings.listOrder = [...new Set(strs(st.settings.listOrder))];
   st.log = s.log && typeof s.log === "object" ? s.log : {};
   const obj = o => (o && typeof o === "object" ? o : {});
@@ -3661,6 +3684,7 @@ function renderSettings() {
   $("#exam").value = s.exam || "";
   renderGh();
   renderSync();
+  renderHear();
   $("#app-title").hidden = $("#app-row").hidden = !IS_PWA;
   $("#install-row").hidden = !installEvt;
   $("#app-version").textContent = BUILD ? `Version du ${BUILD}.` : "";
@@ -4819,7 +4843,7 @@ function restoreSheet() {
 // from the lists, corrections the files now have, switches of decks.json; it reloads its lists instead.
 const SYNC_URL = "https://xingyinyi-sync.guillaume-plehar.workers.dev";   // the server (outils/sync/worker.mjs on Cloudflare); empty: typed in Réglages
 const SKEY = "xingyinyi.sync", SBASE = "xingyinyi.sync-base", SYNC_FMT = 1;
-const DEVICE_SETTINGS = ["autoAudio", "rate", "theme", "textSize", "motion", "compact", "zhFont", "hskPen", "hskBook"];   // each device its own voice, screen and fonts
+const DEVICE_SETTINGS = ["autoAudio", "rate", "theme", "textSize", "motion", "compact", "zhFont", "hskPen", "hskBook", "hskHear"];   // each device its own voice, screen and fonts (and whether its voice leaves it)
 const SYNC_ERRORS = { 0: "pas de connexion avec le serveur", 404: "adresse du serveur introuvable (vérifie-la)",
   403: "le serveur a déjà tous les codes qu’il accepte (variable MAX_CODES du Worker)",
   413: "progression trop grosse pour le serveur", 500: "le serveur a un problème (base D1 liée sous le nom DB ?)" };
@@ -5218,6 +5242,13 @@ function renderSyncStatus() {
     ? `Dernier essai : ${c.err}.${c.at ? ` Dernière synchronisation réussie ${agoText(c.at)}.` : ""}`
     : c.at ? `Synchronisé ${agoText(c.at)}.` : "Pas encore synchronisé.");
   el.classList.toggle("err", !!c.err && syncNote !== "busy");
+}
+function renderHear() {                           // Réglages › Vérifier ma prononciation en ligne (hearSend)
+  const on = syncOn(), sw = $("#sw-hear");
+  sw.disabled = !on;
+  sw.setAttribute("aria-checked", String(on && !!state.settings.hskHear));
+  $("#hear-info").textContent = frTypo((on ? "" : "Demande un code commun (ci-dessus). ") +
+    "Oral du HSK 4 : chaque enregistrement part aussi, avec du réseau, sur le serveur de synchronisation, chez Cloudflare (le compte de Guillaume). Whisper l’écrit en caractères, puis il est oublié ; l’appli montre ce qu’il a compris à côté du texte attendu. Whisper juge si tu es compris, pas tes tons.");
 }
 function renderSync() {
   const box = $("#sync-box"), c = syncCfg();
@@ -6339,8 +6370,9 @@ function printHTML(html) {                         // html alone on paper (#prin
    two questions, with the exam's times, the judgement at the end. */
 const ORAL_SEC = { rep: { say: 40 }, img: { prep: 180, say: 120 }, ask: { prep: 210, say: 120 } };   // the exam's times, in seconds
 const DIA_AGAIN = { zh: "不好意思，我没听清楚，您能再说一遍吗？", py: "Bù hǎoyìsi, wǒ méi tīng qīngchu, nín néng zài shuō yí biàn ma?", fr: "Excusez-moi, je n’ai pas bien entendu. Pouvez-vous répéter ?" };
-// phase: where the page on screen is; takes: question -> {url, sec}; log: a conversation so far ([{them: line} | {me: turn, o: option}])
-const oral = { phase: "", ends: 0, tick: 0, tok: 0, takes: new Map(), log: [], at: 0, o: null, ideas: false, text: false, again: false, noMic: false, audio: null };
+// phase: where the page on screen is; takes: question -> {url, sec}; heard: question -> what Whisper understood (hearSend); log: a
+// conversation so far ([{them: line} | {me: turn, o: option}])
+const oral = { phase: "", ends: 0, tick: 0, tok: 0, takes: new Map(), heard: new Map(), log: [], at: 0, o: null, ideas: false, text: false, again: false, noMic: false, audio: null };
 const oralRun = () => hskLive(ORAL);
 const oralMock = run => run.k === "oral";
 
@@ -6986,7 +7018,7 @@ function drillHear() { const w = BYID.get(drill.ids[drill.i]); if (w) tts.say(w.
 /* the course of a page */
 function oralForget() {                            // the recordings of an exercise over
   for (const t of oral.takes.values()) URL.revokeObjectURL(t.url);
-  oral.takes = new Map();
+  oral.takes = new Map(); oral.heard = new Map();
 }
 function oralStop() {                              // everything under way stops (a voice by hskQuiet)
   oral.tok++; clearInterval(oral.tick); oral.tick = 0; oral.ends = 0;
@@ -7037,7 +7069,7 @@ async function oralSpeak() {                       // rep, img, ask: the learner
   if (!R) return;
   hsk.tok++; hskSilence(); oralStop();
   oral.phase = "rec"; oral.noMic = false; renderHskPage(false);
-  const tok = oral.tok, got = mic.ok() && await mic.start(oralLevel);
+  const tok = oral.tok, got = mic.ok() && await mic.start(oralLevel, null, null, { pcm: hearOn() });
   if (tok !== oral.tok) { if (got) mic.off(); return; }
   if (!got) { oral.noMic = true; renderHskPage(false); }
   oralTimer(ORAL_SEC[R.p.k].say, oralDone);
@@ -7051,6 +7083,7 @@ async function oralDone() {
   const t = await mic.stop(), now = oralRun();
   if (!now || now.p !== R.p || oral.phase !== "saving") { if (t) URL.revokeObjectURL(t.url); return; }
   oralKeep(R.p.id, t);
+  hearSend(R.p.id, t, R.p.k === "rep" ? [R.it.t] : [], R.p.k);
   if (!oralMock(R.run)) { oral.phase = "model"; renderHskPage(false); return; }
   if (R.run.i < R.run.pages.length - 1) { hskGo(1); return; }
   oral.phase = "bilan"; oralAll(R.run); renderHskPage(true, true);
@@ -7118,7 +7151,7 @@ async function diaSpeak() {                        // the learner's turn; all at
     oralStop(); oral.again = true;
     diaSay(DIA_AGAIN, () => { oral.phase = "you"; diaSpeak(); });
   };
-  const got = mic.ok() && await mic.start(oralLevel, flow ? () => diaDone() : null, flow ? idle : null);
+  const got = mic.ok() && await mic.start(oralLevel, flow ? () => diaDone() : null, flow ? idle : null, { pcm: hearOn() });
   if (tok !== oral.tok) { if (got) mic.off(); return; }
   if (!got) { oral.noMic = true; renderHskPage(false); diaScroll(); }
   oralTimer(60, () => diaDone());                  // (a minute at most)
@@ -7132,6 +7165,7 @@ async function diaDone() {
   if (!now || now.p !== R.p || oral.phase !== "saving") { if (t) URL.revokeObjectURL(t.url); return; }
   const j = diaTurns(R.it).indexOf(R.it.tours[oral.at]), q = R.p.id + "." + j;
   oralKeep(q, t);
+  hearSend(q, t, (oral.o && oral.o.r) || [], "dia");
   oral.log.push({ me: q, o: oral.o });
   if (diaFlow()) { R.run.ans[q] = 1; diaOn(); return; }
   oral.phase = "model"; renderHskPage(false); diaScroll();
@@ -7143,6 +7177,189 @@ function diaOn() {                                 // after the learner's turn: 
   next();
 }
 function diaScroll() { const el = $("#dia-end"); if (el) el.scrollIntoView({ block: "end", behavior: reducedMotion() ? "auto" : "smooth" }); }
+
+/* ---------- the pronunciation checked online (Réglages › Vérifier ma prononciation en ligne; outils/sync/worker.mjs) ----------
+   With the setting on (settings.hskHear, each device its own), a code of sync and the network, a recording of the speaking
+   (rep, img, ask, a turn of a conversation) goes, as a WAV of 16 kHz (hearWav), to POST /p/<clé>/ecoute of the sync server,
+   whose Whisper (Workers AI) gives back the text it understood. hearCmp compares it with the text expected (rep: the text; a
+   turn: the closest model answer) character by character; img and ask: the text alone. Whisper writes the likeliest words, a
+   wrong tone often set right without a word: it tells whether one is understood, not the tones (Tes tons). Offline, without a
+   code or on an error, nothing else changes: the learner judges (run.ans). oral.heard: question -> {st: "wait", "ok" or
+   "err", text, err, want: [{zh, py}], cmp}, in memory, forgotten with the recordings (oralForget). */
+const HEAR_RATE = 16000, HEAR_MAX = 125;          // Hz; seconds sent at most (the server takes 130)
+const HEAR_OLD = "le serveur n’a pas encore cette fonction : il faut le redéployer (LISEZMOI, section 7.4)";
+const HEAR_ERRORS = { 0: "pas de connexion avec le serveur", 403: "le serveur ne connaît pas encore ce code : synchronise d’abord",
+  404: HEAR_OLD, 405: HEAR_OLD, 413: "enregistrement trop long", 501: "le serveur n’a pas la liaison Workers AI (LISEZMOI, section 7.4)" };
+const hearOn = () => !!state.settings.hskHear && syncOn() && navigator.onLine !== false;
+function hearSend(q, t, want, kind) {
+  // a recording to Whisper, if the setting allows it (want: the texts expected, kind: "rep", "dia" or another part); its
+  // samples dropped in any case (heavy: two minutes, 20 Mo)
+  const pcm = t && t.pcm, cfg = syncCfg();
+  if (t) t.pcm = null;
+  oral.heard.delete(q);
+  if (!pcm || !cfg || !hearOn()) return;
+  const e = { st: "wait", text: "", err: "", want: want.filter(w => w && w.zh), kind, cmp: null };
+  oral.heard.set(q, e);
+  const done = () => { if (oral.heard.get(q) === e) hearShow(q); };
+  setTimeout(async () => {                         // (the page drawn first)
+    let wav = null;
+    try { wav = hearWav(pcm); } catch (x) {}
+    if (oral.heard.get(q) !== e) return;
+    if (!wav) { e.st = "err"; e.err = "rien d’assez fort dans l’enregistrement"; done(); return; }
+    try { e.text = (await hearCall(cfg, wav)).text; e.st = "ok"; }
+    catch (x) { e.st = "err"; e.err = x.message; }
+    done();
+  }, 30);
+}
+function hearWav(pcm) {
+  // the samples as a WAV of 16 kHz, 16 bits, mono: the silence at both ends cut (0.3 s kept), the level raised; null if
+  // nothing is loud enough
+  const { data, rate } = pcm, k = rate / HEAR_RATE, n = Math.floor(data.length / k), y = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const a = Math.floor(i * k), b = Math.max(a + 1, Math.floor((i + 1) * k));
+    let s = 0; for (let j = a; j < b; j++) s += data[j];
+    y[i] = s / (b - a);
+  }
+  const F = HEAR_RATE / 50, rms = [];              // frames of 20 ms
+  for (let a = 0; a + F <= n; a += F) { let s = 0; for (let j = a; j < a + F; j++) s += y[j] * y[j]; rms.push(Math.sqrt(s / F)); }
+  const top = rms.reduce((m, v) => Math.max(m, v), 0);
+  if (top < 0.003) return null;
+  const loud = v => v > Math.max(top * 0.06, 0.002), f0 = rms.findIndex(loud);
+  let f1 = rms.length - 1; while (f1 > f0 && !loud(rms[f1])) f1--;
+  const a = Math.max(0, (f0 - 15) * F), b = Math.min(n, (f1 + 16) * F, a + HEAR_MAX * HEAR_RATE), m = b - a;
+  let peak = 0; for (let i = a; i < b; i++) peak = Math.max(peak, Math.abs(y[i]));
+  const g = Math.min(10, 0.9 / (peak || 1)), buf = new ArrayBuffer(44 + 2 * m), v = new DataView(buf);
+  const str = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  str(0, "RIFF"); v.setUint32(4, 36 + 2 * m, true); str(8, "WAVE"); str(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true);
+  v.setUint16(22, 1, true); v.setUint32(24, HEAR_RATE, true); v.setUint32(28, 2 * HEAR_RATE, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+  str(36, "data"); v.setUint32(40, 2 * m, true);
+  for (let i = 0; i < m; i++) v.setInt16(44 + 2 * i, Math.max(-32767, Math.min(32767, Math.round(y[a + i] * g * 32767))), true);
+  return buf;
+}
+async function hearCall(cfg, wav) {
+  // the WAV sent as it is: a simple request (no Content-Type, no preflight; an older server answers 404). {text, …}, or an
+  // Error that says why not
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 45000);
+  let res = null, json = null;
+  try {
+    res = await fetch(cfg.url + "/p/" + cfg.key + "/ecoute", { method: "POST", body: wav, cache: "no-store", signal: ctl.signal });
+    json = await res.json();
+  } catch (e) { if (!res) throw new Error(e && e.name === "AbortError" ? "Whisper a mis trop de temps à répondre" : HEAR_ERRORS[0]); }
+  finally { clearTimeout(timer); }
+  if (res.ok && json && typeof json.text === "string") return json;
+  throw new Error(HEAR_ERRORS[res.status] || (json && json.error) || `erreur du serveur ${res.status}`);
+}
+const ZH_DIG = "零一二三四五六七八九";
+function zhNum(n) {                                // a whole number under 10 000, as it is said (25: 二十五, 105: 一百零五)
+  const d = [...String(n)].map(Number), U = ["", "十", "百", "千"];
+  let s = "", gap = false;
+  d.forEach((x, i) => {
+    const u = U[d.length - 1 - i];
+    if (!x) { gap = !!s; return; }
+    s += (gap ? "零" : "") + (x === 1 && u === "十" && !i ? "" : ZH_DIG[x]) + u; gap = false;
+  });
+  return s || "零";
+}
+function hearNums(s, want) {
+  // the figures Whisper writes, in characters: digit by digit when the text expected has them so (a year, a number) or for a
+  // long one, else as said; 3.5: 三点五; 20%: 百分之二十
+  return String(s).replace(/(\d+)(?:\.(\d+))?(%)?/g, (m, a, b, pc) => {
+    const each = [...a].map(x => ZH_DIG[x]).join(""), r = a.length > 4 || (want && want.includes(each)) ? each : zhNum(+a);
+    return (pc ? "百分之" : "") + r + (b ? "点" + [...b].map(x => ZH_DIG[x]).join("") : "");
+  });
+}
+const hearMemo = { deck: null, m: new Map() };
+function hearReads(c) {
+  // the readings of a character in the words of the dictionary: [[syllable without tone, tone (5: neutral)]]
+  if (hearMemo.deck !== DECK) { hearMemo.deck = DECK; hearMemo.m = new Map(); }
+  let r = hearMemo.m.get(c);
+  if (r) return r;
+  r = [];
+  for (const w of DECK) {
+    if (!w.h || !w.h.includes(c)) continue;
+    const hs = [...w.h].filter(isHan), i = hs.indexOf(c);
+    for (const p of String(w.p || "").split("/")) {
+      const sy = sylls(p), pos = alignHan(hs, sy.map(x => x[0]));
+      if (!pos || !sy[pos[i]]) continue;
+      const [s, t] = sy[pos[i]], f = pos[i + 1] === pos[i] ? s.replace(/r$/, "") : s;   // (这儿 zhèr: zhè)
+      if (!r.some(x => x[0] === f && x[1] === t)) r.push([f, t]);
+    }
+  }
+  hearMemo.m.set(c, r);
+  return r;
+}
+function hearRel(h, c, es) {
+  // a character heard (h) where one was expected (c, its reading es if known): "ok", "same" (another character of the same
+  // sound: Whisper chose it, 他 for 她), "tone" (the same syllable, another tone: maybe the tone said) or "ko"
+  if (h === c || (h === "二" && c === "两")) return "ok";
+  const E = es ? [es] : hearReads(c), R = hearReads(h), free = TONELESS.includes(c) || TONELESS.includes(h);
+  let rel = "ko";
+  for (const [f, t] of E) for (const [g, u] of R) if (f === g) { if (t === u || t === 5 || u === 5 || free) return "same"; rel = "tone"; }
+  return rel;
+}
+function hearAlign(H, w) {
+  // the characters heard (H) laid on a text expected (w: {zh, py}), the fewest changes: each character of the text {c, k:
+  // "ok", "same", "tone", "ko" or "miss", h: the one heard}, x: indices of H heard in excess, cost
+  const zh = hearNums(w.zh), W = [...zh].filter(isHan), sy = sylls(w.py || ""), pos = alignHan(W, sy.map(x => x[0]));
+  const COST = { ok: 0, same: 0.2, tone: 0.6, ko: 1 }, n = W.length, m = H.length, memo = new Map();
+  const es = i => (pos && sy[pos[i]] ? [pos[i + 1] === pos[i] ? sy[pos[i]][0].replace(/r$/, "") : sy[pos[i]][0], sy[pos[i]][1]] : null);   // (聊天儿: tian)
+  const rel = (i, j) => { const key = i + "," + j; if (!memo.has(key)) memo.set(key, hearRel(H[j], W[i], es(i))); return memo.get(key); };
+  const D = Array.from({ length: n + 1 }, (_, i) => Float64Array.from({ length: m + 1 }, (_, j) => (i ? (j ? 0 : i) : j)));
+  for (let i = 1; i <= n; i++) for (let j = 1; j <= m; j++)
+    D[i][j] = Math.min(D[i - 1][j] + 1, D[i][j - 1] + 1, D[i - 1][j - 1] + COST[rel(i - 1, j - 1)]);
+  const out = W.map(c => ({ c, k: "miss", h: "" })), x = [];
+  for (let i = n, j = m; i || j;) {
+    if (i && j && D[i][j] === D[i - 1][j - 1] + COST[rel(i - 1, j - 1)]) { i--; j--; out[i].k = rel(i, j); out[i].h = H[j]; }
+    else if (i && D[i][j] === D[i - 1][j] + 1) i--;
+    else { j--; x.push(j); }
+  }
+  return { zh, chars: out, x: new Set(x), cost: D[n][m], n };
+}
+function hearCmp(text, want) {
+  // the text heard against each one expected, the closest kept (fewest changes for its length)
+  let best = null;
+  for (const w of want) {
+    const r = hearAlign([...hearNums(text, w.zh)].filter(isHan), w);
+    if (r.n && (!best || r.cost / r.n < best.cost / best.n)) best = { ...r, said: hearNums(text, w.zh) };
+  }
+  return best;
+}
+const hearHTML = q => (oral.heard.has(q) ? `<div class="hear" data-hear="${esc(q)}" aria-live="polite">${hearInner(q)}</div>` : "");
+function hearShow(q) { for (const el of $$("[data-hear]")) if (el.dataset.hear === q) el.innerHTML = hearInner(q); }
+function hearInner(q) {
+  const e = oral.heard.get(q);
+  if (!e) return "";
+  const p = t => `<p class="hear-note">${esc(frTypo(t))}</p>`;
+  if (e.st === "wait") return p("Whisper écoute ton enregistrement…");
+  if (e.st === "err") return p(`Vérification en ligne impossible : ${e.err}. Juge-toi comme d’habitude.`);
+  const note = p("Whisper dit si tu es compris, pas si tes tons sont justes : il écrit le mot le plus probable, même avec un ton faux. Pour les tons, « Dire » sur la face 音 d’une carte (Tes tons).");
+  let h = `<p class="hsk-lbl">Ce que Whisper a compris</p>`;
+  if (!e.text) return h + p("Rien de compris : parle plus près du micro, un peu plus fort.") + note;
+  const C = e.want.length ? e.cmp || (e.cmp = hearCmp(e.text, e.want)) : null;
+  if (!C) return h + `<p class="zh" lang="zh-Hans">${esc(e.text)}</p>` + note;
+  let j = 0;
+  h += `<p class="zh hear-said" lang="zh-Hans">${[...C.said].map(c => (isHan(c) && C.x.has(j++) ? `<span class="h-x">${esc(c)}<span class="sr"> (en trop)</span></span>` : esc(c))).join("")}</p>`;
+  const SAY = { miss: "oublié", ko: "entendu", tone: "entendu, même syllabe, autre ton :", same: "entendu, même son :" };
+  let i = 0;
+  const marked = [...C.zh].map(c => {
+    if (!isHan(c)) return esc(c);
+    const x = C.chars[i++];
+    if (x.k === "ok") return esc(c);
+    if (x.k === "miss") return `<span class="h-miss">${esc(c)}<span class="sr"> (oublié)</span></span>`;
+    return `<ruby class="h-${x.k}">${esc(c)}<rt>${esc(x.h)}</rt></ruby><span class="sr"> (${SAY[x.k]} ${esc(x.h)})</span>`;
+  }).join("");
+  const count = k => C.chars.filter(x => x.k === k).length, good = count("ok") + count("same");
+  const dia = e.kind === "dia";
+  h += `<p class="hsk-lbl">${dia ? (e.want.length > 1 ? "La réponse modèle la plus proche, comparée" : "La réponse modèle, comparée") : "Le texte, comparé"}</p><p class="zh hear-cmp" lang="zh-Hans">${marked}</p>`;
+  h += `<p class="hear-score">${esc(frTypo(`${plural(good, "caractère entendu", "caractères entendus")} sur ${C.n}`))}</p>`;
+  const key = [["miss", "h-miss", "oublié"], ["ko", "h-ko", "autre mot (au-dessus : ce que Whisper a écrit)"], ["tone", "h-tone", "même syllabe, autre ton : vérifie ce ton"],
+    ["same", "h-same", "même son, autre caractère : compté juste"]].filter(([k]) => count(k));
+  if (C.x.size) key.push(["", "h-x", "en trop"]);
+  const sample = (k, cls) => (["ko", "tone", "same"].includes(k) ? `<ruby class="zh ${cls}" lang="zh-Hans" aria-hidden="true">字<rt>子</rt></ruby>` : `<span class="zh ${cls}" lang="zh-Hans" aria-hidden="true">字</span>`);
+  if (key.length) h += `<p class="hear-key">${key.map(([k, cls, t]) => `${sample(k, cls)} ${esc(frTypo(t))}`).join(" · ")}</p>`;
+  h += p(dia ? "Une réponse juste avec d’autres mots compte aussi : regarde surtout la première ligne." : "Redire avec tes mots compte aussi : un caractère oublié n’est pas forcément mal prononcé.");
+  return h + note;
+}
 
 /* what is shown */
 const MIC_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
@@ -7181,7 +7398,7 @@ function oralHTML(run, p, it) {
   if (ph === "model") {
     const v = run.ans[p.id];
     h += `<div class="btnrow oral-hear">${oralMine(p.id)}${oralSayBtn(k === "rep" ? it.t.zh : it.m.map(t => t.zh).join(""), "Le modèle")}${chk ? "" : `<button type="button" class="btn small" data-hsk="o-open">Recommencer</button>`}</div>` +
-      `<p class="hsk-lbl">${k === "rep" ? "Le texte" : "Une réponse possible"}</p>${oralModel(it, k)}` + (chk ? `<p class="hsk-verdict ${v === 1 ? "ok" : "ko"}">${v === 1 ? "Réussi" : "À refaire"}</p>` :
+      `<p class="hsk-lbl">${k === "rep" ? "Le texte" : "Une réponse possible"}</p>${oralModel(it, k)}${hearHTML(p.id)}` + (chk ? `<p class="hsk-verdict ${v === 1 ? "ok" : "ko"}">${v === 1 ? "Réussi" : "À refaire"}</p>` :
         `<p class="oral-step">${esc(frTypo(k === "rep" ? "As-tu redit l’essentiel ?" : "As-tu parlé assez longtemps, en suivant une idée ?"))}</p>${oralRate(p.id)}`);
   }
   return h;
@@ -7210,7 +7427,7 @@ function diaHTML(run, p, it, chk) {
   if (ph === "rec" || ph === "saving") h += `<div class="dia-you"><p class="dia-cue big">${hskFr(oral.o.cue)}</p>${oral.text ? oral.o.r.map(t => hskT(t)).join("") : ""}${oralMic()}<div class="btnrow">${btn("o-turndone", "J’ai fini", " primary")}</div></div>`;
   if (ph === "model") {
     const q = oral.log[oral.log.length - 1].me;
-    h += `<div class="dia-you"><p class="hsk-lbl">${oral.o.r.length > 1 ? "Des réponses possibles" : "Une réponse possible"}</p>${oral.o.r.map(t => `<div class="dia-m">${hskT(t)}${oralSayBtn(t.zh, "Écouter")}</div>`).join("")}${oralRate(q)}</div>`;
+    h += `<div class="dia-you"><p class="hsk-lbl">${oral.o.r.length > 1 ? "Des réponses possibles" : "Une réponse possible"}</p>${oral.o.r.map(t => `<div class="dia-m">${hskT(t)}${oralSayBtn(t.zh, "Écouter")}</div>`).join("")}${hearHTML(q)}${oralRate(q)}</div>`;
   }
   return h + `</div><div id="dia-end"></div>`;
 }
@@ -7220,15 +7437,15 @@ function oralBilan(run) {
     const it = hskItem(p);
     if (!it) return "";
     if (p.k !== "dia") return `<div class="oral-item"><p class="hsk-lbl"><span class="zh" lang="zh-Hans">${HSK_PARTS[p.k].zh}</span></p>${p.k === "img" ? oralPic(it) : p.k === "ask" ? `<p class="hsk-zh" lang="zh-Hans">${esc(it.q.zh)}</p>` : ""}` +
-      `<div class="btnrow oral-hear">${oralMine(p.id)}${oralSayBtn(p.k === "rep" ? it.t.zh : it.m.map(t => t.zh).join(""), "Le modèle")}</div><details><summary>${p.k === "rep" ? "Le texte" : "Une réponse possible"}</summary>${oralModel(it, p.k)}</details>${oralRate(p.id, run.ans[p.id])}</div>`;
+      `<div class="btnrow oral-hear">${oralMine(p.id)}${oralSayBtn(p.k === "rep" ? it.t.zh : it.m.map(t => t.zh).join(""), "Le modèle")}</div><details><summary>${p.k === "rep" ? "Le texte" : "Une réponse possible"}</summary>${oralModel(it, p.k)}</details>${hearHTML(p.id)}${oralRate(p.id, run.ans[p.id])}</div>`;
     return `<div class="dia">${oral.log.map((x, n) => (x.them ? diaBubble(x, n, true) :
-      `<div class="dia-r"><div class="dia-b"><span class="dia-cue">${hskFr(x.o.cue)}</span>${oralMine(x.me)}${x.o.r.map(t => `<div class="dia-m">${hskT(t)}</div>`).join("")}${oralRate(x.me, run.ans[x.me])}</div></div>`)).join("")}</div>`;
+      `<div class="dia-r"><div class="dia-b"><span class="dia-cue">${hskFr(x.o.cue)}</span>${oralMine(x.me)}${x.o.r.map(t => `<div class="dia-m">${hskT(t)}</div>`).join("")}${hearHTML(x.me)}${oralRate(x.me, run.ans[x.me])}</div></div>`)).join("")}</div>`;
   };
   return `<p class="oral-step">${esc(frTypo(run.k === "dia" ? "Conversation finie. Réécoute-toi : garde √ si l’autre t’aurait compris." : "Oral fini. Réécoute chaque réponse à côté du modèle."))}</p>${run.pages.map(part).join("")}` +
     `<div class="btnrow"><button type="button" class="btn primary" data-hsk="o-end">Terminer</button></div>`;
 }
 function oralCorrHTML(p, it) {                     // an exercise to see again at the end
-  if (p.k !== "dia") return (p.k === "img" ? oralPic(it) : p.k === "ask" ? hskT(it.q) : "") + `<div class="btnrow oral-hear">${oralMine(p.id)}${oralSayBtn(p.k === "rep" ? it.t.zh : it.m.map(t => t.zh).join(""), "Le modèle")}</div>` + (it.plan ? oralIdeas(it) : "") + oralModel(it, p.k);
+  if (p.k !== "dia") return (p.k === "img" ? oralPic(it) : p.k === "ask" ? hskT(it.q) : "") + `<div class="btnrow oral-hear">${oralMine(p.id)}${oralSayBtn(p.k === "rep" ? it.t.zh : it.m.map(t => t.zh).join(""), "Le modèle")}</div>` + (it.plan ? oralIdeas(it) : "") + oralModel(it, p.k) + hearHTML(p.id);
   let j = -1;
   return `<div class="dia">${it.tours.map(t => (!t.o ? `<div class="dia-l"><div class="dia-b"><div class="dia-t">${hskT(t)}</div></div></div>` : (j++, t.o.map(o =>
     `<div class="dia-r"><div class="dia-b"><span class="dia-cue">${hskFr(o.cue)}</span>${o.r.map(r => `<div class="dia-m">${hskT(r)}</div>`).join("")}</div></div>${(o.then || []).map(l => `<div class="dia-l"><div class="dia-b"><div class="dia-t">${hskT(l)}</div></div></div>`).join("")}`).join("")))).join("")}</div>`;
@@ -7271,7 +7488,9 @@ function hskPartRow(k, seen, sub = S => (S.n ? `${S.good} sur ${S.n} réussis` :
 const hskSeg = (key, opts, val) => `<div class="seg opt" role="radiogroup" aria-labelledby="lbl-${key}">${opts.map(([v, t]) => `<button type="button" role="radio" data-${key}="${v}" aria-checked="${val === v}">${t}</button>`).join("")}</div>`;   // (its label: #lbl-key)
 function oralHomeHTML(seen) {
   const dias = (HSK && HSK.dia) || [];
-  return `<div class="section"><h2>HSK 4 (3.0) : oral</h2><p class="explain" style="margin:0 0 10px">${esc(frTypo("Tu parles, l’appli t’enregistre, puis tu te réécoutes à côté d’un modèle et tu juges toi-même. Ta voix reste sur l’appareil, le temps de l’exercice."))}</p>` +
+  return `<div class="section"><h2>HSK 4 (3.0) : oral</h2><p class="explain" style="margin:0 0 10px">${esc(frTypo("Tu parles, l’appli t’enregistre, puis tu te réécoutes à côté d’un modèle et tu juges toi-même. " + (state.settings.hskHear && syncOn()
+      ? "Avec du réseau, chaque enregistrement part aussi sur le serveur de synchronisation, où Whisper l’écrit en caractères : tu vois ce qu’il a compris (Réglages › Vérifier ma prononciation en ligne)."
+      : "Ta voix reste sur l’appareil, le temps de l’exercice.")))}</p>` +
     `<ul class="hsk-parts">${HSK_PARTS.oral.mock.map(k => hskPartRow(k, seen)).join("")}</ul><div class="btnrow"><button type="button" class="btn" data-part="oral"${dias.length ? "" : " disabled"}>Oral blanc (environ 20 min)</button></div></div>` +
     `<div class="section"><h2>Conversations</h2><p class="explain" id="lbl-talk" style="margin:0 0 10px">${esc(frTypo("L’appli joue l’autre personne, tu lui réponds de vive voix. Pas à pas : tu compares ta réponse à un modèle à chaque fois. D’une traite : comme une vraie conversation, le micro suit tout seul et tu te réécoutes à la fin."))}</p>` +
     hskSeg("talk", [["pas", "Pas à pas"], ["suite", "D’une traite"]], state.settings.hskTalk) +
@@ -8575,6 +8794,11 @@ function init() {
     if (a === "stop-yes") { writeSyncCfg(null); writeBase(0, null); clearTimeout(syncTimer); syncTimer = 0; syncDirtyAt = 0; renderSettings(); toast("Synchronisation arrêtée sur cet appareil"); }
   });
   $("#sw-auto").addEventListener("click", () => { state.settings.autoAudio = !state.settings.autoAudio; save(); renderSettings(); });
+  $("#sw-hear").addEventListener("click", () => {
+    if (!syncOn()) return;
+    state.settings.hskHear = !state.settings.hskHear; save(); renderHear();
+    if (state.settings.hskHear) toast("Prononciation vérifiée en ligne : ce que Whisper a compris s’affiche sous le modèle, après chaque enregistrement de l’oral.", 4000);
+  });
   // Affichage: a choice (data-look on its group, data-v on its button) or a switch (data-look on it)
   $("#view-display").addEventListener("click", e => {
     const b = e.target.closest("[data-look] [data-v], .switch[data-look]"); if (!b) return;
