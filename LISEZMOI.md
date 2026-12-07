@@ -550,6 +550,29 @@ le pinyin, un mot, l’ordre des traits, le modèle, trois cases à repasser et 
 ratés ou un niveau (ceux que tu n’as pas encore réussis d’abord), puis combien. Le plus simple est
 d’imprimer depuis l’ordinateur (ou « Enregistrer au format PDF »).
 
+**HSK 4 (3.0) : dictée** : la voix de l’appareil dit une phrase, tu l’écris : l’écoute et l’écriture à la
+fois. Les phrases sont les exemples des mots des listes HSK 3.0 (niveaux 1 à 4), de 5 à 14 caractères, chacune
+rangée au niveau de son mot : choisis un niveau ou **Tous les niveaux**. Une série de dix, les phrases jamais
+faites d’abord, puis celles ratées la dernière fois ; chaque niveau compte les phrases réussies. La phrase est
+dite quand la page s’ouvre ; **Réécouter** la redit, trois fois au plus, et **Plus lent** la fait dire plus
+lentement (le choix reste). Deux façons d’écrire, à choisir sur l’accueil (chaque appareil garde la sienne) :
+
+- **À la main** : la phrase en cases. Les caractères à savoir écrire jusqu’au niveau choisi (ceux de « écrire à
+  la main », niveaux 1 et 2 au moins) sont des cases vides, les autres et la ponctuation sont donnés. Touche une
+  case (ou **Case suivante**) et écris son caractère dans le grand carré ; ton dessin s’affiche dans sa case.
+  **Vérifier** juge chaque caractère comme « écrire à la main » ; la correction montre chaque caractère raté à
+  côté de son modèle, et **Compter juste** corrige l’appli quand elle se trompe.
+- **En pinyin** : toute la phrase avec les tons, en chiffres (`wo3 hen3 hao3`, `lv4` pour lǜ, rien ou 5 pour le
+  ton neutre, `na3r` pour 哪儿, syllabes collées ou non) ou avec les accents ; ce que tu tapes s’affiche en pinyin
+  dessous. **Entrée** ou **Vérifier** compare syllabe par syllabe avec le pinyin de la phrase, écrit comme dans les
+  manuels : 一 et 不 avec leur ton réel (yí ge, bú shì), ton neutre sans accent, 儿 collé. Chaque faute est nommée
+  (ton faux, autre syllabe, syllabe oubliée ou en trop), avec la règle quand elle sert (一, 不, ton neutre, deux
+  3e tons de suite).
+
+La correction donne la phrase en caractères, son pinyin et sa traduction, les fautes soulignées (en vagues : le
+ton seulement). Sans voix chinoise sur l’appareil, pas de dictée : l’appli le dit et propose les caractères à la
+main ou les phrases d’après une image.
+
 **HSK 4 (3.0) : grammaire** : tous les points de grammaire du programme (p. 392 à 394) en 43 fiches, rangées par
 famille : relier deux idées, construire la phrase, après le verbe, adverbes, prépositions et mots de l’écrit, nombres
 et mesures, tournures de l’oral. Chaque fiche donne le schéma, la règle, des exemples à écouter et des fautes à
