@@ -705,6 +705,18 @@ phrase, la phrase lue surlignée ; **Arrêter**). Sous le texte, les questions d
 avec leur pinyin et leur traduction (elles ne comptent pas dans les résultats), puis **Texte suivant**. Au clavier :
 Tab jusqu’au texte, les flèches de mot en mot, Entrée ouvre la bulle.
 
+**Lire à voix haute** (au-dessus du texte, s’il y a un micro) : tu lis le texte toi-même, phrase par phrase. La phrase
+à lire est soulignée et le micro s’ouvre ; lis-la, puis touche **Phrase suivante** : elle est gardée et la suivante
+s’enregistre aussitôt (**J’ai fini** après la dernière). Le panneau reste en bas de l’écran pendant la lecture.
+**Pause** arrête l’enregistrement en cours (rien n’est gardé de cette phrase) ; **Continuer** la reprend. Le micro
+s’arrête aussi si rien n’est dit pendant 9 secondes, si tu touches **Écouter**, ouvres une fiche, changes d’onglet ou
+quittes l’appli. Sous chaque phrase lue : **Ma voix** (ton enregistrement), **Le modèle** (la voix de l’appareil) et
+**Relire** (cette phrase seule ; la lecture reprend ensuite là où elle était). Avec **Vérifier ma prononciation en ligne**
+(plus bas), chaque phrase part aussi chez Whisper : sous elle, « √ Tout compris », ou la phrase marquée comme pour l’oral
+(caractères oubliés, autres mots) avec ce que Whisper a écrit et le compte ; à la fin, ce qu’il a compris de tout le
+texte et les phrases à relire (touche-en une : tu arrives sur son **Relire**). Les enregistrements restent en mémoire,
+jamais enregistrés : ils sont oubliés quand tu quittes le texte.
+
 **HSK 4 (3.0) : écriture** : les deux parties de l’examen. Choisis **Sur papier** (comme à l’examen : l’appli
 donne le sujet et le temps, l’écran reste allumé) ou **Dans l’appli** (tu tapes, ou tu écris au doigt avec le clavier
 manuscrit de l’iPhone).
@@ -759,7 +771,7 @@ réécoutes tout à la fin. **Arrêter** montre ce que tu as déjà dit.
 
 **Vérifier ma prononciation en ligne** (Réglages › Synchroniser les appareils, coupé au départ ; il
 demande un code commun et du réseau). Après chaque enregistrement de l’oral (texte redit, image,
-question, réplique d’une conversation), l’appli l’envoie au serveur de synchronisation, sur le compte
+question, réplique d’une conversation) et chaque phrase lue à voix haute (Pratique › Lectures), l’appli l’envoie au serveur de synchronisation, sur le compte
 Cloudflare de Guillaume, où **Whisper** (la reconnaissance vocale d’OpenAI, que Cloudflare fait tourner)
 l’écrit en caractères ; l’enregistrement n’y est pas gardé. Sous le modèle s’affiche alors **Ce que
 Whisper a compris**, puis le texte attendu (pour une réplique : la réponse modèle la plus proche),

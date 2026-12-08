@@ -1057,6 +1057,175 @@ def hearing(p, errors):
         srv.terminate()
 
 
+def al_rec(page, s=None):
+    """« Lire à voix haute »: the sentence marked (s) recorded, a voice heard (a tone of the fake microphone)."""
+    page.wait_for_function("(s) => rd.al && rd.al.ph === 'rec' && (s === null || rd.al.s === s)", arg=s, timeout=10000)
+    page.wait_for_function("() => parseFloat(((document.querySelector('#oral-lv') || {}).style || { transform: '' }).transform.match(/[0-9.]+/) || [0]) > 0.1", timeout=10000)
+    page.wait_for_timeout(700)
+
+
+def aloud(p, errors):
+    """Pratique › Lectures, « Lire à voix haute »: a text read sentence by sentence into the fake microphone, each sentence kept and
+    sent to the fake Whisper of the local server (or not, the setting off), what it understood under each sentence, « Pause »,
+    « Relire » one sentence alone, the summary at the end, « Ma voix », « Le modèle », the recording stopped by another tab, all
+    forgotten with the text, the microphone refused."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from test_sync import start_server
+    srv, SURL = start_server()
+    wav = os.path.join(SORTIE, "voix.wav")
+    speech_wav(wav)
+    site = fresh_copy("site-hsk-voixhaute")
+    httpd, url = serve(site)
+    browser = p.chromium.launch(args=["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", "--use-file-for-fake-audio-capture=" + wav])
+    mine = []                                       # (the server's 501, without Workers AI, is expected)
+    ctx, page = new_page(browser, mine)
+    ctx.add_init_script(VOICE)
+    panel = lambda: nb(page.inner_text("#rd-alp"))
+    try:
+        page.goto(url)
+        wait_ready(page)
+        print("Pratique: reading aloud")
+        page.evaluate("""async (u) => { writeSyncCfg({ url: u, code: 'test-voix-haute', key: await sha256('xingyinyi:testvoixhaute'), at: 0, err: '', listsAt: 0, listsH: '' });
+            for (let i = 0; i < 200 && syncBusy; i++) await new Promise(r => setTimeout(r, 50)); await syncNow(true); }""", SURL)
+        page.evaluate("() => { const s = mic.start; mic.start = function (...a) { window.__micopt = a[3] || {}; return s.apply(this, a); }; }")
+        open_hsk(page, "lec")
+        check("Lire à voix haute" in nb(page.inner_text("#hsk-home")), "the home says the texts can be read aloud")
+        page.click('[data-rd-g="r3"]')
+        page.wait_for_selector("#hsk-read .rd-list")
+        tid = page.evaluate("""() => { for (const it of rdPool('r3')) { rdGo('r3', it.id); const L = alList();
+            if (L.length >= 3 && L.length <= 4 && L.every(s => !/\\d/.test(rd.sents[s].zh)) && L.slice(0, 2).every(s => [...rd.sents[s].zh].filter(isHan).length >= 6)) return it.id; } return null; }""")
+        check(tid, "a text of three or four sentences")
+        page.click('#hsk-read [data-rd="list"]')
+        page.click('#hsk-read .rd-list [data-rd-id="%s"]' % tid)
+        page.wait_for_selector("#rd-text .rw")
+        sents = page.evaluate("() => alList().map(s => [s, rd.sents[s].zh])")
+        n, S = len(sents), [s for s, _ in sents]
+        size = lambda z: sum(1 for c in z if han(c))
+        check(page.locator('#hsk-read [data-rd="al"]').count() == 1 and page.is_hidden("#rd-alp") and page.locator("#rd-text .rd-al:not(:empty)").count() == 0,
+              "« Lire à voix haute »: its button, nothing else yet")
+
+        print("  without Whisper")
+        page.click('#hsk-read [data-rd="al"]')
+        al_rec(page, S[0])
+        st = page.evaluate("() => [document.querySelector('#rd-text .rs.al-now').dataset.s, window.__micopt.pcm]")
+        check(st == [str(S[0]), False] and "Phrase 1 sur %d" % n in panel() and page.get_attribute('#hsk-read [data-rd="al"]', "aria-pressed") == "true",
+              "the first sentence marked and recorded; Whisper off: the samples not gathered", st)
+        no_overflow(page, "reading aloud, a sentence recorded")
+        shot(page, "lecture-voix-haute-enregistre")
+        page.click('#rd-alp [data-rd="al-next"]')
+        al_rec(page, S[1])
+        under = nb(page.inner_text('[data-al="%d"]' % S[0]))
+        check(page.locator('[data-al="%d"] [data-rd="al-mine"]' % S[0]).count() == 1 and "Whisper" not in under and whisper(SURL)["calls"] == 0 and "Phrase 2 sur %d" % n in panel(),
+              "« Phrase suivante »: the sentence kept (« Ma voix »), nothing sent, the next one recorded at once", under)
+        page.click('#rd-alp [data-rd="al-pause"]')
+        page.wait_for_function("() => rd.al.ph === 'idle'")
+        check(page.evaluate("() => !mic.stream") and "En pause" in panel() and "Vérifier ma prononciation en ligne" in panel() and "Continuer" in panel(),
+              "« Pause »: the microphone released; how to have Whisper check the reading", panel())
+        page.click('#rd-alp [data-rd="al-close"]')
+        check(page.is_hidden("#rd-alp") and page.locator("#rd-text .rs.al-now").count() == 0 and page.evaluate("() => document.activeElement.dataset.rd") == "al",
+              "« Fermer »: the panel hidden, the focus back on its button")
+
+        print("  Whisper")
+        page.evaluate("() => { state.settings.hskHear = true; save(); }")
+        page.click('#hsk-read [data-rd="list"]')
+        page.click('#hsk-read .rd-list [data-rd-id="%s"]' % tid)
+        page.wait_for_selector("#rd-text .rw")
+        check(page.locator("#rd-text .rd-al:not(:empty)").count() == 0, "the text opened again: its recordings forgotten")
+        whisper(SURL, text=sents[0][1])
+        page.click('#hsk-read [data-rd="al"]')
+        al_rec(page, S[0])
+        check(page.evaluate("() => window.__micopt.pcm") is True, "Whisper on: the samples gathered")
+        page.click('#rd-alp [data-rd="al-next"]')
+        page.wait_for_selector('[data-al="%d"] .al-ok' % S[0])
+        check("Tout compris" in nb(page.inner_text('[data-al="%d"]' % S[0])), "a sentence read right: « Tout compris »")
+        z1 = sents[1][1]
+        hz = [i for i, c in enumerate(z1) if han(c)]
+        whisper(SURL, text=z1[:hz[1]] + z1[hz[2]:hz[3]] + "龘" + z1[hz[3] + 1:])   # a character left out, another heard as 龘
+        al_rec(page, S[1])
+        page.click('#rd-alp [data-rd="al-next"]')
+        el = '[data-al="%d"]' % S[1]
+        page.wait_for_selector(el + " .hear-cmp")
+        txt, m = nb(page.inner_text(el)), size(z1)
+        marks = [page.locator(el + " .hear-cmp .h-miss").count(), page.locator(el + " .hear-cmp ruby.h-ko").count()]
+        check(marks == [1, 1] and "龘" in page.inner_text(el + " ruby.h-ko rt") and "%d caractères compris sur %d" % (m - 2, m) in txt and "Whisper a écrit" in txt,
+              "a sentence with two mistakes: the character left out, the one heard as another, what Whisper wrote, the count", (marks, txt[:200]))
+        s2 = S[2]
+        al_rec(page, s2)
+        whisper(SURL, text=z1)
+        page.click('[data-rd="al-one"][data-s="%d"]' % S[1])   # « Relire » while the next one is recorded
+        al_rec(page, S[1])
+        check("relue seule" in panel() and "J’ai fini" in panel() and "Annuler" in panel(), "« Relire »: that sentence alone", panel())
+        page.click('#rd-alp [data-rd="al-next"]')
+        page.wait_for_selector(el + " .al-ok")
+        check(page.evaluate("() => [rd.al.s, rd.al.ph]") == [s2, "idle"] and "En pause" in panel() and page.locator(el + " .hear-cmp").count() == 0,
+              "read again right: « Tout compris »; the reading waits where it was", page.evaluate("() => [rd.al.s, rd.al.ph]"))
+        page.click('#rd-alp [data-rd="al-go"]')
+        good = size(sents[0][1]) + m
+        for k, (s, z) in enumerate(sents[2:]):
+            last = k == n - 3
+            hz = [i for i, c in enumerate(z) if han(c)]
+            whisper(SURL, text=z[:hz[0]] + z[hz[0] + 1:] if last else z)
+            good += size(z) - (1 if last else 0)
+            al_rec(page, s)
+            if last:
+                check("J’ai fini" in panel(), "the last sentence: « J’ai fini »")
+            page.click('#rd-alp [data-rd="al-next"]')
+        page.wait_for_selector("#rd-alp.end #al-sum")
+        page.wait_for_function("() => !document.querySelector('#al-sum').textContent.includes('écoute encore')")
+        tot = sum(size(z) for _, z in sents)
+        summ = panel()
+        check("Texte lu jusqu’au bout" in summ and "Whisper a compris %d caractères sur %d" % (good, tot) in summ and "À relire" in summ
+              and page.locator('#al-sum [data-rd="al-see"]').count() == 1 and "oublié" in summ, "the end: what Whisper understood of the whole text, the sentence to read again, the key", summ[:300])
+        check(page.locator("#rd-text .rs.al-now").count() == 0 and page.evaluate("() => !mic.stream") and page.locator('#rd-text [data-rd="al-mine"]').count() == n,
+              "nothing marked, the microphone released, each sentence with « Ma voix »")
+        w = whisper(SURL)
+        check(w["calls"] == n + 1 and (w["last"] or {}).get("language") == "zh" and (w["last"] or {}).get("rate") == 16000, "each recording sent, Chinese asked", w)
+        page.click('#al-sum [data-rd="al-see"]')
+        check(page.evaluate("() => document.activeElement.dataset.rd + ':' + document.activeElement.dataset.s") == "al-one:%d" % S[-1], "« phrase n »: the focus on its « Relire »")
+        page.click('[data-rd="al-mine"][data-s="%d"]' % S[0])
+        check(page.evaluate("() => !!oral.audio && oral.audio.src.startsWith('blob:')"), "« Ma voix »: the recording heard")
+        page.evaluate("() => { __said.length = 0; }")
+        page.click('[data-rd="al-model"][data-s="%d"]' % S[1])
+        page.wait_for_function("() => __said.length > 0")
+        check(page.evaluate("() => __said[0].text") == z1 and page.evaluate("() => !oral.audio"), "« Le modèle »: the sentence said by the voice, the recording stopped")
+        page.wait_for_function("() => !rd.playing && !document.querySelector('#rd-text .rs.on')")
+        no_overflow(page, "reading aloud, the end")
+        check(page.evaluate(CONTRAST, ".rd-al .hear-note, .rd-al .al-said, .rd-al rt, #rd-alp .hear-note, #rd-alp .al-num, #rd-alp .hear-score") == [], "readable in every theme")
+        shot(page, "lecture-voix-haute")
+        page.locator("#rd-alp").screenshot(path=os.path.join(SORTIE, "captures", "lecture-voix-haute-bilan.png"))
+        page.evaluate("() => { const r = document.documentElement; r.dataset.theme = 'dark'; r.dataset.mode = 'dark'; }")
+        page.locator('[data-al="%d"]' % S[-1]).scroll_into_view_if_needed()
+        shot(page, "lecture-voix-haute-sombre")
+        page.evaluate("() => applyLook(state.settings)")
+
+        print("  errors, leaving")
+        whisper(SURL, off=True)
+        page.click('#rd-alp [data-rd="al-again"]')
+        al_rec(page, S[0])
+        page.click('#rd-alp [data-rd="al-next"]')
+        page.wait_for_function("(s) => document.querySelector(`[data-al=\"${s}\"]`).textContent.includes('Pas vérifiée')", arg=S[0])
+        check("liaison Workers AI" in nb(page.inner_text('[data-al="%d"]' % S[0])), "no Workers AI: the sentence not checked, said so")
+        al_rec(page, S[1])
+        page.click('.tab[data-view="study"]')
+        check(page.evaluate("() => !mic.stream && rd.al.ph === 'idle'"), "another tab: the recording stopped, the reading waits")
+        open_hsk(page, "lec")
+        check("En pause" in panel(), "back: still there, waiting", panel())
+        page.click('#hsk-read [data-rd="list"]')
+        check(page.evaluate("() => !rd.al && !rd.takes.size && !rd.heard.size && !mic.stream"), "the text left: its recordings forgotten")
+        page.click('#hsk-read .rd-list [data-rd-id="%s"]' % tid)
+        page.wait_for_selector("#rd-text .rw")
+        page.evaluate("() => { " + NO_MIC + " }")
+        page.click('#hsk-read [data-rd="al"]')
+        page.wait_for_function("() => rd.al && rd.al.ph === 'idle' && rd.al.noMic")
+        check("Micro refusé" in panel(), "the microphone refused: said so", panel())
+    finally:
+        errors.extend(e for e in mine if not re.search(r"501|Not Implemented", e))
+        ctx.close()
+        browser.close()
+        httpd.shutdown()
+        srv.terminate()
+
+
 RIGHT = ["我想喝一点儿热水。", "下午我去公园，和朋友一起打球。", "星期二只有一节课。", "周二本来要开会。", "他老是很忙。", "他真是很聪明。", "我喜欢安静的工作环境。", "这是一个奇怪的问题。",
          "谢谢你热情的帮助。", "吃饭得用筷子。", "他说的很好，我同意。", "一个月同学们都很忙。", "他不但没有生气，反而笑了。", "房租占的比重很大。", "他比我高很多。", "最重要的是很努力。", "这件事不有趣吗？",
          "我们见面以后去吃饭。", "我八点三十分到，3.5公里。", "他是很好的老师。", "虽然很累，却很高兴。", "我认识小李，和他很熟。", "他高兴的时候喜欢唱歌。", "这个星期二本书都没看。"]
@@ -3050,6 +3219,7 @@ def main():
         dictation(browser, errors)
         speaking(p, errors)
         hearing(p, errors)
+        aloud(p, errors)
         writing(browser, errors)
         grammar(browser, errors)
         words(browser, errors)

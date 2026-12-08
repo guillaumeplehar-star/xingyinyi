@@ -662,6 +662,29 @@ input[type=range]{width:120px;accent-color:var(--accent)}
 .rd-here{margin:2px 0 6px;font-size:calc(16px * var(--tz,1));line-height:1.4}
 .rd-here b{color:var(--accent)}
 .rd-sent{margin:8px 0 0;padding:6px 9px;border-radius:10px;background:var(--bg);font-size:calc(14px * var(--tz,1));line-height:1.4}
+/* « Lire à voix haute »: the sentence to read (.rs.al-now), what Whisper understood under each sentence read (.rd-al), the
+   panel kept at the bottom of the screen while the text is read (.rd-alp; at the end, in its place under the text) */
+.rs.al-now :is(.rw,.rx){background:var(--bg);box-shadow:inset 0 -3px 0 var(--accent)}
+.rd-al.hear{display:block;margin:4px 0 12px;font-family:var(--ui);font-size:calc(14px * var(--tz,1));line-height:1.45;color:var(--ink)}
+.rd-al:empty{display:none}
+.rd-al .hear-cmp,.rd-al .al-said{display:block}
+.rd-al .al-said{margin:2px 0 0;font-size:calc(13px * var(--tz,1));color:var(--pencil)}
+.rd-al .al-said .zh{font-size:calc(16px * var(--tz,1));color:var(--ink)}
+.rd-al .hear-note{display:block}
+.al-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:6px 0 0}
+.al-row > b{margin-right:4px;font-size:calc(14px * var(--tz,1))}
+.al-row .btn,.al-bad .btn{min-height:36px;padding:5px 10px;font-size:calc(13px * var(--tz,1))}
+.al-row .btn svg{width:16px;height:16px}
+.al-ok{color:var(--accent)}
+.rd-alp{position:sticky;bottom:8px;z-index:6;margin:0 0 12px;padding:10px 12px;border:1.5px solid var(--rule);border-radius:14px;
+  background:var(--page);box-shadow:0 -4px 18px var(--shadow)}
+.rd-alp.end{position:static;box-shadow:none}
+.rd-alp p{margin:0 0 8px}
+.rd-alp .al-num{font-size:calc(15px * var(--tz,1))}
+.rd-alp .oral-lv{margin:0 0 8px}
+.rd-alp .btnrow{margin:0}
+.rd-alp .btn svg{width:18px;height:18px}
+.al-bad{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
 .rd-list .rd-first{display:block;font-size:calc(18px * var(--tz,1));line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
 .rd-list .rd-lu{color:var(--accent)}
 .rd-pop{position:fixed;z-index:15;top:0;left:0;width:340px;overflow-y:auto;overscroll-behavior:contain;background:var(--page);color:var(--ink);
@@ -1558,7 +1581,7 @@ const SYLL = new Set(("chuang shuang zhuang biang chang cheng chong chuai chuan 
 const LEGACY = ["阿姨","啊","矮","爱好","安静","把","班","搬","办法","办公室","半","帮忙","包","饱","北方","被","鼻子","比较","比赛","笔记本","必须","变化","别人","冰箱","不但","而且","菜单","参加","草","层","差","超市","衬衫","成绩","城市","迟到","除了","船","春","词典","聪明","打扫","打算","带","担心","蛋糕","当然","地","灯","地方","地铁","地图","电梯","电子邮件","东","冬","动物","短","段","锻炼","多么","饿","耳朵","发","发烧","发现","方便","放","放心","分","附近","复习","干净","感冒","感兴趣","刚才","个子","根据","跟","更","公斤","公园","故事","刮风","关","关系","关心","关于","国家","过","过去","还是","害怕","黑板","后来","护照","花","画","坏","欢迎","还","环境","换","黄河","回答","会议","或者","几乎","机会","极","记得","季节","检查","简单","见面","健康","讲","教","角","脚","接","街道","节目","节日","结婚","结束","解决","借","经常","经过","经理","久","旧","句子","决定","可爱","渴","刻","客人","空调","口","哭","裤子","筷子","蓝","老","离开","礼物","历史","脸","练习","辆","聊天","了解","邻居","留学","楼","绿","马","马上","满意","帽子","米","面包","明白","拿","奶奶","南","难","难过","年级","年轻","鸟","努力","爬山","盘子","胖","皮鞋","啤酒","瓶子","其实","其他","奇怪","骑","起飞","起来","清楚","请假","秋","裙子","然后","热情","认为","认真","容易","如果","伞","上网","生气","声音","世界","试","瘦","叔叔","舒服","树","数学","刷牙","双","水平","司机","太阳","特别","疼","提高","体育","甜","条","同事","同意","头发","突然","图书馆","腿","完成","碗","万","忘记","为","为了","位","文化","西","习惯","洗手间","洗澡","夏","先","相信","香蕉","向","像","小心","校长","新闻","新鲜","信用卡","行李箱","熊猫","需要","选择","要求","爷爷","一般","一边","一定","一共","一会儿","一样","一直","以前","音乐","银行","饮料","应该","影响","用","游戏","有名","又","遇到","元","愿意","月亮","越","站","张","长","着急","照顾","照片","照相机","只","只有","才","中间","中文","终于","种","重要","周末","主要","注意","自己","自行车","总是","嘴","最后","最近","作业"];
 const IS_PWA = true;
 const XH = 0.5078;
-const BUILD = "8 décembre 2026 à 20 h 22";
+const BUILD = "8 décembre 2026 à 22 h 30";
 
 /* ---------- utilities ---------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -3901,7 +3924,7 @@ function setLook(ch) {
 /* ---------- sheet ---------- */
 // beside: the word whose sheet this is, kept beside the list where the window has the room (Mots on a computer)
 function openSheet(title, html, onOpen, plain, beside) {
-  tonesQuiet(); tonesForget();                        // (a recording of the sheet before)
+  tonesQuiet(); tonesForget(); alQuiet();             // (a recording of the sheet before, a text read aloud)
   const h = $("#sheet-title");
   h.textContent = title;
   h.classList.toggle("plain", !!plain);
@@ -5406,7 +5429,7 @@ function renderHear() {                           // Réglages › Vérifier ma 
   sw.disabled = !on;
   sw.setAttribute("aria-checked", String(on && !!state.settings.hskHear));
   $("#hear-info").textContent = frTypo((on ? "" : "Demande un code commun (ci-dessus). ") +
-    "Oral du HSK 4 : chaque enregistrement part aussi, avec du réseau, sur le serveur de synchronisation, chez Cloudflare (le compte de Guillaume). Whisper l’écrit en caractères, puis il est oublié ; l’appli montre ce qu’il a compris à côté du texte attendu. Whisper juge si tu es compris, pas tes tons.");
+    "Oral du HSK 4 et lecture à voix haute des Lectures : chaque enregistrement part aussi, avec du réseau, sur le serveur de synchronisation, chez Cloudflare (le compte de Guillaume). Whisper l’écrit en caractères, puis il est oublié ; l’appli montre ce qu’il a compris à côté du texte attendu. Whisper juge si tu es compris, pas tes tons.");
 }
 function renderSync() {
   const box = $("#sync-box"), c = syncCfg();
@@ -6460,7 +6483,7 @@ function hskResume() {
 function hskSaved() { clearTimeout(hsk.typed); hsk.typed = 0; state.hskRun.at = Date.now(); save(true); }   // (a text typed, waiting: saved with it)
 const hskKeepSoon = () => { clearTimeout(hsk.typed); hsk.typed = setTimeout(hskKeep, 800); };   // a text typed, a drawing: saved 800 ms after the last change
 function hskKeep() { if (!hsk.typed) return; clearTimeout(hsk.typed); hsk.typed = 0; if (state.hskRun && !state.hskRun.done) hskSaved(); }   // ... or now
-function hskQuiet() { hsk.tok++; hsk.more = null; clearTimeout(hsk.timer); clearInterval(hsk.clock); hsk.clock = 0; hskSilence(); oralStop(); wriStop(); }
+function hskQuiet() { hsk.tok++; hsk.more = null; clearTimeout(hsk.timer); clearInterval(hsk.clock); hsk.clock = 0; hskSilence(); oralStop(); wriStop(); alQuiet(); }
 function hskGo(d) {
   const run = state.hskRun, j = run.i + d;
   if (!wriMock(run)) run.shown = false;            // (the model of the page left)
@@ -7465,9 +7488,8 @@ function oralCut() {
   oral.phase = "bilan"; oralAll(R.run); hskSaved(); renderHskPage(true, true);
   return true;
 }
-function oralPlay(q, btn) {                        // a recording heard again
-  const t = oral.takes.get(q);
-  if (!t) return;
+function oralPlay(q, btn) { const t = oral.takes.get(q); if (t) takePlay(t, btn); }
+function takePlay(t, btn) {                        // a recording heard again (its button: .oral-mine)
   hsk.tok++; hskSilence();
   if (oral.audio) { try { oral.audio.pause(); } catch (e) {} }
   const a = oral.audio = new Audio(t.url);
@@ -7547,20 +7569,21 @@ const HEAR_RATE = 16000, HEAR_MAX = 125;          // Hz; seconds sent at most (t
 const HEAR_ERRORS = { 403: "le serveur ne connaît pas encore ce code : synchronise d’abord",
   404: SERVER_OLD, 405: SERVER_OLD, 413: "enregistrement trop long", 501: "le serveur n’a pas la liaison Workers AI (LISEZMOI, section 7.4)" };
 const hearOn = () => !!state.settings.hskHear && syncOn() && navigator.onLine !== false;
-function hearSend(q, t, want, kind) {
-  // a recording to Whisper, if the setting allows it (want: the texts expected, kind: "rep", "dia" or another part); its
-  // samples dropped in any case (heavy: two minutes, 20 Mo)
+function hearSend(q, t, want, kind, M = oral.heard, show = hearShow) {
+  // a recording to Whisper, if the setting allows it (want: the texts expected, kind: "rep", "dia", "lu" (a sentence read
+  // aloud) or another part; M: where its answer goes, show(q): drawn once it is there); its samples dropped in any case
+  // (heavy: two minutes, 20 Mo)
   const pcm = t && t.pcm, cfg = syncCfg();
   if (t) t.pcm = null;
-  oral.heard.delete(q);
+  M.delete(q);
   if (!pcm || !cfg || !hearOn()) return;
   const e = { st: "wait", text: "", err: "", want: want.filter(w => w && w.zh), kind, cmp: null };
-  oral.heard.set(q, e);
-  const done = () => { if (oral.heard.get(q) === e) hearShow(q); };
+  M.set(q, e);
+  const done = () => { if (M.get(q) === e) show(q); };
   setTimeout(async () => {                         // (the page drawn first)
     let wav = null;
     try { wav = hearWav(pcm); } catch (x) {}
-    if (oral.heard.get(q) !== e) return;
+    if (M.get(q) !== e) return;
     if (!wav) { e.st = "err"; e.err = "rien d’assez fort dans l’enregistrement"; done(); return; }
     try { e.text = (await hearCall(cfg, wav)).text; e.st = "ok"; }
     catch (x) { e.st = "err"; e.err = x.message; }
@@ -7675,37 +7698,47 @@ function hearCmp(text, want) {
 }
 const hearHTML = q => (oral.heard.has(q) ? `<div class="hear" data-hear="${esc(q)}" aria-live="polite">${hearInner(q)}</div>` : "");
 function hearShow(q) { for (const el of $$("[data-hear]")) if (el.dataset.hear === q) el.innerHTML = hearInner(q); }
-function hearInner(q) {
-  const e = oral.heard.get(q);
-  if (!e) return "";
-  const p = t => `<p class="hear-note">${esc(frTypo(t))}</p>`;
-  if (e.st === "wait") return p("Whisper écoute ton enregistrement…");
-  if (e.st === "err") return p(`Vérification en ligne impossible : ${e.err}. Juge-toi comme d’habitude.`);
-  const note = p("Whisper dit si tu es compris, pas si tes tons sont justes : il écrit le mot le plus probable, même avec un ton faux. Pour les tons, « Dire » sur la face 音 d’une carte (Tes tons).");
-  let h = `<p class="hsk-lbl">Ce que Whisper a compris</p>`;
-  if (!e.text) return h + p("Rien de compris : parle plus près du micro, un peu plus fort.") + note;
-  const C = e.want.length ? e.cmp || (e.cmp = hearCmp(e.text, e.want)) : null;
-  if (!C) return h + `<p class="zh" lang="zh-Hans">${esc(e.text)}</p>` + note;
+const HEAR_NOTE = "Whisper dit si tu es compris, pas si tes tons sont justes : il écrit le mot le plus probable, même avec un ton faux. Pour les tons, « Dire » sur la face 音 d’une carte (Tes tons).";
+const hearOf = e => (e.want.length ? e.cmp || (e.cmp = hearCmp(e.text, e.want)) : null);   // the comparison of an answer (kept)
+const hearGood = C => C.chars.filter(x => x.k === "ok" || x.k === "same").length;   // its characters understood
+function hearSaidHTML(C) {                         // what Whisper wrote, the characters in excess struck
   let j = 0;
-  h += `<p class="zh hear-said" lang="zh-Hans">${[...C.said].map(c => (isHan(c) && C.x.has(j++) ? `<span class="h-x">${esc(c)}<span class="sr"> (en trop)</span></span>` : esc(c))).join("")}</p>`;
+  return [...C.said].map(c => (isHan(c) && C.x.has(j++) ? `<span class="h-x">${esc(c)}<span class="sr"> (en trop)</span></span>` : esc(c))).join("");
+}
+function hearMarkHTML(C) {                         // the text expected, marked: left out, another word (what was heard above it)…
   const SAY = { miss: "oublié", ko: "entendu", tone: "entendu, même syllabe, autre ton :", same: "entendu, même son :" };
   let i = 0;
-  const marked = [...C.zh].map(c => {
+  return [...C.zh].map(c => {
     if (!isHan(c)) return esc(c);
     const x = C.chars[i++];
     if (x.k === "ok") return esc(c);
     if (x.k === "miss") return `<span class="h-miss">${esc(c)}<span class="sr"> (oublié)</span></span>`;
     return `<ruby class="h-${x.k}">${esc(c)}<rt>${esc(x.h)}</rt></ruby><span class="sr"> (${SAY[x.k]} ${esc(x.h)})</span>`;
   }).join("");
-  const count = k => C.chars.filter(x => x.k === k).length, good = count("ok") + count("same");
-  const dia = e.kind === "dia";
-  h += `<p class="hsk-lbl">${dia ? (e.want.length > 1 ? "La réponse modèle la plus proche, comparée" : "La réponse modèle, comparée") : "Le texte, comparé"}</p><p class="zh hear-cmp" lang="zh-Hans">${marked}</p>`;
-  h += `<p class="hear-score">${esc(frTypo(`${plural(good, "caractère entendu", "caractères entendus")} sur ${C.n}`))}</p>`;
+}
+function hearKeyHTML(has, x) {                     // the key of the marks shown (has(kind); x: characters in excess)
   const key = [["miss", "h-miss", "oublié"], ["ko", "h-ko", "autre mot (au-dessus : ce que Whisper a écrit)"], ["tone", "h-tone", "même syllabe, autre ton : vérifie ce ton"],
-    ["same", "h-same", "même son, autre caractère : compté juste"]].filter(([k]) => count(k));
-  if (C.x.size) key.push(["", "h-x", "en trop"]);
+    ["same", "h-same", "même son, autre caractère : compté juste"]].filter(([k]) => has(k));
+  if (x) key.push(["", "h-x", "en trop"]);
   const sample = (k, cls) => (["ko", "tone", "same"].includes(k) ? `<ruby class="zh ${cls}" lang="zh-Hans" aria-hidden="true">字<rt>子</rt></ruby>` : `<span class="zh ${cls}" lang="zh-Hans" aria-hidden="true">字</span>`);
-  if (key.length) h += `<p class="hear-key">${key.map(([k, cls, t]) => `${sample(k, cls)} ${esc(frTypo(t))}`).join(" · ")}</p>`;
+  return key.length ? `<p class="hear-key">${key.map(([k, cls, t]) => `${sample(k, cls)} ${esc(frTypo(t))}`).join(" · ")}</p>` : "";
+}
+function hearInner(q) {
+  const e = oral.heard.get(q);
+  if (!e) return "";
+  const p = t => `<p class="hear-note">${esc(frTypo(t))}</p>`;
+  if (e.st === "wait") return p("Whisper écoute ton enregistrement…");
+  if (e.st === "err") return p(`Vérification en ligne impossible : ${e.err}. Juge-toi comme d’habitude.`);
+  const note = p(HEAR_NOTE);
+  let h = `<p class="hsk-lbl">Ce que Whisper a compris</p>`;
+  if (!e.text) return h + p("Rien de compris : parle plus près du micro, un peu plus fort.") + note;
+  const C = hearOf(e);
+  if (!C) return h + `<p class="zh" lang="zh-Hans">${esc(e.text)}</p>` + note;
+  h += `<p class="zh hear-said" lang="zh-Hans">${hearSaidHTML(C)}</p>`;
+  const dia = e.kind === "dia";
+  h += `<p class="hsk-lbl">${dia ? (e.want.length > 1 ? "La réponse modèle la plus proche, comparée" : "La réponse modèle, comparée") : "Le texte, comparé"}</p><p class="zh hear-cmp" lang="zh-Hans">${hearMarkHTML(C)}</p>`;
+  h += `<p class="hear-score">${esc(frTypo(`${plural(hearGood(C), "caractère entendu", "caractères entendus")} sur ${C.n}`))}</p>`;
+  h += hearKeyHTML(k => C.chars.some(x => x.k === k), C.x.size);
   h += p(dia ? "Une réponse juste avec d’autres mots compte aussi : regarde surtout la première ligne." : "Redire avec tes mots compte aussi : un caractère oublié n’est pas forcément mal prononcé.");
   return h + note;
 }
@@ -9378,7 +9411,9 @@ function hskFiche(id) {
    pinyin and its sense in the text ({w: [[characters, pinyin, index in g]…, punctuation], py, fr, p: a new paragraph}; g: [sense,
    level: 0 within the text's, its level above it, 9 outside the lists HSK 3.0, -1 a name]): no cut by the dictionary (rdLoadLec);
    the bubble gives the sense here first (rdHere), then the dictionary's; each sentence's translation under it (« Traduction ») or
-   in the bubble (« La phrase en français »). */
+   in the bubble (« La phrase en français »).
+   « Lire à voix haute » (a microphone: mic.ok()): the text read a sentence at a time, each recorded apart, sent to Whisper when
+   the setting allows it (hearOn), what it understood under the sentence: see « Lire à voix haute » below. */
 const LECS = [                                     // the graded texts: genre, name, level, what it is for, its Chinese
   ["lec3", "Niveau 3", 3, "Pour lire vite et sans peiner.", "三级"],
   ["lec4", "Niveau 4", 4, "Pour apprendre : quelques mots au-dessus du niveau, toujours expliqués.", "四级"],
@@ -9401,8 +9436,10 @@ const RD_SENT = /[^。！？]+[。！？]*[”’」』）]?|[。！？]+/g;    
 // ("all"), words: the words ({t, a, n, s (its sentence), i}), deck and sig: the dictionary and the cut it gave, sel: the bubble's
 // characters ({a, n, s, i: the word touched, pick: the word of the dictionary chosen}), lists: its lists shown, ans and perm: the
 // questions (answer, order of the answers), playing and tok: « Écouter » (hsk.tok when it began), list: the list on screen (its HTML)
-// tr: the sentence's translation shown in the bubble
-const rd = { g: null, id: null, py: false, fr: false, T: null, sents: [], hz: [], sy: [], syl: null, all: [], at: [], pyl: "", words: [], deck: null, sig: "", sel: null, lists: false, tr: false, ans: {}, perm: [], playing: false, tok: -1, list: "" };
+// tr: the sentence's translation shown in the bubble; al: « Lire à voix haute » (null: its panel closed), takes and heard: the
+// sentences read aloud (sentence -> recording; String(sentence) -> what Whisper understood), forgotten with the text (alForget)
+const rd = { g: null, id: null, py: false, fr: false, T: null, sents: [], hz: [], sy: [], syl: null, all: [], at: [], pyl: "", words: [], deck: null, sig: "", sel: null, lists: false, tr: false, ans: {}, perm: [], playing: false, tok: -1, list: "",
+  al: null, takes: new Map(), heard: new Map() };
 function cleanLus(x) {                             // the texts read: id -> when (ms), the latest LUS_MAX
   return Object.fromEntries(Object.entries(x && typeof x === "object" && !Array.isArray(x) ? x : {}).map(([k, v]) => [k, stamp(v)])
     .filter(([k, v]) => k && v).sort((a, b) => b[1] - a[1]).slice(0, LUS_MAX));
@@ -9433,7 +9470,7 @@ function readHomeHTML() {                          // the home: a row per genre,
     return `<li><button type="button" class="hsk-part" data-rd-g="${k}"${all.length ? "" : " disabled"}><span class="m"><span class="pz" lang="zh-Hans">${rdZh(k)}</span><b>${esc(nom)}</b><small>${esc(frTypo(d))}</small></span>` +
       `<span class="r num">${all.length ? `${n}/${all.length}` : ""}<small>${all.length ? (n > 1 ? "lus" : "lu") : "pas arrivés"}</small></span></button></li>`;
   };
-  return `<div class="section"><h2>Lectures</h2><p class="explain" style="margin:0 0 10px">${esc(frTypo("À lire avec le dictionnaire, à ton rythme : touche un mot pour voir son pinyin et son sens, l’écouter ou l’ajouter à une liste. Le pinyin, la traduction et la voix au besoin, puis les questions."))}</p>` +
+  return `<div class="section"><h2>Lectures</h2><p class="explain" style="margin:0 0 10px">${esc(frTypo("À lire avec le dictionnaire, à ton rythme : touche un mot pour voir son pinyin et son sens, l’écouter ou l’ajouter à une liste. Le pinyin, la traduction et la voix au besoin, puis les questions. « Lire à voix haute » : tu lis le texte phrase par phrase, enregistré, et Whisper dit ce qu’il a compris (Réglages › Synchroniser les appareils)."))}</p>` +
     `<h3 class="exh">Lectures graduées</h3><p class="sub">${esc(frTypo("Une histoire suivie, la vie de tous les jours, des lettres, la Chine : des textes écrits pour ton niveau, où chaque mot touché donne son sens dans la phrase."))}</p>` +
     `<ul class="hsk-parts">${LECS.map(([k, nom, , d]) => row(k, nom, d)).join("")}</ul>` +
     `<h3 class="exh">Les textes des exercices</h3><p class="sub">${esc(frTypo("Ceux de l’écoute et de la lecture." + (papHeld().size ? " Les textes des sujets gardés pour la fin n’y sont pas." : "")))}</p>` +
@@ -9531,8 +9568,8 @@ function readOn(home, fresh) {
   // again (the look may have changed: drawn again)
   const box = $("#hsk-read"), off = hskSide !== "prac";   // (the tab HSK shown: kept for when Pratique comes back)
   if (!rd.g || !home || !HSK || off) {
-    if (!box.hidden) { rdClose(); rdHush(); box.hidden = true; box.innerHTML = ""; }
-    if (!off) { rd.g = rd.id = null; rd.list = ""; }
+    if (!box.hidden) { rdClose(); rdHush(); alQuiet(); box.hidden = true; box.innerHTML = ""; }
+    if (!off) { rd.g = rd.id = null; rd.list = ""; alForget(); }
     return false;
   }
   $("#hsk-home").hidden = true; $("#hsk-run").hidden = true;
@@ -9543,11 +9580,11 @@ function readOn(home, fresh) {
   rdSayBtn();
   return true;
 }
-function rdShut() { if (rd.g) { rdClose(); rdHush(); rd.g = rd.id = null; rd.list = ""; } }   // the reader closed (the sommaire of Pratique)
+function rdShut() { if (rd.g) { rdClose(); rdHush(); alForget(); rd.g = rd.id = null; rd.list = ""; } }   // the reader closed (the sommaire of Pratique)
 function rdGo(g, id) {
   // a genre's texts (id null), or a text: read now (state.lus), the answers of its questions in a new order
   const it = id && HSK_BY.get(id), T = it ? rdText(g, it) : null, box = $("#hsk-read");
-  rdClose(); rdHush();
+  rdClose(); rdHush(); alForget();
   rd.g = g; rd.id = T ? id : null; rd.T = T; rd.ans = {};
   if (T) { rd.perm = T.qs.map(x => shuffle([...x.opts.keys()])); state.lus[id] = Date.now(); save(); rdLoad(); }
   if (box.hidden) renderHsk(); else rdRender();
@@ -9581,8 +9618,10 @@ function rdReaderHTML() {
   const sw = (key, label) => `<label class="rd-sw"><span>${label}</span><button type="button" class="switch" role="switch" data-rd="${key}" aria-checked="${rd[key]}"></button></label>`;
   return `<div class="hsk-top"><button type="button" class="btn ghost" data-rd="list">← Les textes</button><p class="hsk-where"><span class="zh" lang="zh-Hans">${rdZh(k)}</span>${esc(nom + (n >= 0 ? ` · ${n + 1} sur ${all.length}` : ""))}</p></div>` +
     (X && X.t ? `<h3 class="rd-title" lang="zh-Hans">${esc(X.t.zh)}</h3><p class="rd-title-fr">${esc(frTypo(`${rdLecWhat(X)} : ${X.t.fr}`))}</p>` : "") +
-    `<div class="rd-tools">${T.py ? sw("py", "Pinyin") : ""}${T.fr ? sw("fr", "Traduction") : ""}${tts.ok ? `<button type="button" class="btn" data-rd="say">${SPEAKER}<span>Écouter</span></button>` : ""}</div>` +
+    `<div class="rd-tools">${T.py ? sw("py", "Pinyin") : ""}${T.fr ? sw("fr", "Traduction") : ""}${tts.ok ? `<button type="button" class="btn" data-rd="say">${SPEAKER}<span>Écouter</span></button>` : ""}` +
+    `${mic.ok() ? `<button type="button" class="btn" data-rd="al" aria-pressed="${!!rd.al}" aria-controls="rd-alp">${MIC_ICON}<span>Lire à voix haute</span></button>` : ""}</div>` +
     `<div class="rd-text${rd.py ? " show-py" : ""}${rd.fr ? " show-fr" : ""}${tones}" id="rd-text" lang="zh-Hans" role="group" aria-label="Le texte, un bouton par mot" aria-describedby="rd-hint">${rdTextHTML()}</div>` +
+    `<div class="rd-alp${rd.al && rd.al.ph === "end" ? " end" : ""}" id="rd-alp" role="region" aria-label="Lire à voix haute"${rd.al ? "" : " hidden"}>${alPanelHTML()}</div>` +
     (X ? "" : `<p class="hsk-fr rd-fr" id="rd-fr"${rd.fr ? "" : " hidden"}>${hskFr(T.fr)}</p>`) +
     `<p class="explain rd-hint" id="rd-hint">${esc(frTypo(X ? "Touche un mot : son sens dans cette phrase, son pinyin. Les mots soulignés de pointillés sont au-dessus du niveau du texte." : "Touche un mot : son pinyin, son sens. « Mot plus long » quand le découpage s’est trompé."))}</p>` +
     `<div id="rd-qs">${rdQsHTML()}</div>` +
@@ -9605,8 +9644,8 @@ function rdTextHTML() {
         if (RD_OPEN.includes(c)) pre += x; else h += x;
       }
     }
-    return `${S.p ? '<span class="rd-par" aria-hidden="true"></span>' : ""}<span class="rs" data-s="${s}">${h}${open ? "</span>" : ""}${pre}${rd.pyl === "lines" && S.py ? `<span class="rd-pyl">${pinyinHTML(S.py)}</span>` : ""}` +
-      `${rd.T.lec && S.fr ? `<span class="rd-frl" lang="fr">${esc(frTypo(S.fr))}</span>` : ""}</span>`;
+    return `${S.p ? '<span class="rd-par" aria-hidden="true"></span>' : ""}<span class="rs${s === alAt() ? " al-now" : ""}" data-s="${s}">${h}${open ? "</span>" : ""}${pre}${rd.pyl === "lines" && S.py ? `<span class="rd-pyl">${pinyinHTML(S.py)}</span>` : ""}` +
+      `${rd.T.lec && S.fr ? `<span class="rd-frl" lang="fr">${esc(frTypo(S.fr))}</span>` : ""}${S.hn ? `<span class="rd-al hear" data-al="${s}" lang="fr" aria-live="polite">${alSentInner(s)}</span>` : ""}</span>`;
   }).join("") + (rd.pyl === "all" ? `<span class="rd-pyl">${pinyinHTML(rd.T.py)}</span>` : "");
 }
 function rdQsHTML() {                              // the questions of the exercise, each corrected once answered
@@ -9708,6 +9747,7 @@ function rdAdd(X) {                                // a word not in the dictiona
 /* « Écouter »: the text, a sentence at a time, the sentence heard marked */
 function rdListen() {
   if (rd.playing && rd.tok === hsk.tok) { rdHush(); return; }
+  alQuiet();                                       // (the voice would be recorded)
   const said = rd.sents.map((S, s) => [S, s]).filter(([S]) => S.hn);
   hsk.tok++; rd.tok = hsk.tok; rd.playing = true; rdSayBtn();
   hskSpeak(said.map(([S]) => [rd.T.s, S.zh]), 1, () => {}, () => { rd.playing = false; rdSayBtn(); }, 0,
@@ -9725,6 +9765,209 @@ function rdMark(s) {
   if (el) { el.classList.add("on"); if (!rd.sel) el.scrollIntoView({ block: "nearest", behavior: reducedMotion() ? "auto" : "smooth" }); }
 }
 
+/* « Lire à voix haute »: the text read a sentence at a time (rd.al: {s the sentence (-1: none left), ph, why, one, tok, noMic})
+   The sentence marked (.rs.al-now) is recorded (mic, with its samples when Whisper may hear it: hearOn); « Phrase suivante »
+   keeps it (rd.takes, in memory only), sends it to Whisper (hearSend: rd.heard, the sentence and its pinyin expected) and
+   records the next one at once. ph: "start" (the microphone opens), "rec", "saving", "idle" (paused, nothing heard in 9 s or no
+   microphone: why, noMic), "end" (the last sentence read: what Whisper understood in all, alSumHTML). Under each sentence read
+   (.rd-al, alSentInner): the sentence marked as Whisper understood it, « Ma voix », « Le modèle », « Relire » (one: that sentence
+   alone, then back to where the reading was). A recording under way stops, thrown away (alQuiet), when a voice is heard, a sheet
+   opens, the view or the app is left (hskQuiet, visibilitychange); everything is forgotten with the text (alForget). */
+const AL_MAX = 60;                                 // seconds a sentence is recorded at most
+const AL_LIVE = ["start", "rec", "saving"];
+const alList = () => rd.sents.map((S, s) => (S.hn ? s : -1)).filter(s => s >= 0);   // the sentences to read (not punctuation alone)
+const alAt = () => (rd.al && rd.al.ph !== "end" ? rd.al.s : -1);   // the sentence marked
+function alNew() {                                 // the panel opens: at the first sentence not read yet (all read: their summary)
+  const s = alList().find(i => !rd.takes.has(i));
+  return { s: s === undefined ? -1 : s, ph: s === undefined ? "end" : "idle", why: "", one: null, tok: 0, noMic: false };
+}
+function alToggle() {                              // « Lire à voix haute »: the reading begins (again: the panel closes)
+  if (rd.al) { alClose(); return; }
+  mic.wake(); rdClose();
+  rd.al = alNew();
+  if (rd.al.ph === "end") alPaint(true); else alRec(rd.al.s);
+}
+function alClose() {
+  alQuiet(); rd.al = null; alMark(-1); alPaint();
+  const b = $('#hsk-read [data-rd="al"]'); if (b) b.focus({ preventScroll: true });
+}
+async function alRec(s) {
+  // sentence s recorded; the panel says when the microphone is open
+  const A = rd.al;
+  if (!A) return;
+  rdHush(); hskQuietVoice();
+  const tok = ++A.tok;
+  Object.assign(A, { s, ph: "start", why: "", noMic: false });
+  alMark(s, true); alPaint();
+  const idle = () => { if (rd.al === A && tok === A.tok) alQuiet("idle"); };
+  const got = mic.ok() && await mic.start(oralLevel, null, idle, { pcm: hearOn() });
+  if (rd.al !== A || tok !== A.tok) { if (got) mic.off(); return; }
+  if (!got) { A.ph = "idle"; A.noMic = true; alPaint(); return; }
+  A.ph = "rec"; alPaint();
+  setTimeout(() => { if (rd.al === A && tok === A.tok && A.ph === "rec") alNext(); }, AL_MAX * 1000);
+}
+async function alNext() {
+  // « Phrase suivante » or « J’ai fini »: the sentence kept and sent; the next one recorded (re-read alone: back where it was)
+  const A = rd.al;
+  if (!A || A.ph !== "rec") return;
+  const tok = ++A.tok, s = A.s, S = rd.sents[s];
+  A.ph = "saving"; alPaint();
+  const t = await mic.stop();
+  if (rd.al !== A || tok !== A.tok) { if (t) URL.revokeObjectURL(t.url); return; }
+  if (t && S) {
+    const old = rd.takes.get(s);
+    if (old) URL.revokeObjectURL(old.url);
+    rd.takes.set(s, t);
+    hearSend(String(s), t, [{ zh: S.zh, py: S.py }], "lu", rd.heard, alShow);
+    alShow(String(s));
+  }
+  if (A.one) { Object.assign(A, A.one, { one: null }); alMark(A.s); alPaint(); return; }
+  const all = alList(), n = all[all.indexOf(s) + 1];
+  if (n === undefined) { Object.assign(A, { s: -1, ph: "end" }); alMark(-1); alPaint(); return; }
+  alRec(n);
+}
+function alQuiet(why = "pause") {
+  // a recording under way stops, thrown away: the reading waits (a sentence re-read alone: back where the reading was)
+  const A = rd.al;
+  if (!A || !AL_LIVE.includes(A.ph)) return;
+  A.tok++; mic.off();
+  if (A.one) Object.assign(A, A.one, { one: null }); else Object.assign(A, { ph: "idle", why });
+  alMark(alAt()); alPaint();
+}
+function alOne(s) {                                // « Relire » under a sentence: that one alone
+  mic.wake();
+  if (!rd.al) rd.al = alNew();
+  alQuiet();
+  const A = rd.al;
+  A.one = { s: A.s, ph: A.ph };
+  alRec(s);
+}
+function alForget() {                              // the text left: the reading aloud over, its recordings forgotten
+  const A = rd.al;
+  if (A) { A.tok++; if (AL_LIVE.includes(A.ph)) mic.off(); }
+  if (oral.audio && [...rd.takes.values()].some(t => t.url === oral.audio.src)) { try { oral.audio.pause(); } catch (e) {} oral.audio = null; }
+  for (const t of rd.takes.values()) URL.revokeObjectURL(t.url);
+  rd.al = null; rd.takes = new Map(); rd.heard = new Map();
+}
+function alMark(s, scroll) {
+  for (const el of $$("#rd-text .rs.al-now")) el.classList.remove("al-now");
+  const el = s >= 0 && $(`#rd-text .rs[data-s="${s}"]`);
+  if (!el) return;
+  el.classList.add("al-now");
+  if (scroll) el.scrollIntoView({ block: "center", behavior: reducedMotion() ? "auto" : "smooth" });
+}
+function alShow(q) {                               // a sentence read: what is under it, and the summary, drawn again
+  const el = $(`#rd-text [data-al="${q}"]`), sum = $("#al-sum");
+  if (el) el.innerHTML = alSentInner(+q);
+  if (sum) sum.innerHTML = alSumHTML();
+}
+function alPaint(focus) {
+  // the panel drawn again; the focus on its first button if it was in it (focus: in any case)
+  const box = $("#rd-alp"), b = $('#hsk-read [data-rd="al"]');
+  if (b) b.setAttribute("aria-pressed", String(!!rd.al));
+  if (!box) return;
+  const was = focus || box.contains(document.activeElement);
+  box.innerHTML = alPanelHTML(); box.hidden = !rd.al; box.classList.toggle("end", !!rd.al && rd.al.ph === "end");
+  if (was && rd.al) { const f = $(".btn.primary", box) || $(".btn", box); if (f) f.focus({ preventScroll: true }); }
+}
+function alPanelHTML() {
+  const A = rd.al;
+  if (!A) return "";
+  const all = alList(), k = all.indexOf(A.s) + 1, btn = (a, t, cls = "", more = "") => `<button type="button" class="btn${cls}" data-rd="${a}"${more}>${t}</button>`;
+  const say = t => `<p class="al-msg">${esc(frTypo(t))}</p>`, num = `<p class="al-num"><b>${esc(`Phrase ${k} sur ${all.length}`)}</b>${A.one ? " · relue seule" : ""}</p>`;
+  if (A.ph === "end") {
+    return `<p class="al-num"><b>${esc(frTypo(`Texte lu jusqu’au bout : ${plural(rd.takes.size, "phrase enregistrée", "phrases enregistrées")} sur ${all.length}.`))}</b></p>` +
+      `<div id="al-sum" aria-live="polite">${alSumHTML()}</div><div class="btnrow">${btn("al-again", MIC_ICON + "Relire depuis le début", " primary")}${btn("al-close", "Fermer")}</div>`;
+  }
+  if (A.ph === "idle") {
+    const why = A.noMic ? (mic.err === "NotAllowedError" ? "Micro refusé : autorise-le dans les réglages du téléphone, puis recommence." : "Micro indisponible sur cet appareil.")
+      : A.why === "idle" ? "Rien entendu : la lecture attend." : "En pause.";
+    return num + say(why) + (hearOn() ? "" : say(AL_OFF)) + `<div class="btnrow">${btn("al-go", MIC_ICON + (rd.takes.size ? "Continuer" : "Commencer"), " primary")}` +
+      `${rd.takes.size ? btn("al-again", "Recommencer au début") : ""}${btn("al-close", "Fermer")}</div>`;
+  }
+  const live = A.ph === "rec", last = A.one || k === all.length;
+  return num + (live ? `<div class="oral-lv" aria-hidden="true"><i id="oral-lv"></i></div>` + say(`Lis la phrase marquée à voix haute, puis touche « ${last ? "J’ai fini" : "Phrase suivante"} ».`)
+    : say(A.ph === "start" ? "Un instant : le micro s’ouvre…" : "J’enregistre la phrase…")) +
+    `<div class="btnrow">${btn("al-next", last ? "J’ai fini" : "Phrase suivante →", " primary", live ? "" : ' aria-disabled="true"')}${btn("al-pause", A.one ? "Annuler" : "Pause")}</div>`;
+}
+const AL_OFF = "Sans vérification en ligne : écoute ta voix sous chaque phrase. Pour que Whisper la vérifie, Réglages › Synchroniser les appareils › Vérifier ma prononciation en ligne.";
+function alSentInner(s) {
+  // under a sentence read: as Whisper understood it (left out, another word…), « Ma voix », « Le modèle », « Relire »
+  const t = rd.takes.get(s), e = rd.heard.get(String(s));
+  if (!t && !e) return "";
+  const note = x => `<span class="hear-note">${esc(frTypo(x))}</span>`;
+  let h = "", mark = "";
+  if (e && e.st === "wait") h = note("Whisper écoute…");
+  else if (e && e.st === "err") h = note(`Pas vérifiée : ${e.err}.`);
+  else if (e && !e.text) h = note("Whisper n’a rien compris : lis plus près du micro, un peu plus fort.");
+  else if (e) {
+    const C = hearOf(e), good = C ? hearGood(C) : 0;
+    if (C && good === C.n) mark = `<b class="al-ok">${esc("√ Tout compris")}</b>`;
+    else if (C) {
+      h = `<span class="zh hear-cmp" lang="zh-Hans">${hearMarkHTML(C)}</span><span class="al-said">${esc(frTypo("Whisper a écrit : "))}<span class="zh" lang="zh-Hans">${hearSaidHTML(C)}</span></span>`;
+      mark = `<b>${esc(frTypo(`${plural(good, "caractère compris", "caractères compris")} sur ${C.n}`))}</b>`;
+    }
+  }
+  const b = (a, t, cls = "") => `<button type="button" class="btn small${cls}" data-rd="${a}" data-s="${s}">${t}</button>`;
+  return h + `<span class="al-row">${mark}${t ? b("al-mine", SPEAKER + "Ma voix", " oral-mine") : ""}${tts.ok ? b("al-model", SPEAKER + "Le modèle") : ""}${mic.ok() ? b("al-one", MIC_ICON + "Relire") : ""}</span>`;
+}
+function alSum() {
+  // what Whisper understood of the sentences read: {good, n (characters), wait, err (sentences), errs (its last word), bad (the
+  // sentences with a mistake: [number, index]), has (the marks shown), x}
+  const R = { good: 0, n: 0, wait: 0, err: 0, errs: "", bad: [], has: new Set(), x: false };
+  alList().forEach((s, k) => {
+    const e = rd.heard.get(String(s));
+    if (!e) return;
+    if (e.st === "wait") { R.wait++; return; }
+    if (e.st === "err") { R.err++; R.errs = e.err; return; }
+    const C = hearOf(e);
+    if (!C) return;
+    const good = e.text ? hearGood(C) : 0;
+    R.good += good; R.n += C.n;
+    if (good < C.n) R.bad.push([k + 1, s]);
+    if (e.text) { C.chars.forEach(x => R.has.add(x.k)); if (C.x.size) R.x = true; }
+  });
+  return R;
+}
+function alSumHTML() {
+  const R = alSum(), p = (t, cls = "hear-note") => `<p class="${cls}">${esc(frTypo(t))}</p>`;
+  if (!R.n && !R.wait && !R.err) return p(AL_OFF);
+  let h = R.n ? p(`Whisper a compris ${plural(R.good, "caractère", "caractères")} sur ${R.n} (${Math.round(100 * R.good / R.n)}${NB}%).`, "hear-score") : "";
+  if (R.wait) h += p(`Whisper écoute encore ${plural(R.wait, "phrase", "phrases")}…`);
+  if (R.err) h += p(`${plural(R.err, "phrase pas vérifiée", "phrases pas vérifiées")} : ${R.errs}.`);
+  if (R.bad.length) h += `<p class="al-bad"><span>${esc(frTypo("À relire :"))}</span>${R.bad.map(([k, s]) => `<button type="button" class="btn small" data-rd="al-see" data-s="${s}">phrase ${k}</button>`).join("")}</p>`;
+  else if (R.n && !R.wait) h += p("Tout compris : bravo.", "hear-score");
+  h += `<div class="hear">${hearKeyHTML(k => R.has.has(k) && k !== "ok", R.x)}</div>` + p(HEAR_NOTE);
+  return h;
+}
+function alSee(s) {                                // « phrase n » of the summary: the sentence shown, the focus on its « Relire »
+  const el = $(`#rd-text .rs[data-s="${s}"]`);
+  if (!el) return;
+  el.scrollIntoView({ block: "center", behavior: reducedMotion() ? "auto" : "smooth" });
+  const b = $('[data-rd="al-one"]', el) || $('[data-rd="al-mine"]', el);
+  if (b) b.focus({ preventScroll: true });
+}
+function alModel(s) {                              // « Le modèle »: the sentence said by the app's voice
+  const S = rd.sents[s];
+  if (!S) return;
+  alQuiet(); rdHush(); hskQuietVoice();
+  rd.tok = hsk.tok; rd.playing = true; rdSayBtn(); rdMark(s);
+  hskSpeak([[rd.T.s, S.zh]], 1, () => {}, () => { rd.playing = false; rdSayBtn(); });
+}
+function alAct(a, b) {
+  const s = +b.dataset.s;
+  if (a === "al") alToggle();
+  else if (a === "al-next") alNext();
+  else if (a === "al-pause") alQuiet();
+  else if (a === "al-go") { mic.wake(); if (rd.al) alRec(rd.al.s >= 0 ? rd.al.s : alList()[0]); }
+  else if (a === "al-again") { mic.wake(); if (rd.al) alRec(alList()[0]); }
+  else if (a === "al-close") alClose();
+  else if (a === "al-mine") { const t = rd.takes.get(s); if (t) { alQuiet(); rdHush(); takePlay(t, b); } }
+  else if (a === "al-model") alModel(s);
+  else if (a === "al-one") alOne(s);
+  else if (a === "al-see") alSee(s);
+}
+
 /* buttons and keys */
 function rdAct(b) {
   const a = b.dataset.rd, S = rd.sel;
@@ -9734,13 +9977,14 @@ function rdAct(b) {
     if (S && S.i === i && S.a === p.a && S.n === p.n) rdClose(true); else rdShow(i);
     return;
   }
+  if (a && a.startsWith("al")) { alAct(a, b); return; }
   if (a === "home") {
-    const g = rd.g; rdHush(); rd.g = rd.id = null; renderHsk();
+    const g = rd.g; rdHush(); alForget(); rd.g = rd.id = null; renderHsk();
     const r = $(`#hsk-home [data-rd-g="${g}"]`);
     if (r) { r.scrollIntoView({ block: "center" }); r.focus({ preventScroll: true }); }
   }
   else if (a === "list") {
-    const id = rd.id; rdHush(); rd.id = null; rdRender(); $("#main").scrollTop = 0;
+    const id = rd.id; rdHush(); alForget(); rd.id = null; rdRender(); $("#main").scrollTop = 0;
     const r = $(`#hsk-read .rd-list [data-rd-id="${CSS.escape(id)}"]`);
     if (r) { r.scrollIntoView({ block: "center" }); r.focus({ preventScroll: true }); }
   }
@@ -9756,7 +10000,7 @@ function rdAct(b) {
   }
   else if (!S) return;
   else if (a === "x") rdClose(true);
-  else if (a === "hear") { const X = rdSpan(S.a, S.n), w = rdWord(X); rdHush(); tts.say(w ? w.s || w.h : X.h, b); }
+  else if (a === "hear") { const X = rdSpan(S.a, S.n), w = rdWord(X); rdHush(); alQuiet(); tts.say(w ? w.s || w.h : X.h, b); }
   else if (a === "lists") { const X = rdSpan(S.a, S.n); if (rdWord(X)) { rd.lists = !rd.lists; rdFill('[data-rd="lists"]'); } else rdAdd(X); }
   else if (a === "tr") { rd.tr = !rd.tr; rdFill('[data-rd="tr"]'); }
   else if (a === "inl") {                          // in a list or out of it, as on the word's sheet
@@ -10237,7 +10481,7 @@ function init() {
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") {
       hskKeep(); tonesQuiet();
-      if (current === "hsk") { hskPause(true); hskSilence(); oralWait(); }   // a mock exam waits while the app sleeps, so does an oral
+      if (current === "hsk") { hskPause(true); hskSilence(); oralWait(); alQuiet(); }   // a mock exam waits while the app sleeps, so do an oral and a reading aloud
       if (syncDirtyAt) syncNow(false);              // what was done here, sent before the app sleeps
       return;
     }
