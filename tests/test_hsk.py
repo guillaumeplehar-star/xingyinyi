@@ -1943,7 +1943,7 @@ def paper(browser, errors):
     sys.path.insert(0, os.path.join(REPO, "outils"))
     import exam4 as tool
     data = tool.load()
-    check(len(data["sujet"]) == 4 and sum(S.get("garde", 0) for S in data["sujet"]) == 2, "four papers, two kept")
+    check(len(data["sujet"]) == 6 and sum(S.get("garde", 0) for S in data["sujet"]) == 4, "six papers, four kept")
     twice = json.loads(json.dumps(data))
     twice["sujet"][1]["r3"][0] = twice["sujet"][0]["r3"][0]
     twice["sujet"][2]["t4"].pop()
@@ -1952,7 +1952,7 @@ def paper(browser, errors):
     open_hsk(page, "pap")
     get = "() => papers().map(S => ({ id: S.id, code: papCode(papOf(S.id)), pages: papPages(papOf(S.id)) }))"
     first = page.evaluate(get)
-    check(all(sum(page.evaluate("(p) => hskQids(p).length", x) for x in S["pages"]) == 64 for S in first) and len({S["code"] for S in first}) == 4, "64 questions each, a code each", [S["code"] for S in first])
+    check(all(sum(page.evaluate("(p) => hskQids(p).length", x) for x in S["pages"]) == 64 for S in first) and len({S["code"] for S in first}) == 6, "64 questions each, a code each", [S["code"] for S in first])
     lets = [p["perm"].index(0) for S in first for p in S["pages"] if p["k"] in ("t1", "t2", "t3", "r3")]
     check(all(lets.count(n) >= len(lets) / 8 for n in range(4)), "the right answer at every letter", [lets.count(n) for n in range(4)])
     page.reload()
@@ -1970,7 +1970,11 @@ def paper(browser, errors):
     open_hsk(page, "pap")
     home = page.locator('.section:has([data-suj="sujet-1"])')
     text = nb(home.inner_text())
-    check(home.locator("[data-suj]").count() == 4 and "sujets 3 et 4 sont gardés" in text and text.count("Gardé") == 2 and text.count("jamais passé") == 4, "the home: four papers", text[:500])
+    check(home.locator("[data-suj]").count() == 6 and "sujets 3, 4, 5 et 6 sont gardés" in text and text.count("Gardé") == 4 and text.count("jamais passé") == 6, "the home: six papers", text[:500])
+    one = nb(page.evaluate("""() => { const was = state.hskLog;
+        state.hskLog = cleanHskLog(['sujet-3', 'sujet-4', 'sujet-5'].map((g, i) => ({ start: 7 + i, at: 7 + i, k: 'pap', g, ok: ['t1-x'], ko: [], pts: [50, 50, null, null] })).concat(was));
+        const h = papHomeHTML(new Set()); state.hskLog = was; return h; }"""))
+    check("Le sujet 6 est gardé pour la fin : ses questions" in one and one.count("Gardé") == 1, "one paper kept: said in the singular", one[:600])
     no_overflow(page, "home, papers")
 
     # printed
@@ -2170,7 +2174,7 @@ def paper(browser, errors):
     check(page.locator("[data-suj]").count() == 0 and page.locator('[data-hsk="resume"]').count() == 1, "paused: its box instead of the papers")
     page.click('[data-hsk="drop"]')
     page.click('[data-hsk="drop-yes"]')
-    check(page.locator("[data-suj]").count() == 4 and page.evaluate("() => state.hskRun") is None, "dropped: the papers again")
+    check(page.locator("[data-suj]").count() == 6 and page.evaluate("() => state.hskRun") is None, "dropped: the papers again")
     # without a voice
     page.evaluate("() => { tts.ok = false; }")
     page.click('[data-suj="sujet-1"]')

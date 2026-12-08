@@ -65,6 +65,8 @@ SUJETS = {
     "sujet-2": {"phr": "paidui dazhen ditu jidong shoushi", "txt": "achat", "rep": "002 012", "img": "gare", "ask": "006 012"},
     "sujet-3": {"phr": "jiayouzhan qiao xingli haixiu yanchu", "txt": "aide", "rep": "014 018", "img": "demenagement", "ask": "013 017", "garde": 1},
     "sujet-4": {"phr": "kesou yaoshi jingzi chijing xiuli", "txt": "projet", "rep": "016 019", "img": "restaurant", "ask": "018 020", "garde": 1},
+    "sujet-5": {"phr": "ca bao reng biye mianshi", "txt": "malade", "rep": "003 004", "img": "anniversaire", "ask": "004 008", "garde": 1},
+    "sujet-6": {"phr": "kun la ganbei sanbu pingpang", "txt": "weekend", "rep": "005 006", "img": "cuisine", "ask": "005 007", "garde": 1},
 }
 oral.WORDS.update({"太长": "tai4 chang2", "蓝色": "lan2se4", "下来": "xia4lai5", "留下来": "liu2 xia4lai5", "长大": "zhang3da4", "对面就是": "dui4mian4 jiu4 shi4",
                    "想法就是": "xiang3fa3 jiu4 shi4", "当作家": "dang1 zuo4jia1", "球赛": "qiu2sai4", "你好": "ni3 hao3",
@@ -80,7 +82,13 @@ oral.WORDS.update({"太长": "tai4 chang2", "蓝色": "lan2se4", "下来": "xia4
                    "去还一本": "qu4 huan2 yi4 ben3", "画展": "hua4zhan3", "游泳馆": "you2yong3guan3", "带上学生": "dai4 shang4 xue2sheng5", "学生证": "xue2sheng5zheng4",
                    "用不着": "yong4 bu5 zhao2", "看着手机": "kan4 zhe5 shou3ji1", "养不活": "yang3 bu5 huo2", "办公楼": "ban4gong1lou2", "来回": "lai2hui2",
                    "讲讲": "jiang3jiang5", "远远的": "yuan3yuan3 de5", "问问朋友": "wen4wen5 peng2you5"})
-oral.PROPER.update({"小张": "Xiǎo Zhāng", "老张": "Lǎo Zhāng", "小林": "Xiǎo Lín", "东方宾馆": "Dōngfāng bīnguǎn", "东北": "Dōngběi", "南京": "Nánjīng"})
+oral.WORDS.update({"周一": "zhou1yi1", "周二": "zhou1'er4", "周三": "zhou1san1", "周四": "zhou1si4", "周五": "zhou1wu3", "周六": "zhou1liu4",
+                   "周日": "zhou1ri4", "带上": "dai4shang5", "前台": "qian2tai2", "小票": "xiao3piao4", "剩下": "sheng4xia5", "倒是": "dao4shi4",
+                   "拿去": "na2qu5", "运动鞋": "yun4dong4xie2", "雨伞": "yu3san3", "大一号": "da4 yi2 hao4", "搬不动": "ban1bu5dong4",
+                   "找到了": "zhao3dao4 le5", "说法语": "shuo1 fa3yu3", "弹得": "tan2 de5", "弹钢琴": "tan2 gang1qin2", "上不了": "shang4bu5liao3",
+                   "放不下": "fang4bu5xia4", "容易脏": "rong2yi4 zang1", "跟着": "gen1zhe5", "左转": "zuo3zhuan3", "右转": "you4zhuan3"})
+oral.PROPER.update({"小张": "Xiǎo Zhāng", "老张": "Lǎo Zhāng", "小林": "Xiǎo Lín", "东方宾馆": "Dōngfāng bīnguǎn", "东北": "Dōngběi", "南京": "Nánjīng",
+                    "李明": "Lǐ Míng", "张明": "Zhāng Míng", "王明": "Wáng Míng", "美国": "Měiguó", "小刚": "Xiǎo Gāng", "小红": "Xiǎo Hóng", "小月": "Xiǎo Yuè", "老李": "Lǎo Lǐ", "李老师": "Lǐ lǎoshī", "人民公园": "Rénmín gōngyuán", "马克": "Mǎkè", "云南": "Yúnnán", "老王": "Lǎo Wáng"})
 oral.FIX += [("小吃不好吃", "bu hǎochī", "bù hǎochī"), ("她还是运动员", "háishi", "hái shì"), ("理想就是", "jiùshì", "jiù shì"), ("简单，就是", "jiùshì", "jiù shì"), ("洗过菜", "xǐ guò cài", "xǐ guo cài"), ("养过花", "yǎng guò huā", "yǎng guo huā"), ("吸过烟", "xī guò yān", "xī guo yān"), ("姓张", "xìng zhāng", "xìng Zhāng"), ("学生证", "xuésheng zhèng", "xuéshengzhèng"), ("打过去", "dǎ guòqù", "dǎ guòqu")]
 
 
