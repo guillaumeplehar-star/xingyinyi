@@ -1,0 +1,85 @@
+## fanguan 3 vie
+titre : 在 饭馆 点 菜 | Commander au restaurant
+> 上 个 星期六 ， 我 和 朋友 大卫 去 学校 旁边 的 一 家 饭馆 吃饭 。 | Samedi dernier, je suis allé manger avec mon ami David dans un restaurant à côté de l’école.
+> 饭馆 不 大 ， 可是 人 很 多 ， 我们 等 了 十 分钟 才 有 桌子 。 | Le restaurant n’était pas grand, mais il y avait beaucoup de monde : nous avons attendu dix minutes avant d’avoir une table.
+> 服务员 拿 来 了 菜单 ， 上面 只 有 汉字 ， 没有 照片 。 | La serveuse a apporté le menu : il n’y avait que des caractères, pas de photos.
+> 大卫 看 了 半天 ， 说 ： “ 我 只 认识 ‘ 鸡 ’ 和 ‘ 鱼 ’ 。 ” | David l’a regardé un bon moment et a dit : « Je ne reconnais que “poulet” et “poisson”. »
+> 我 学 了#2 两 年 汉语 ， 就 帮 他 点 菜 。 | Moi, j’étudie le chinois depuis deux ans : c’est donc moi qui ai commandé pour lui.
+> 我 问 服务员 ： “ 你们 这儿 什么 菜 最 好吃 ？ ” | J’ai demandé à la serveuse : « Quel est le meilleur plat chez vous ? »
+> 她 说 ： “ 我们 的 鱼 很 有名 ， 你们 一定 要 试试 。 ” | Elle a répondu : « Notre poisson est très connu, il faut absolument que vous y goûtiez. »
+> 我 点 了 一 个 鱼 和 一 个 鸡 ， 还 要#2 了 两 碗 米饭 。 | J’ai commandé un poisson et un poulet, et aussi deux bols de riz.
+> 服务员 问 ： “ 要#2 辣 的#2 吗 ？ ” | La serveuse a demandé : « Vous les voulez épicés ? »
+> 大卫 马上 说 ： “ 不要 ， 不要 ！ 我 不 能 吃 辣 的#2 。 ” | David a tout de suite répondu : « Non, non ! Je ne supporte pas le piquant. »
+/
+> 菜 很 快 就#2 来#2 了 ， 鱼 做 得 非常 好吃 。 | Les plats sont arrivés très vite, et le poisson était délicieux.
+> 大卫 用 筷子 用 得 不 太 好 ， 吃 得 很 慢 。 | David ne se servait pas très bien de ses baguettes et mangeait lentement.
+> 旁边 的 一 位 叔叔 看 到 了 ， 笑 着 教 他 怎么 用 。 | Un monsieur à côté l’a vu, et il lui a montré en souriant comment s’y prendre.
+> 吃 完 饭 ， 一共 一百 二十 块 钱 。 | À la fin du repas, cela faisait cent vingt yuans en tout.
+> 大卫 说 ： “ 今天 我 请 你 ！ 你 帮 我 点 菜 ， 我 来#3 给 钱 。 ” | David a dit : « Aujourd’hui, c’est moi qui t’invite ! Tu as commandé pour moi, je paie. »
+> 我 想 ： 下 次 我 要#3 教 他 认识 菜单 上 的 字 。 | Je me suis dit : la prochaine fois, je lui apprendrai à lire les caractères du menu.
+= 上 : dernier : 上个星期六 = samedi dernier
+= 个 : (classificateur le plus courant)
+= 和 : et, avec
+= 去 : aller
+= 的 : (relie le complément au nom) 学校旁边的饭馆 = un restaurant à côté de l’école, 菜单上的字 = les caractères du menu
+= 的#2 : (sans nom après lui : ce qui est…) 辣的 = (des plats) épicés
+= 一 : un, une
+= 家 : (classificateur des restaurants, magasins…) 一家饭馆 = un restaurant
+= 不 : ne… pas
+= 大 : grand
+= 可是 : mais
+= 多 : nombreux
+= 等 : attendre
+= 了 : (action accomplie)
+= 了#2 : (avec une durée : depuis) 学了两年汉语 = étudier le chinois depuis deux ans
+= 才 : seulement (plus tard qu’on ne voudrait) : 等了十分钟才有桌子 = attendre dix minutes avant d’avoir une table
+= 有 : avoir ; il y a
+= 拿 : prendre, apporter (en main)
+= 来 : (après un verbe : vers ici) 拿来 = apporter
+= 来#2 : arriver : 菜来了 = les plats arrivent
+= 来#3 : (devant un verbe : se charger de) 我来给钱 = c’est moi qui paie
+= 只 : seulement, ne… que
+= 没有 : il n’y a pas
+= 看 : regarder
+= 说 : dire
+= 两 : deux (devant un classificateur)
+= 就 : alors, donc : 就帮他点菜 = c’est donc moi qui ai commandé pour lui
+= 就#2 : (vite) 很快就来了 = arriver très vite
+= 点 : commander (au restaurant) : 点菜 = commander les plats
+= 菜 : plat (cuisiné)
+= 什么 : quel
+= 一定 : absolument
+= 要 : falloir, devoir
+= 要#2 : vouloir, prendre : 还要了两碗米饭 = prendre aussi deux bols de riz
+= 要#3 : (projet) aller faire : 下次我要教他 = la prochaine fois, je lui apprendrai
+= 还 : aussi, en plus
+= 能 : pouvoir : 不能吃辣的 = ne pas supporter le piquant
+= 快 : vite
+= 做 : préparer, cuisiner
+= 得 : (relie le verbe à la manière) 做得非常好吃 = être délicieusement préparé, 用得不太好 = ne pas très bien s’en servir, 吃得很慢 = manger lentement
+= 用 : se servir de, utiliser
+= 太 : 不太… = pas très…
+= 好 : bien
+= 位 : (classificateur poli des personnes)
+= 到 : (après un verbe : l’action aboutit) 看到 = voir
+= 着 : (action qui en accompagne une autre) 笑着教他 = lui montrer en souriant
+= 怎么 : comment
+= 完 : (après un verbe) finir : 吃完饭 = à la fin du repas
+= 块 : yuan (dans la langue parlée) : 一百二十块钱 = cent vingt yuans
+= 请 : inviter : 今天我请你 = aujourd’hui, c’est moi qui t’invite
+= 给 : donner : 给钱 = payer
+= 想 : penser, se dire
+= 下 : prochain : 下次 = la prochaine fois
+= 次 : fois
+? 大卫为什么不能自己点菜？ | Pourquoi David ne peut-il pas commander tout seul ?
+- 他不认识菜单上的字 | Il ne sait pas lire les caractères du menu
+- 他不喜欢吃鱼 | Il n’aime pas le poisson
+- 服务员说话太快 | La serveuse parle trop vite
+? 他们点了什么？ | Qu’ont-ils commandé ?
+- 一个鱼、一个鸡和两碗米饭 | Un poisson, un poulet et deux bols de riz
+- 两个鱼和两碗面条 | Deux poissons et deux bols de nouilles
+- 一个鸡和一个辣的菜 | Un poulet et un plat épicé
+? 谁给了钱？ | Qui a payé ?
+- 大卫 | David
+- 我 | Moi (celui qui raconte)
+- 旁边的叔叔 | Le monsieur d’à côté

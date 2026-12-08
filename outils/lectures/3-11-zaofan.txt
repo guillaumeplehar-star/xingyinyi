@@ -1,0 +1,67 @@
+## zaofan 3 chine
+titre : 中国 人 的 早饭 | Le petit-déjeuner des Chinois
+> 中国 很 大 ， 每 个 地方 的 人 早上 吃 的#2 东西 都 不 一样 。 | La Chine est grande : d’une région à l’autre, on ne mange pas la même chose le matin.
+> 在 北方 ， 很 多 人 喜欢 吃 包子 和 饺子 ， 喝 豆浆 。 | Dans le Nord, beaucoup de gens aiment manger des baozi et des raviolis, et boire du lait de soja.
+> 包子 里面 有 肉 ， 也 有 菜 ， 又 好吃 又 便宜 。 | Les baozi sont farcis de viande ou de légumes : c’est bon et pas cher.
+> 在 南方 ， 人们 早上 常常 吃 面条 。 | Dans le Sud, on mange souvent des nouilles le matin.
+> 广东 人 喜欢 “ 喝 早茶 ” ， 一边 喝 茶 ， 一边 吃 很 多 小 点心 。 | Les Cantonais aiment « prendre le thé du matin » : on boit du thé en mangeant plein de petites bouchées.
+> 他们 可以 在 饭馆 里 坐 一 上午 ， 和 朋友 聊天 。 | Ils peuvent rester toute la matinée au restaurant à bavarder avec leurs amis.
+/
+> 在 家 里#2 ， 很 多 妈妈 早上 六 点 就 起床 ， 给 孩子 做 早饭 。 | À la maison, beaucoup de mères se lèvent dès six heures pour préparer le petit-déjeuner des enfants.
+> 现在 ， 很 多 年轻 人 工作 很 忙 ， 没有 时间 在 家 做 早饭 。 | Aujourd’hui, beaucoup de jeunes, très occupés par leur travail, n’ont pas le temps de préparer le petit-déjeuner chez eux.
+> 他们 一般 在 路 上#2 买 一 个 鸡蛋 饼 ， 一边 走 一边 吃 。 | En général, ils achètent une crêpe à l’œuf en chemin et la mangent en marchant.
+> 也 有 人 在 公司 里 吃 面包 、 喝 咖啡 。 | D’autres mangent du pain et boivent un café au bureau.
+> 医生 说 ， 早饭 是 一#2 天 里#3 最 重要 的 饭 ， 一定 要 吃 好 。 | Les médecins disent que le petit-déjeuner est le repas le plus important de la journée, et qu’il faut bien le prendre.
+> 你 早上 喜欢 吃 什么 呢 ？ | Et toi, qu’aimes-tu manger le matin ?
+= 大 : grand
+= 个 : (classificateur le plus courant)
+= 地方 : région, endroit
+= 的 : (relie le complément au nom) 每个地方的人 = les gens de chaque région, 最重要的饭 = le repas le plus important
+= 的#2 : (ce que…) 吃的东西 = ce qu’on mange
+= 东西 : chose
+= 都 : (tous) 都不一样 = (tout) différent
+= 不 : ne… pas
+= 在 : à, dans
+= 多 : beaucoup de
+= 和 : et ; avec
+= 有 : il y a ; avoir : 也有人… = certains…
+= 也 : aussi
+= 菜 : légumes
+= 又 : 又…又… = à la fois… et…
+= 一边 : 一边…一边… = (faire deux choses) en même temps
+= 小 : petit
+= 可以 : pouvoir
+= 里 : dans
+= 里#2 : (à la maison) 在家里 = chez soi
+= 里#3 : dans : 一天里 = dans la journée
+= 坐 : rester (assis)
+= 一 : un, une ; tout : 一上午 = toute la matinée
+= 一#2 : 一天 = une journée
+= 家 : la maison
+= 点 : heure
+= 就 : dès (plus tôt qu’on ne pense)
+= 给 : pour : 给孩子做早饭 = préparer le petit-déjeuner des enfants
+= 做 : préparer
+= 没有 : ne pas avoir
+= 路 : route, chemin
+= 上#2 : sur : 在路上 = en chemin
+= 走 : marcher
+= 说 : dire
+= 是 : être
+= 一定 : absolument
+= 要 : falloir
+= 好 : bien : 吃好 = bien manger
+= 什么 : quoi, qu’est-ce que
+= 呢 : (adoucit la question) 你喜欢吃什么呢 = et toi, qu’aimes-tu manger ?
+? 北方人早上常常吃什么？ | Que mangent souvent les gens du Nord le matin ?
+- 包子和饺子 | Des baozi et des raviolis
+- 面包 | Du pain
+- 米饭 | Du riz
+? 广东人“喝早茶”的时候做什么？ | Que font les Cantonais quand ils « prennent le thé du matin » ?
+- 一边喝茶一边吃东西 | Ils boivent du thé en mangeant
+- 在家做早饭 | Ils préparent le petit-déjeuner chez eux
+- 一边走一边吃 | Ils mangent en marchant
+? 很多年轻人为什么不在家吃早饭？ | Pourquoi beaucoup de jeunes ne prennent-ils pas leur petit-déjeuner chez eux ?
+- 他们工作很忙，没有时间 | Ils sont très occupés et n’ont pas le temps
+- 他们不喜欢吃早饭 | Ils n’aiment pas le petit-déjeuner
+- 家里没有东西 | Il n’y a rien à manger chez eux

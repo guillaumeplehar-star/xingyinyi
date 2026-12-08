@@ -1,0 +1,81 @@
+## qingjia 4 lettre
+titre : 请假 | Demander un congé
+> 王 经理 ： | Monsieur Wang,
+> 您 好 ！ | Bonjour !
+> 我 想 向 您 请 一 个 星期 的 假 ， 从 下 个 月 五 号 到 十一 号 。 | Je voudrais vous demander une semaine de congé, du 5 au 11 du mois prochain.
+> 原因 是 这样 的 ： 我 姐姐 下 个 月 八 号 结婚 ， 在 老家 请客 。 | Voici pourquoi : ma sœur aînée se marie le 8 du mois prochain, et la fête a lieu dans notre ville natale.
+> 我 家 离 北京 很 远 ， 来回 要 两 天 ； 而且 姐姐 希望 我 能 早 几 天 回去 ， 帮 她 准备 。 | Ma famille habite loin de Pékin, l’aller-retour prend deux jours ; de plus, ma sœur aimerait que je rentre quelques jours plus tôt pour l’aider à tout préparer.
+> 这 是 我们 家 最 重要 的 一 件 事 ， 我 一定 要 回去 。 | C’est l’événement le plus important pour notre famille, je dois absolument y être.
+/
+> 我 知道 下 个 月 公司 很 忙 ， 所以 已经 把 工作 安排 好 了 ： | Je sais que l’entreprise aura beaucoup de travail le mois prochain, c’est pourquoi j’ai déjà tout organisé :
+> 第一 ， 这 个 星期 我 会 把 手 里 的 工作 都 做 完 。 | Premièrement, cette semaine, je finirai tout le travail que j’ai en cours.
+> 第二 ， 我 不 在 的 时候 ， 小张 可以 帮 我 回答 客人 的 问题 ， 我 已经 跟 他 说 好 了 。 | Deuxièmement, pendant mon absence, Xiao Zhang pourra répondre aux questions des clients à ma place ; je me suis déjà mis d’accord avec lui.
+> 第三 ， 如果 有 重要 的 事情 ， 您 可以 给 我 打 电话 或者 发 邮件 ， 我 每 天 晚上 都 会 看 。 | Troisièmement, s’il y a quelque chose d’important, vous pouvez m’appeler ou m’envoyer un courriel ; je les lirai tous les soirs.
+/
+> 如果 您 觉得 这样 安排 不 合适 ， 我们 可以 再 商量 。 | Si cette organisation ne vous convient pas, nous pouvons en reparler.
+> 麻烦 您 了 ， 非常 感谢 ！ | Désolé pour le dérangement, et merci beaucoup !
+> 李文 | Li Wen
+> 十月 二十 日 | Le 20 octobre
+= *小张 [Xiǎo Zhāng] : Xiao Zhang (« petit Zhang » : un collègue plus jeune)
+= 想 : vouloir, souhaiter
+= 向 : à, auprès de : 向您请…的假 = vous demander un congé de…
+= 请 : demander : 请…的假 = demander un congé de…
+= 一 : un, une
+= 个 : (classificateur le plus courant)
+= 的 : (relie le complément au nom) 一个星期的假 = une semaine de congé ; 手里的工作 = le travail en cours ; 我不在的时候 = pendant mon absence
+= 假 [jià] : congé : 请假 = demander un congé
+= 从 : de : 从…到… = du… au…
+= 下 : prochain : 下个月 = le mois prochain
+= 号 : jour du mois : 五号 = le 5
+= 到 : jusqu’à, au
+= 是 : être : 原因是这样的 = voici pourquoi
+= 在 : à, dans ; être là : 我不在的时候 = pendant mon absence
+= 请客 : inviter à un repas : 在老家请客 = le repas de noces a lieu dans notre ville natale
+= 家 : famille, maison : 我家 = ma famille
+= 要 : falloir, devoir : 来回要两天 = l’aller-retour prend deux jours ; 一定要回去 = devoir absolument rentrer
+= 两 : deux (devant un classificateur)
+= 能 : pouvoir
+= 早 : plus tôt : 早几天 = quelques jours plus tôt
+= 几 : quelques
+= 回去 : rentrer (là-bas)
+= 件 : (classificateur des affaires, des événements)
+= 事 : chose, événement
+= 一定 : absolument
+= 所以 : c’est pourquoi
+= 把 : (place l’objet avant le verbe) 把工作安排好了 = avoir tout organisé ; 把手里的工作都做完 = finir tout le travail en cours
+= 好 : (après un verbe : c’est réglé) 安排好了 = avoir tout organisé ; 说好了 = s’être mis d’accord
+= 了 : (action accomplie, ou situation nouvelle)
+= 会 : (ce qui arrivera) 我会把…做完 = je finirai… ; 都会看 = je les lirai
+= 里 : dans : 手里的工作 = le travail que j’ai en main
+= 都 : tout, chaque fois : 都做完 = tout finir ; 每天晚上都… = tous les soirs
+= 做 : faire
+= 完 : finir : 做完 = finir
+= 第一 : premièrement
+= 第二 : deuxièmement
+= 不 : ne… pas
+= 可以 : pouvoir
+= 问题 : question
+= 跟 : avec
+= 说 : dire : 说好 = se mettre d’accord
+= 有 : il y a
+= 事情 : chose, affaire
+= 给 : à
+= 打 : 打电话 = téléphoner
+= 或者 : ou
+= 发 : envoyer
+= 看 : lire
+= 觉得 : trouver, penser
+= 再 : de nouveau : 再商量 = en reparler
+
+? 李文想请多长时间的假？ | Combien de temps de congé Li Wen demande-t-il ?
+- 一个星期 | Une semaine
+- 两天 | Deux jours
+- 一个月 | Un mois
+? 李文为什么要请假？ | Pourquoi Li Wen demande-t-il un congé ?
+- 他姐姐要结婚了 | Sa sœur aînée se marie
+- 他身体不舒服 | Il ne se sent pas bien
+- 他要去旅游 | Il part en voyage
+? 李文不在的时候，谁回答客人的问题？ | Pendant son absence, qui répondra aux questions des clients ?
+- 小张 | Xiao Zhang
+- 王经理 | Monsieur Wang
+- 他姐姐 | Sa sœur

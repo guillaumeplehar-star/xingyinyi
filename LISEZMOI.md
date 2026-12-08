@@ -189,7 +189,7 @@ et télécharge une voix de bonne qualité.
   il sera fini à ton rythme, le rythme à tenir avant l’examen, le nombre de mots dans chaque seau
   et les révisions prévues sur la semaine. C’est aussi là que tu lances un **apprentissage**, une **évaluation**, un
   **test complet**, un test **nouveau sens** ou un **entraînement libre** (section 5).
-- **HSK** : les 400 caractères à savoir écrire à la main pour le HSK 4 (3.0), ses fiches de grammaire, les mots qui se confondent et les classificateurs, l’écoute et la lecture, des textes à lire avec le dictionnaire, un atelier d’écriture, l’oral, un examen blanc sur papier et des
+- **HSK** : les 400 caractères à savoir écrire à la main pour le HSK 4 (3.0), ses fiches de grammaire, les mots qui se confondent et les classificateurs, l’écoute et la lecture, des lectures graduées et d’autres textes à lire avec le dictionnaire, un atelier d’écriture, l’oral, un examen blanc sur papier et des
   conversations, les questions du HSK 3, partie par partie ou en examen blanc chronométré, et des fiches sur l’ordre des mots avec leurs
   phrases à remettre dans l’ordre ; en haut, le **carnet d’erreurs** fait revoir les questions ratées (section 5, « Les exercices HSK »).
 - **Affichage** : le **thème** (Automatique, qui suit le mode clair ou sombre de l’appareil, Cahier, Papier blanc,
@@ -632,7 +632,23 @@ Les textes et les questions sont originaux, avec les caractères des niveaux 1 �
 (sujets 3 et 4) : elle ne sort ici qu’une fois ces sujets passés. Pour en ajouter : un lot au format décrit en tête de
 `outils/exam4.py`, puis `py outils\exam4.py ajouter mon-lot.txt`.
 
-**Lire avec le dictionnaire** : les textes de ces exercices, à lire à ton rythme, rangés par genre (petits textes et
+**Lire avec le dictionnaire** : des textes à lire à ton rythme. D’abord les **lectures graduées**, écrites pour
+toi : **Niveau 3** (pour lire vite et sans peiner) et **Niveau 4** (pour apprendre), douze textes chacun, entre 200 et
+350 caractères environ. Une histoire suivie, *Xiao Lin à Pékin* (une jeune diplômée qui arrive à Pékin : épisodes 1 à 6
+au niveau 3, 7 à 12 au niveau 4), la vie de tous les jours, des lettres et des messages, la Chine (la Grande Muraille,
+la fête de la Mi-Automne, le train à grande vitesse…). Au moins 95 % des mots de chaque texte viennent des listes HSK 3.0
+de son niveau ou d’en dessous ; les autres sont soulignés de pointillés. Chaque mot y est découpé et expliqué à l’avance,
+dans le sens qu’il a dans la phrase : touche-le, la bulle donne d’abord **Ici :** ce sens-là, avec le pinyin du texte
+(« Nom propre », ou « Au-dessus du niveau 3 : mot du niveau 4 » quand il le faut), puis ce que dit le dictionnaire de
+l’appli. **La phrase en français** y montre la traduction de la seule phrase où tu es ; l’interrupteur **Traduction**
+met la sienne sous chaque phrase. **Ajouter à une liste**, pour un mot absent du dictionnaire, remplit tout le
+formulaire : pinyin, sens, la phrase, son pinyin et sa traduction. Trois questions de compréhension après chaque texte.
+
+Pour écrire d’autres textes : un fichier dans `outils/lectures/` (format décrit en tête de `outils/lecture.py` ; les
+sens qui valent partout dans `outils/lectures/sens.txt`), puis `py outils\lecture.py verifier` et
+`py outils\lecture.py construire`, qui refait `exos/lecture.json` (`montrer <id>` pour relire un texte mot à mot).
+
+Ensuite, **les textes des exercices**, rangés par genre (petits textes et
 textes plus longs de la lecture, textes entiers de sa partie 3, textes de l’écoute, petits textes du HSK 3). Chaque
 liste marque les textes déjà lus (**Lu**, avec le jour ; partagé par la synchronisation) ; **Lire un texte pas encore
 lu** ouvre le premier. Les textes des sujets gardés pour l’examen sur papier n’y sont qu’une fois ces sujets passés.

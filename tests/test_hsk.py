@@ -38,6 +38,7 @@ DATA = json.load(open(os.path.join(REPO, "exos", "hsk3.json"), encoding="utf-8")
 # the exercises of the papers kept (exam on paper): in no practice before
 EXAM4 = json.load(open(os.path.join(REPO, "exos", "exam4.json"), encoding="utf-8"))
 KEPT = {i for S in EXAM4["sujet"] if S.get("garde") for k, v in S.items() if isinstance(v, list) for i in v}
+LEC = json.load(open(os.path.join(REPO, "exos", "lecture.json"), encoding="utf-8"))["lec"]
 # the themes where the text of a selector is under 4.5 : 1 on the page or around it
 CONTRAST = """(sel) => {
   const root = document.documentElement, was = root.getAttribute('data-theme'), low = [], d = document.body.appendChild(document.createElement('div'));
@@ -2388,7 +2389,7 @@ def reading(browser, errors):
     print("HSK: reading with the dictionary")
     open_hsk(page)
     GENRES = ["r3", "r4", "r5", "t3", "t4", "l3"]
-    check([b.get_attribute("data-rd-g") for b in page.locator("#hsk-home [data-rd-g]").all()] == GENRES, "a row per genre of text, in the home")
+    check([b.get_attribute("data-rd-g") for b in page.locator("#hsk-home [data-rd-g]").all()] == ["lec3", "lec4"] + GENRES, "a row per genre of text, in the home, the graded texts first")
     r3 = [it for it in EXAM4["r3"] if it["id"] not in KEPT]
     check(len(r3) < len(EXAM4["r3"]) and "0/%d" % len(r3) in nb(page.inner_text('[data-rd-g="r3"]')), "a genre counts its texts, not those of the papers kept", nb(page.inner_text('[data-rd-g="r3"]')))
     pooled = set(page.evaluate("() => READS.flatMap(([k]) => rdPool(k).map(it => it.id))"))
@@ -2604,6 +2605,135 @@ def reading(browser, errors):
     httpd.shutdown()
 
 
+def graded(browser, errors):
+    """The graded texts (exos/lecture.json): a row per level, a series and its episodes, the text cut as written in the file, a
+    word's sense here then the dictionary's, the words above the level marked, a name, each sentence's translation (under it, or
+    in the bubble), the file's pinyin, a word not in the dictionary added with its sense, the questions, the texts read."""
+    site = fresh_copy("site-hsk-gradue")
+    httpd, url = serve(site)
+    ctx, page = new_page(browser, errors)
+    ctx.add_init_script(VOICE)
+    page.goto(url)
+    wait_ready(page)
+    print("HSK: graded texts")
+    open_hsk(page)
+    by = {n: [t for t in LEC if t["niv"] == n] for n in (3, 4)}
+    check(len(by[3]) >= 12 and len(by[4]) >= 12 and len({t["id"] for t in LEC}) == len(LEC), "twelve texts of each level at least", {n: len(v) for n, v in by.items()})
+    for n in (3, 4):
+        row = nb(page.inner_text('[data-rd-g="lec%d"]' % n))
+        check("Niveau %d" % n in row and "0/%d" % len(by[n]) in row, "a row per level, its texts counted", row)
+    home = nb(page.inner_text("#hsk-home"))
+    check(home.index("Lectures graduées") < home.index("Les textes des exercices"), "the graded texts first, then those of the exercises")
+
+    page.click('[data-rd-g="lec3"]')
+    page.wait_for_selector("#hsk-read .rd-list")
+    ids = [b.get_attribute("data-rd-id") for b in page.locator("#hsk-read .rd-list [data-rd-id]").all()]
+    check(ids == [t["id"] for t in by[3]], "the list: the texts of the level, in the file's order", ids[:3])
+    T = by[3][0]
+    first = nb(page.inner_text('#hsk-read .rd-list [data-rd-id="%s"]' % T["id"]))
+    check(T["t"]["zh"] in first and "%s, épisode 1" % T["serie"]["fr"] in first, "a row: its title, its series and its episode", first)
+    page.click('#hsk-read .rd-list [data-rd-id="%s"]' % T["id"])
+    page.wait_for_selector("#rd-text .rw")
+    check(page.inner_text(".rd-title") == T["t"]["zh"] and T["t"]["fr"] in nb(page.inner_text(".rd-title-fr")), "the text: its title, in Chinese and in French")
+    toks = [w for S in T["s"] for w in S["w"] if isinstance(w, list)]
+    words = page.evaluate("() => [...document.querySelectorAll('#rd-text .rw .rz')].map(x => x.textContent)")
+    check(words == [w[0] for w in toks], "the text cut as written in the file", words[:8])
+    whole = "".join(w[0] if isinstance(w, list) else w for S in T["s"] for w in S["w"])
+    check(page.evaluate("() => document.querySelector('#rd-text').innerText.replace(/\\s/g, '')") == whole.replace(" ", ""), "the whole text, the translations hidden")
+    check(page.locator("#rd-text .rd-par").count() == sum(1 for S in T["s"] if S.get("p")) > 0 and not page.locator("#rd-fr").count(), "its paragraphs; no translation of the whole text")
+    above = [w[0] for w in toks if T["g"][w[2]][1] > 0]
+    marked = page.evaluate("() => [...document.querySelectorAll('#rd-text .rw.nw .rz')].map(x => x.textContent)")
+    check(marked == above and above, "the words above the level marked, those only", marked)
+    check(page.evaluate("(id) => !!state.lus[id]", T["id"]), "the text marked read")
+
+    print("  the bubble: here, then the dictionary")
+    i = next(n for n, w in enumerate(toks) if w[0] == "岁")
+    here = T["g"][toks[i][2]][0]
+    page.click('#rd-text .rw[data-i="%d"]' % i)
+    page.wait_for_selector("#rd-pop:not([hidden])")
+    pop = nb(page.inner_text("#rd-pop"))
+    check("Ici : " + nb(here) in pop and "Dans le dictionnaire" in pop and pop.index("Ici") < pop.index("Dans le dictionnaire") and "an (âge)" in pop,
+          "a word of the dictionary: its sense here first, then the dictionary's", pop[:160])
+    check(page.locator("#rd-pop .rd-here").count() == 1 and inside(page, "#rd-pop"), "inside the screen")
+    page.click('#rd-text .rw[data-i="0"]')
+    page.wait_for_selector("#rd-pop:not([hidden])")
+    check("Nom propre" in nb(page.inner_text("#rd-pop")) and T["g"][toks[0][2]][1] == -1, "a name: said so", nb(page.inner_text("#rd-pop"))[:120])
+    u = next(n for n, w in enumerate(toks) if w[0] == "毕业")
+    S = next(S for S in T["s"] if any(isinstance(w, list) and w[0] == "毕业" for w in S["w"]))
+    page.click('#rd-text .rw[data-i="%d"]' % u)
+    page.wait_for_selector("#rd-pop:not([hidden])")
+    pop = nb(page.inner_text("#rd-pop"))
+    check("Ici : " + nb(T["g"][toks[u][2]][0]) in pop and "Au-dessus du niveau 3 : mot du niveau 4." in pop and "Pas dans le dictionnaire" in pop,
+          "a word above the level, not in the dictionary: its sense here, its level", pop[:200])
+    check(not page.locator("#rd-pop .rd-sent").count(), "the sentence's translation hidden")
+    page.click('#rd-pop [data-rd="tr"]')
+    page.wait_for_selector("#rd-pop .rd-sent")
+    check(nb(page.inner_text("#rd-pop .rd-sent")) == nb(page.evaluate("(s) => frTypo(s)", S["fr"])) and page.get_attribute('#rd-pop [data-rd="tr"]', "aria-expanded") == "true"
+          and page.evaluate("() => document.activeElement.dataset.rd") == "tr", "« La phrase en français »: the sentence's translation, the focus kept")
+    page.click('#rd-pop [data-rd="tr"]')
+    check(not page.locator("#rd-pop .rd-sent").count(), "touched again: hidden")
+    page.click('#rd-pop [data-rd="lists"]')
+    page.wait_for_selector("#sheet:not([hidden]) #wform")
+    form = page.evaluate("() => ['h', 'p', 'f', 'e', 'ep', 'ef'].map(k => document.querySelector('#f-' + k).value)")
+    check(form == ["毕业", toks[u][1], T["g"][toks[u][2]][0], "".join(w[0] if isinstance(w, list) else w for w in S["w"]), S["py"], S["fr"]],
+          "« Ajouter à une liste »: the form filled in from the file (its pinyin, its sense here, the sentence and its translation)", form)
+    page.click('#wform button[type="submit"]')
+    page.wait_for_selector("#sheet", state="hidden")
+    check(page.evaluate("() => state.custom.some(w => w.h === '毕业' && w.p === 'bìyè')"), "the word added to the dictionary")
+    page.wait_for_function("() => !!deckIndex().get('毕业')")
+    page.click('#rd-text .rw[data-i="%d"]' % u)
+    page.wait_for_selector("#rd-pop:not([hidden])")
+    check("Dans le dictionnaire" in nb(page.inner_text("#rd-pop")) and page.locator('#rd-pop [data-rd="sheet"]').count() == 1 and not page.locator('#rd-pop [data-rd="grow"]').count(),
+          "touched again: in the dictionary; never « Mot plus long » (cut as written)")
+    page.keyboard.press("Escape")
+
+    print("  pinyin, translation, questions")
+    page.click('#hsk-read [data-rd="py"]')
+    rps = page.evaluate("() => [...document.querySelectorAll('#rd-text .rp')].map(x => x.textContent)")
+    check(len(rps) == len(toks) and all(bare(a) == bare(w[1]) for a, w in zip(rps, toks)), "« Pinyin »: each word's, from the file", rps[:6])
+    check(page.locator("#rd-text .rp span.t3").count() > 0, "in tones")
+    page.click('#hsk-read label.rd-sw:has-text("Traduction")')
+    frl = page.evaluate("() => [...document.querySelectorAll('#rd-text .rd-frl')].filter(x => x.offsetHeight).map(x => x.textContent)")
+    check(len(frl) == sum(1 for S in T["s"] if S["fr"]) and nb(frl[0]) == nb(page.evaluate("(s) => frTypo(s)", T["s"][0]["fr"])), "« Traduction »: each sentence's under it", frl[:2])
+    no_overflow(page, "graded text, pinyin and translation")
+    check(page.locator("#rd-qs .hsk-mq").count() == len(T["qs"]) >= 2, "its questions", page.locator("#rd-qs .hsk-mq").count())
+    for j, q in enumerate(T["qs"]):
+        page.click('#rd-qs [data-rd="ans"][data-j="%d"][data-o="%d"]' % (j, q["ans"]))
+    check(page.locator("#rd-qs .hsk-verdict.ok").count() == len(T["qs"]), "each corrected at once")
+    page.click('#rd-text .rw[data-i="%d"]' % i)
+    page.wait_for_selector("#rd-pop:not([hidden])")
+    page.click('#rd-pop [data-rd="tr"]')
+    check(page.evaluate(CONTRAST, ".rd-here, .rd-frl, .rd-sent, .rd-title-fr, #rd-text .rz") == [], "its texts readable in every theme")
+    shot(page, "hsk-lecture-graduee")
+    page.keyboard.press("Escape")
+    page.click('#hsk-read [data-rd="next"]')
+    page.wait_for_function("(id) => rd.id === id", arg=by[3][1]["id"])
+    check(page.inner_text(".rd-title") == by[3][1]["t"]["zh"] and "épisode 2" in nb(page.inner_text(".rd-title-fr")), "« Texte suivant »: the next episode")
+    page.click('#hsk-read [data-rd="list"]')
+    page.wait_for_selector("#hsk-read .rd-list")
+    check(page.locator("#hsk-read .rd-list .rd-lu").count() == 2, "the list: two texts « Lu »")
+    page.click('#hsk-read [data-rd="home"]')
+    page.wait_for_selector("#hsk-home:not([hidden])")
+    check("2/%d" % len(by[3]) in nb(page.inner_text('[data-rd-g="lec3"]')), "the home: two texts read")
+
+    print("  every text")
+    bad = page.evaluate("""(L) => L.map(t => {
+      rdGo('lec' + t.niv, t.id);
+      const w = t.s.flatMap(S => S.w.filter(x => Array.isArray(x)));
+      const ok = rd.id === t.id && rd.words.length === w.length && rd.words.every((p, j) => p.t === w[j][0] && p.py && p.g && p.g[0])
+        && rd.syl.every(k => k != null) && rd.sents.length === t.s.length && document.querySelectorAll('#rd-qs .hsk-mq').length === t.qs.length;
+      return ok ? null : t.id; }).filter(Boolean)""", LEC)
+    check(bad == [], "every text read: its words, their pinyin lined up and their sense, its questions", bad)
+    t4 = by[4][0]
+    page.evaluate("(id) => rdGo('lec4', id)", t4["id"])
+    check(page.inner_text(".rd-title") == t4["t"]["zh"] and page.evaluate("() => rd.T.lec.niv") == 4, "a text of level 4")
+    page.reload()
+    wait_ready(page)
+    check(page.evaluate("(L) => L.every(id => !!state.lus[id])", [t["id"] for t in LEC]), "after a reload: the texts read kept")
+    ctx.close()
+    httpd.shutdown()
+
+
 def main():
     site = fresh_copy("site-hsk")
     httpd, url = serve(site)
@@ -2622,6 +2752,7 @@ def main():
         listening_reading(browser, errors)
         paper(browser, errors)
         reading(browser, errors)
+        graded(browser, errors)
         ctx, page = new_page(browser, errors)
         ctx.add_init_script(VOICE)
         page.goto(url)

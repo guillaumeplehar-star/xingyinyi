@@ -1,0 +1,563 @@
+# Les sens qui valent pour toutes les lectures graduées (outils\lecture.py) : un mot qui n'a qu'un sens possible.
+# « = mot : sens » ; un nom propre : « = *nom [pinyin] : sens ». Un texte peut toujours donner le sien.
+= *北京 [Běijīng] : Pékin (la capitale de la Chine)
+= *小林 [Xiǎo Lín] : Xiao Lin (« petite Lin » : Lin est son nom de famille)
+= *王丽 [Wáng Lì] : Wang Li (Wang : nom de famille ; Li : prénom)
+= 今年 : cette année
+= 二十三 : vingt-trois
+= 岁 : an (pour l’âge)
+= 大学 : université
+= 毕业 : finir ses études, obtenir son diplôme
+= 她 : elle
+= 我 : je, moi
+= 你 : tu, toi
+= 人 : personne, gens
+= 南方 : le Sud (de la Chine)
+= 城市 : ville
+= 月 : mois
+= 找 : chercher
+= 新 : nouveau, neuf
+= 工作 : travail ; travailler
+= 公司 : entreprise, société
+= 东边 : l’est, le côté est
+= 地铁站 : station de métro
+= 离 : être à (une distance) de : 离…不远 = pas loin de
+= 远 : loin
+= 妈妈 : maman
+= 妈 : maman (plus familier que 妈妈)
+= 担心 : s’inquiéter, se faire du souci
+= 吗 : (marque une question à laquelle on répond par oui ou non)
+= 笑 : sourire, rire
+= 已经 : déjà
+= 长大 : grandir, devenir adulte
+= 九月 : septembre
+= 火车 : train
+= 房子 : logement, maison
+= 很 : très
+= 贵 : cher
+= 三 : trois
+= 满意 : satisfait
+= 第一 : premier
+= 第三 : troisième
+= 朋友 : ami, amie
+= 告诉 : dire (à quelqu’un), informer
+= 同学 : camarade de classe
+= 正在 : être en train de
+= 一起 : ensemble
+= 住 : habiter, vivre (quelque part)
+= 干净 : propre
+= 房间 : chambre, pièce
+= 亮 : clair, lumineux
+= 喜欢 : aimer (bien)
+= 天 : jour
+= 搬 : déménager ; 搬进去 = emménager
+= 进去 : entrer (là-dedans)
+= 晚上 : soir
+= 电话 : téléphone ; 打电话 = téléphoner
+= 后天 : après-demain
+= 上班 : aller au travail, commencer au bureau
+= 银行 : banque
+= 吃 : manger
+= 晚饭 : dîner, repas du soir
+= 聊天 : bavarder, discuter
+= 睡觉 : dormir, se coucher
+= 不错 : pas mal, bien
+= 那天 : ce jour-là
+= *张明 [Zhāng Míng] : Zhang Ming (Zhang : nom de famille ; Ming : prénom)
+= *香山 [Xiāng Shān] : les Collines parfumées (montagne à l’ouest de Pékin)
+= *天安门 [Tiān’ānmén] : Tian’anmen (la porte et la place au centre de Pékin)
+= *故宫 [Gùgōng] : la Cité interdite (l’ancien palais des empereurs, à Pékin)
+= 星期一 : lundi
+= 星期五 : vendredi
+= 星期六 : samedi
+= 十月 : octobre
+= 早上 : matin
+= 中午 : midi
+= 下午 : après-midi
+= 新年 : le Nouvel An
+= 现在 : maintenant
+= 时候 : moment : …的时候 = quand…
+= 时间 : temps (durée)
+= 小时 : heure (durée)
+= 分钟 : minute (durée)
+= 分 : minute (dans l’heure) : 九点十分 = 9 h 10
+= 六 : six
+= 七 : sept
+= 八 : huit
+= 九 : neuf
+= 十 : dix
+= 十二 : douze
+= 三十 : trente
+= 四十 : quarante
+= 他 : il, lui
+= 他们 : ils, eux
+= 她们 : elles
+= 我们 : nous
+= 大家 : tout le monde
+= 别人 : les autres
+= 自己 : soi-même : 她自己做的 = qu’elle a fait elle-même
+= 这 : ce, cette ; ceci
+= 那儿 : là, là-bas
+= 哪儿 : où
+= 旁边 : à côté (de)
+= 里面 : dedans, à l’intérieur
+= 上面 : dessus
+= 往 : vers : 往下看 = regarder vers le bas
+= 到处 : partout
+= 近 : près, proche
+= 起床 : se lever (du lit)
+= 穿 : mettre, porter (un vêtement)
+= 衣服 : vêtement
+= 鸡蛋 : œuf
+= 喝 : boire
+= 杯 : verre, tasse (de) : 一杯牛奶 = un verre de lait
+= 杯子 : tasse, verre
+= 牛奶 : lait
+= 地铁 : métro
+= 公交车 : bus
+= 出租车 : taxi
+= 辆 : (classificateur des véhicules)
+= 火车站 : gare
+= 换 : changer (de) : 换车 = prendre une correspondance
+= 错 : faux ; (après un verbe) se tromper : 坐错车 = se tromper de rame, 走错 = se tromper de chemin
+= 非常 : très, extrêmement
+= 动 : bouger
+= 线 : ligne (de métro) : 十号线 = la ligne 10
+= 手机 : téléphone portable
+= 问 : demander, poser une question
+= 老人 : personne âgée, vieux monsieur
+= 热情 : chaleureux, serviable
+= 不好意思 : gêné ; (pour s’excuser) désolé
+= 经理 : directeur, directrice
+= 对不起 : pardon, désolé
+= 没关系 : ce n’est pas grave
+= 介绍 : présenter (quelqu’un)
+= 同事 : collègue
+= 个子 : taille (d’une personne) : 个子很高 = être grand
+= 说话 : parler
+= 慢 : lent, lentement
+= 的话 : (à la fin d’une condition) si… : 有问题的话 = si tu as une question
+= 下班 : finir sa journée, sortir du travail
+= 认真 : sérieux, consciencieux
+= 记 : retenir, noter
+= 每 : chaque
+= 名字 : nom
+= 今天 : aujourd’hui
+= 认识 : faire la connaissance de, connaître
+= 天气 : le temps (qu’il fait)
+= 秋天 : automne
+= 最 : le plus
+= 漂亮 : beau, joli
+= 爬山 : faire de la montagne, randonner
+= 出发 : partir, se mettre en route
+= 发现 : découvrir, s’apercevoir
+= 树 : arbre
+= 山 : montagne
+= 难 : difficile
+= 爬 : grimper, monter (à pied)
+= 累 : fatigué
+= 苹果 : pomme
+= 休息 : se reposer ; repos
+= 马上 : tout de suite, dans un instant
+= 终于 : enfin
+= 红色 : rouge
+= 黄色 : jaune
+= 照 : prendre (une photo) : 照照片 = prendre des photos
+= 照片 : photo
+= 句 : (classificateur des phrases) : 回了一句 = répondre d’une phrase
+= 好看 : beau (à voir)
+= 下山 : descendre de la montagne
+= 突然 : soudain, tout à coup
+= 阴 : couvert (le ciel)
+= 然后 : ensuite, puis
+= 雨 : pluie
+= 伞 : parapluie
+= 跑 : courir
+= 商店 : magasin, boutique
+= 阿姨 : tata, madame (une femme de l’âge de ses parents)
+= 热 : chaud
+= 茶 : thé
+= 洗澡 : se laver, prendre une douche
+= 睡 : dormir ; se coucher
+= 疼 : avoir mal, faire mal
+= 身体 : corps
+= 发烧 : avoir de la fièvre
+= 医院 : hôpital
+= 没事儿 : ce n’est rien
+= 觉 : sommeil : 睡一觉 = faire un somme
+= 同意 : être d’accord
+= 帮 : aider
+= 病 : maladie ; être malade : 看病 = consulter (un médecin)
+= 医生 : médecin
+= 检查 : examiner, vérifier
+= 感冒 : rhume ; s’enrhumer
+= 水 : eau
+= 药 : médicament
+= 碗 : bol (de) : 一碗面条 = un bol de nouilles
+= 面条 : nouilles
+= 咖啡 : café
+= 谢谢 : merci
+= 不客气 : de rien, je t’en prie
+= 听 : écouter, entendre
+= 生日 : anniversaire
+= 忘 : oublier
+= 帮忙 : aider, rendre service
+= 蛋糕 : gâteau
+= 超市 : supermarché
+= 买 : acheter
+= 水果 : fruit
+= 灯 : lumière, lampe
+= 关 : fermer ; éteindre (la lumière)
+= 安静 : calme, sans bruit
+= 快乐 : joyeux, heureux
+= 想到 : penser à, s’attendre à : 没想到 = ne pas s’y attendre
+= 高兴 : content
+= 哭 : pleurer
+= 写 : écrire
+= 字 : caractère (chinois)
+= 姐姐 : grande sœur
+= 唱 : chanter
+= 歌 : chanson
+= 玩 : s’amuser
+= 放假 : être en congé, en vacances
+= 看到 : voir
+= 包 : sac, paquet
+= 还有 : et aussi, et encore
+= 烤鸭 : canard laqué (spécialité de Pékin)
+= 好吃 : bon (à manger), délicieux
+= 好玩儿 : amusant, sympa (un endroit)
+= 放心 : être rassuré, ne plus s’inquiéter
+= 久 : longtemps
+= *大卫 [Dàwèi] : David (prénom)
+= *李文 [Lǐ Wén] : Li Wen (Li : nom de famille ; Wen : prénom)
+= *小月 [Xiǎoyuè] : Xiaoyue (prénom, « petite lune »)
+= *小雨 [Xiǎoyǔ] : Xiaoyu (prénom, « petite pluie »)
+= *米拉 [Mǐlā] : Mila (prénom)
+= *广东 [Guǎngdōng] : le Guangdong (province du Sud, autour de Canton)
+= *长城 [Chángchéng] : la Grande Muraille
+= *八达岭 [Bādálǐng] : Badaling (une partie de la Grande Muraille, au nord-ouest de Pékin)
+= 学校 : école, université (le campus)
+= 饭馆 : restaurant
+= 吃饭 : manger, prendre un repas
+= 饭 : repas, nourriture
+= 桌子 : table
+= 服务员 : serveur, serveuse
+= 菜单 : menu, carte
+= 汉字 : caractère chinois
+= 半天 : un bon moment, longtemps
+= 鸡 : poulet
+= 鱼 : poisson
+= 学 : étudier, apprendre
+= 年 : an, année
+= 汉语 : le chinois (la langue)
+= 你们 : vous (à plusieurs)
+= 这儿 : ici
+= 有名 : connu, célèbre
+= 试试 : essayer, goûter (pour voir)
+= 米饭 : riz (cuit)
+= 辣 : piquant, épicé
+= 不要 : ne pas vouloir ; non (merci)
+= 筷子 : baguettes
+= 叔叔 : monsieur (un homme de l’âge de ses parents) ; oncle
+= 教 : apprendre (à quelqu’un), enseigner
+= 一共 : en tout
+= 一百 : cent
+= 二十 : vingt
+= 钱 : argent
+= 平时 : d’habitude, en semaine
+= 忙 : occupé
+= 周末 : week-end
+= 公园 : parc
+= 跑步 : courir, faire du jogging
+= 唱歌 : chanter
+= 跳舞 : danser
+= 有意思 : intéressant, amusant
+= 常常 : souvent
+= 爸爸 : papa
+= 骑 : aller à (vélo), monter (sur)
+= 自行车 : vélo
+= 饺子 : raviolis (jiaozi)
+= 世界 : monde : 世界上 = au monde
+= 图书馆 : bibliothèque
+= 书 : livre
+= 音乐 : musique
+= 星期天 : dimanche
+= 一般 : en général, d’habitude
+= 见面 : se voir, se retrouver
+= 有时候 : parfois
+= 电影 : film : 看电影 = aller au cinéma, regarder un film
+= 咖啡店 : café (l’endroit)
+= 便宜 : bon marché, pas cher
+= 环境 : cadre, environnement
+= 聊 : bavarder
+= 准备 : se préparer (à), préparer
+= 周 : semaine
+= 奶奶 : grand-mère (la mère du père)
+= 您 : vous (de politesse, à une seule personne)
+= 最近 : ces derniers temps
+= 冷 : froid
+= 生活 : vie (de tous les jours)
+= 四 : quatre
+= 别的 : autre
+= 课 : cours
+= 历史 : histoire
+= 老师 : professeur
+= 讲 : raconter, expliquer
+= 想起 : se rappeler, repenser à
+= 星期 : semaine : 上个星期 = la semaine dernière
+= 希望 : espérer
+= 祝 : souhaiter : 祝您身体健康 = je vous souhaite une bonne santé
+= 健康 : en bonne santé ; santé
+= 爱 : aimer
+= 十一月 : novembre
+= 日 : jour (dans une date) : 二十日 = le 20
+= 明天 : demain
+= 鞋 : chaussure
+= 越来越 : de plus en plus
+= 见 : se voir, se retrouver : 明天见 = à demain
+= 东 : est : 东门 = la porte est
+= 知道 : savoir
+= 商场 : centre commercial
+= 十五 : quinze
+= 昨天 : hier
+= 书店 : librairie
+= 看看 : jeter un œil
+= 中国 : Chine
+= 一样 : pareil : 不一样 = différent
+= 北方 : le Nord (de la Chine)
+= 包子 : baozi (petit pain farci, cuit à la vapeur)
+= 豆浆 : lait de soja (boisson chaude du matin)
+= 肉 : viande
+= 人们 : les gens
+= 早茶 : le thé du matin (thé et petites bouchées, à Canton)
+= 点心 : petites bouchées, en-cas
+= 上午 : matinée : 一上午 = toute la matinée
+= 孩子 : enfant
+= 早饭 : petit-déjeuner
+= 年轻 : jeune
+= 饼 : galette, crêpe : 鸡蛋饼 = crêpe à l’œuf
+= 面包 : pain
+= 重要 : important
+= 它 : elle, il (une chose)
+= 万 : dix mille : 两万 = vingt mille
+= 公里 : kilomètre
+= 西边 : l’ouest
+= 千 : mille : 两千 = deux mille
+= 外国 : étranger : 外国人 = les étrangers
+= 节日 : fête, jour férié
+= 如果 : si
+= 舒服 : confortable
+= 卖 : vendre
+= 办公室 : bureau (la pièce)
+= 会议 : réunion
+= 计划 : projet, plan
+= 紧张 : nerveux, tendu
+= 因为 : parce que
+= 面前 : devant (quelqu’un) : 在…面前 = devant…
+= 那 : ce…-là, cela ; alors
+= 听众 : auditeurs, public
+= 练习 : s’entraîner, s’exercer ; exercice
+= 遍 : fois (du début à la fin) : 一遍又一遍 = encore et encore
+= 所有 : tous les, tout
+= 材料 : documents, dossier ; matériaux
+= 建议 : conseil, suggestion ; conseiller
+= 开会 : se réunir, avoir une réunion
+= 会议室 : salle de réunion
+= 满 : plein ; (après un verbe) au complet : 坐满了人 = la salle est pleine
+= 开始 : commencer
+= 电脑 : ordinateur
+= 话 : paroles, ce qu’on dit : 张明的话 = ce que Zhang Ming avait dit
+= 这样 : ainsi, comme ça
+= 没想到 : ne pas s’attendre à : 没想到… = contre toute attente…
+= 清楚 : clair, clairement
+= 自然 : naturel ; la nature
+= 鼓掌 : applaudir
+= 结束 : finir, se terminer
+= 遇到 : rencontrer (par hasard), tomber sur : 遇到问题 = avoir un problème
+= 着急 : s’inquiéter, s’affoler ; être pressé
+= 容易 : facile
+= 举 : lever : 举起杯子 = lever son verre
+= 帮助 : aide ; aider
+= 努力 : faire des efforts ; les efforts
+= 变 : changer, devenir autre
+= 午饭 : déjeuner (le repas de midi)
+= 回答 : répondre ; réponse
+= 心里 : au fond de soi, dans son cœur
+= 气 : colère : 生气 = se fâcher ; air, souffle
+= 表扬 : féliciter, faire des compliments
+= 乱 : n’importe comment, en désordre : 乱想 = se faire des idées
+= 直接 : directement, sans détour
+= 误会 : malentendu ; mal comprendre, se tromper (sur quelqu’un)
+= 门口 : l’entrée, devant la porte
+= 一会儿 : un moment, un instant
+= 住院 : être hospitalisé
+= 心情 : humeur, état d’esprit
+= 明白 : comprendre ; clair
+= 拉 : tirer ; prendre (la main) : 拉着…的手 = tenant la main de…
+= 手 : main
+= 儿子 : fils
+= 更 : encore plus, davantage
+= *春节 [Chūnjié] : la fête du Printemps (le Nouvel An chinois)
+= 老家 : ville ou village d’origine (où vit la famille)
+= 过年 : fêter le Nouvel An (chinois)
+= 七十 : soixante-dix
+= 锻炼 : faire de l’exercice, faire du sport
+= 破 : cassé, déchiré ; se casser, se déchirer
+= 顺利 : qui se passe bien, sans accroc
+= 开心 : joyeux, content
+= 嘴 : bouche
+= 明年 : l’année prochaine
+= 虽然 : bien que : 虽然…可是… = …, mais…
+= 提前 : à l’avance, plus tôt que prévu
+= 网上 : sur Internet
+= 火车票 : billet de train
+= 回家 : rentrer à la maison, rentrer chez soi
+= 票 : billet, ticket
+= 试 : essayer
+= 夜里 : la nuit, pendant la nuit
+= 而且 : de plus, en outre
+= 座位 : place assise, siège
+= 夜 : nuit : 一夜 = toute une nuit
+= 飞机 : avion
+= 飞机票 : billet d’avion
+= 只要 : du moment que, pourvu que
+= 姑娘 : jeune fille, mademoiselle
+= 正好 : justement, ça tombe bien
+= 后来 : ensuite, par la suite
+= 菜 : plat (cuisiné) ; légume
+= 男朋友 : petit ami
+= 那边 : là-bas
+= 外面 : dehors
+= 热闹 : animé, plein de vie
+= 温暖 : chaleureux ; doux, chaud
+= 接到 : recevoir (un appel, une lettre)
+= *上海 [Shànghǎi] : Shanghai (grande ville de l’est de la Chine)
+= 工资 : salaire
+= 好好 : bien, comme il faut : 好好想一想 = bien réfléchir
+= 放下 : poser : 放下电话 = raccrocher
+= 离开 : quitter, partir
+= 机会 : occasion, chance
+= 相信 : croire, avoir confiance en
+= 方便 : pratique, commode
+= 决定 : décider ; décision
+= 替 : à la place de : 替你决定 = décider à ta place
+= 不管 : quel que soit, peu importe : 不管…都… = quoi que…, de toute façon…
+= 支持 : soutenir ; soutien
+= 纸 : papier : 一张纸 = une feuille de papier
+= 选 : choisir
+= 而是 : mais (bien) : 不是…而是… = ce n’est pas…, mais…
+= 这些 : ces, ceux-ci
+= 吃惊 : être surpris
+= 加油 : (pour encourager) 加油 ! = courage !, vas-y !
+= 轻松 : détendu, léger
+= 听说 : entendre dire que, il paraît que
+= 只好 : être bien obligé de, ne pas avoir d’autre choix que
+= 需要 : avoir besoin de ; besoin
+= 负责 : être responsable de, se charger de
+= 愿意 : vouloir bien, être d’accord pour
+= 不停 : sans arrêt
+= 点头 : hocher la tête (pour dire oui)
+= 消息 : nouvelle
+= 箱子 : valise ; caisse
+= 日记 : journal (intime)
+= *王 [Wáng] : Wang (nom de famille)
+= *中秋节 [Zhōngqiū Jié] : la fête de la Mi-Automne (le 15 du 8e mois lunaire)
+= *广州 [Guǎngzhōu] : Canton (grande ville du Sud de la Chine)
+= 不用 : pas besoin de
+= 出门 : sortir (de chez soi) ; partir (en voyage)
+= 价格 : prix
+= 快递 : colis, livraison express
+= 打开 : ouvrir ; allumer
+= 失望 : déçu
+= 颜色 : couleur
+= 寄 : envoyer (par la poste, par colis)
+= 付 : payer
+= 大小 : taille, dimensions
+= 合适 : qui convient, qui va bien
+= 麻烦 : compliqué, embêtant ; déranger : 麻烦您了 = désolé de vous déranger
+= 二十八 : vingt-huit
+= 去年 : l’année dernière
+= 开车 : conduire (une voiture)
+= 教练 : moniteur, entraîneur
+= 姓 : avoir pour nom de famille : 姓王 = s’appeler Wang
+= 车 : voiture
+= 脚 : pied
+= 大声 : à voix haute, fort
+= 放松 : se détendre
+= 安全 : sécurité ; sûr
+= 速度 : vitesse
+= 慢慢 : lentement, peu à peu
+= 考试 : examen ; passer un examen
+= 一半 : moitié : 开到一半 = à mi-parcours
+= 前面 : devant
+= 马路 : rue, chaussée
+= 停 : s’arrêter ; arrêter
+= 通过 : réussir (un examen) ; passer
+= 父母 : parents
+= 郊区 : banlieue
+= 玩儿 : s’amuser, se promener
+= 学生 : élève, étudiant
+= 记得 : se souvenir de
+= 小学 : école primaire
+= 成绩 : notes, résultats
+= 数学 : mathématiques
+= 考 : passer (un examen) : 考得很差 = avoir une mauvaise note
+= 差 : mauvais
+= 同学们 : les camarades (de classe)
+= 笨 : bête
+= 上学 : aller à l’école
+= 改变 : changer ; changement
+= 放学 : sortir de l’école (à la fin des cours)
+= 题 : exercice, question (d’exercice)
+= 懂 : comprendre
+= 从来 : (avec 没 ou 不) jamais : 从来没有…过 = n’avoir jamais…
+= 鼓励 : encourager ; encouragement
+= 聪明 : intelligent
+= 只是 : seulement, simplement
+= 方法 : méthode, façon
+= 学习 : étudier, apprendre
+= 中学 : collège, lycée
+= 班 : classe (groupe d’élèves)
+= 当时 : à ce moment-là, à l’époque
+= 耐心 : patience ; patient
+= 五 : cinq
+= 十一 : onze
+= 原因 : raison, cause
+= 结婚 : se marier
+= 请客 : inviter (à un repas), offrir le repas
+= 来回 : l’aller-retour
+= 安排 : organiser ; organisation, programme
+= 客人 : client ; invité
+= 邮件 : courriel, e-mail
+= 商量 : en discuter, se concerter
+= 感谢 : remercier : 非常感谢 = merci beaucoup
+= 月亮 : lune
+= 圆 : rond
+= 日子 : jour (particulier), date
+= 食物 : nourriture, mets
+= 月饼 : gâteau de lune (pâtisserie de la Mi-Automne)
+= 样子 : forme, allure
+= 甜 : sucré
+= 咸 : salé
+= 家人 : la famille, les proches
+= 感动 : touché, ému
+= 有的 : certains : 有的人 = certaines personnes
+= 高铁 : train à grande vitesse
+= 发展 : se développer ; développement
+= 普通 : ordinaire
+= 三百 : trois cents
+= 为什么 : pourquoi
+= 车站 : gare
+= 城里 : en ville
+= 机场 : aéroport
+= 进站 : entrer en gare, accéder aux quais
+= 上网 : aller sur Internet
+= 风景 : paysage
+= 晚点 : être en retard (train, avion)
+= 当然 : bien sûr
+= 缺点 : défaut
+= 另外 : par ailleurs, de plus
+= 比如 : par exemple
+= 来说 : 对…来说 = pour… (du point de vue de)
+= 变成 : devenir
+= 选择 : choix ; choisir

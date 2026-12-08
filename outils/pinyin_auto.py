@@ -147,8 +147,10 @@ def tone_of(syl):
     return int(m.group(1)) if m else 5
 
 
-def sentence_pinyin(text, lex):
-    """Phrase en caractères -> pinyin à accents, mots séparés par des espaces."""
+def sentence_pinyin(text, lex, words=None, split=False, override=None):
+    """Phrase en caractères -> pinyin à accents, mots séparés par des espaces.
+    words : la phrase déjà découpée en mots (sinon segment) ; split : le pinyin de chaque mot (liste alignée sur words, sans
+    majuscule de début de phrase ; la ponctuation telle qu'elle s'écrit en pinyin) ; override : {indice d'un mot : son pinyin}."""
     if lazy_pinyin is None:
         raise RuntimeError("pypinyin manque : pip install pypinyin")
     chars = list(text)
@@ -156,7 +158,8 @@ def sentence_pinyin(text, lex):
     assert len(base) == len(chars), (text, base)
     syl = [b if HAN.match(c) else None for b, c in zip(base, chars)]
     fixed = [False] * len(chars)
-    words = segment(text, lex)
+    words = list(words) if words else segment(text, lex)
+    assert "".join(words) == text, (text, words)
     pos = 0
     spans = []
     for w in words:
@@ -234,15 +237,17 @@ def sentence_pinyin(text, lex):
             else:
                 syl[i] = "bu4"
 
-    out = []
+    out, per = [], []                               # per: each word's own (split)
     pos = 0
-    for w in words:
+    for i_w, w in enumerate(words):
         if w == "——":
             out.append("–")
+            per.append("–")
             pos += len(w)
             continue
         if not HAN.match(w[0]):
             p = PUNCT.get(w, w)
+            per.append(p.strip())
             if p in ".,?!:;)»" or p.startswith(" "):
                 if out:
                     out[-1] += p
@@ -252,8 +257,14 @@ def sentence_pinyin(text, lex):
                 out.append(p)
             pos += len(w)
             continue
+        if override and i_w in override:
+            out.append(override[i_w])
+            per.append(override[i_w])
+            pos += len(w)
+            continue
         if w in PROPER:
             out.append(PROPER[w])
+            per.append(PROPER[w])
             pos += len(w)
             continue
         piece = ""
@@ -270,11 +281,14 @@ def sentence_pinyin(text, lex):
             elif piece and m[:1].lower() in "aeoāáǎàēéěèōóǒò":
                 piece += "'"
             piece += m
+        per.append(piece)
         if w == "儿" and out:  # erhua written as a separate word: glue it
             out[-1] += "r"
         else:
             out.append(piece)
         pos += len(w)
+    if split:
+        return per
     text_py = " ".join(x for x in out if x)
     text_py = re.sub(r"\s+–\s*", " – ", text_py)
     text_py = text_py.replace("« ", "« ")

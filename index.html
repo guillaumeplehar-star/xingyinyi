@@ -624,6 +624,17 @@ input[type=range]{width:120px;accent-color:var(--accent)}
 .rd-fr{margin:0 0 12px;font-size:calc(15px * var(--tz,1))}
 .rd-hint{margin:0 0 6px}
 .rd-q{margin-top:10px}
+/* graded texts (exos/lecture.json): the title, a new paragraph (.rd-par), each sentence's translation under it (.rd-frl,
+   .rd-text.show-fr), a word above the text's level (.rw.nw, dotted), its sense here in the bubble (.rd-here), the sentence (.rd-sent) */
+.rd-title{margin:0;font-family:var(--zh);font-size:calc(26px * var(--tz,1));line-height:1.3;font-weight:400}
+.rd-title-fr{margin:0 0 10px;color:var(--pencil);font-size:calc(14px * var(--tz,1))}
+.rd-par{display:block;height:.5em}
+.rd-frl{display:block;margin:2px 0 10px;font-family:var(--ui);font-size:calc(15px * var(--tz,1));line-height:1.4;color:var(--pencil)}
+.rd-text:not(.show-fr) .rd-frl{display:none}
+.rw.nw .rz{text-decoration:underline dotted var(--grid);text-decoration-thickness:2px;text-underline-offset:.2em}
+.rd-here{margin:2px 0 6px;font-size:calc(16px * var(--tz,1));line-height:1.4}
+.rd-here b{color:var(--accent)}
+.rd-sent{margin:8px 0 0;padding:6px 9px;border-radius:10px;background:var(--bg);font-size:calc(14px * var(--tz,1));line-height:1.4}
 .rd-list .rd-first{display:block;font-size:calc(18px * var(--tz,1));line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
 .rd-list .rd-lu{color:var(--accent)}
 .rd-pop{position:fixed;z-index:15;top:0;left:0;width:340px;overflow-y:auto;overscroll-behavior:contain;background:var(--page);color:var(--ink);
@@ -1517,7 +1528,7 @@ const SYLL = new Set(("chuang shuang zhuang biang chang cheng chong chuai chuan 
 const LEGACY = ["阿姨","啊","矮","爱好","安静","把","班","搬","办法","办公室","半","帮忙","包","饱","北方","被","鼻子","比较","比赛","笔记本","必须","变化","别人","冰箱","不但","而且","菜单","参加","草","层","差","超市","衬衫","成绩","城市","迟到","除了","船","春","词典","聪明","打扫","打算","带","担心","蛋糕","当然","地","灯","地方","地铁","地图","电梯","电子邮件","东","冬","动物","短","段","锻炼","多么","饿","耳朵","发","发烧","发现","方便","放","放心","分","附近","复习","干净","感冒","感兴趣","刚才","个子","根据","跟","更","公斤","公园","故事","刮风","关","关系","关心","关于","国家","过","过去","还是","害怕","黑板","后来","护照","花","画","坏","欢迎","还","环境","换","黄河","回答","会议","或者","几乎","机会","极","记得","季节","检查","简单","见面","健康","讲","教","角","脚","接","街道","节目","节日","结婚","结束","解决","借","经常","经过","经理","久","旧","句子","决定","可爱","渴","刻","客人","空调","口","哭","裤子","筷子","蓝","老","离开","礼物","历史","脸","练习","辆","聊天","了解","邻居","留学","楼","绿","马","马上","满意","帽子","米","面包","明白","拿","奶奶","南","难","难过","年级","年轻","鸟","努力","爬山","盘子","胖","皮鞋","啤酒","瓶子","其实","其他","奇怪","骑","起飞","起来","清楚","请假","秋","裙子","然后","热情","认为","认真","容易","如果","伞","上网","生气","声音","世界","试","瘦","叔叔","舒服","树","数学","刷牙","双","水平","司机","太阳","特别","疼","提高","体育","甜","条","同事","同意","头发","突然","图书馆","腿","完成","碗","万","忘记","为","为了","位","文化","西","习惯","洗手间","洗澡","夏","先","相信","香蕉","向","像","小心","校长","新闻","新鲜","信用卡","行李箱","熊猫","需要","选择","要求","爷爷","一般","一边","一定","一共","一会儿","一样","一直","以前","音乐","银行","饮料","应该","影响","用","游戏","有名","又","遇到","元","愿意","月亮","越","站","张","长","着急","照顾","照片","照相机","只","只有","才","中间","中文","终于","种","重要","周末","主要","注意","自己","自行车","总是","嘴","最后","最近","作业"];
 const IS_PWA = true;
 const XH = 0.5078;
-const BUILD = "7 décembre 2026 à 23 h 14";
+const BUILD = "8 décembre 2026 à 11 h 38";
 
 /* ---------- utilities ---------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -5995,11 +6006,12 @@ let HSK = null, HSK_BY = new Map(), HSK_FICHES = new Map(), hskLoading = null, h
 function hskLoad() {
   if (HSK && !hskGap) return Promise.resolve(HSK);
   const get = f => fetch(`exos/${f}.json`, { cache: "no-cache" }).then(r => (r.ok ? r.json() : null)).catch(() => null);
-  if (!hskLoading) hskLoading = Promise.all(["hsk3", "oral4", "ecrit4", "gram4", "exam4", "mots4"].map(get)).then(([d, ...more]) => {
+  if (!hskLoading) hskLoading = Promise.all(["hsk3", "oral4", "ecrit4", "gram4", "exam4", "mots4", "lecture"].map(get)).then(([d, ...more]) => {
     hskLoading = null;
     if (!d || typeof d !== "object") return HSK;
     HSK = Object.assign({}, d, ...more); HSK_BY = new Map(); HSK_FICHES = new Map(); hskGap = more.some(x => !x);
     for (const k of HSK_ALL) if (k !== "gram") for (const it of Array.isArray(HSK[k]) ? HSK[k] : []) if (it && it.id) HSK_BY.set(it.id, it);
+    for (const it of Array.isArray(HSK.lec) ? HSK.lec : []) if (it && it.id) HSK_BY.set(it.id, it);   // (the graded texts)
     for (const [k, l] of [["w1", HSK.fiches], ["gram", HSK.gram]]) for (const f of Array.isArray(l) ? l : []) if (f && f.id && f.nom) HSK_FICHES.set(f.id, { ...f, k });   // (k: the part its questions are of)
     for (const f of Array.isArray(HSK.mots) ? HSK.mots : []) if (f && f.id && f.nom && MOTS.includes(f.k)) HSK_FICHES.set(f.id, { ...f });   // (words: k their own)
     return HSK;
@@ -9041,7 +9053,17 @@ function hskFiche(id) {
    the form (addSheet) filled in from the text; « Mot plus long »: with the character before or after. « Écouter »: the text
    sentence by sentence (hskSpeak), the sentence heard marked (.rs.on). The questions of the exercise after it, corrected at once
    (not in hskLog). In memory: rd; the texts read: state.lus (id -> when, ms; shared, mergeDocs keeps the latest). In the HSK
-   view in the place of the home (#hsk-read; renderHsk -> readOn), closed by an exercise begun. */
+   view in the place of the home (#hsk-read; renderHsk -> readOn), closed by an exercise begun.
+   The graded texts (exos/lecture.json, made by outils\lecture.py; HSK.lec, by level: LECS) come cut into words, each with its
+   pinyin and its sense in the text ({w: [[characters, pinyin, index in g]…, punctuation], py, fr, p: a new paragraph}; g: [sense,
+   level: 0 within the text's, its level above it, 9 outside the lists HSK 3.0, -1 a name]): no cut by the dictionary (rdLoadLec);
+   the bubble gives the sense here first (rdHere), then the dictionary's; each sentence's translation under it (« Traduction ») or
+   in the bubble (« La phrase en français »). */
+const LECS = [                                     // the graded texts: genre, name, level, what it is for, its Chinese
+  ["lec3", "Niveau 3", 3, "Pour lire vite et sans peiner.", "三级"],
+  ["lec4", "Niveau 4", 4, "Pour apprendre : quelques mots au-dessus du niveau, toujours expliqués.", "四级"],
+];
+const LEC_GENRES = { histoire: "Une histoire suivie", vie: "La vie de tous les jours", lettre: "Lettres et messages", chine: "La Chine" };
 const READS = [                                    // the genres: part, name, what it is
   ["r3", "Petits textes", "Lecture, partie 2 : un texte court, une question."],
   ["r4", "Textes plus longs", "Lecture, partie 2 : deux ou trois questions."],
@@ -9059,28 +9081,43 @@ const RD_SENT = /[^。！？]+[。！？]*[”’」』）]?|[。！？]+/g;    
 // ("all"), words: the words ({t, a, n, s (its sentence), i}), deck and sig: the dictionary and the cut it gave, sel: the bubble's
 // characters ({a, n, s, i: the word touched, pick: the word of the dictionary chosen}), lists: its lists shown, ans and perm: the
 // questions (answer, order of the answers), playing and tok: « Écouter » (hsk.tok when it began), list: the list on screen (its HTML)
-const rd = { g: null, id: null, py: false, fr: false, T: null, sents: [], hz: [], sy: [], syl: null, all: [], at: [], pyl: "", words: [], deck: null, sig: "", sel: null, lists: false, ans: {}, perm: [], playing: false, tok: -1, list: "" };
+// tr: the sentence's translation shown in the bubble
+const rd = { g: null, id: null, py: false, fr: false, T: null, sents: [], hz: [], sy: [], syl: null, all: [], at: [], pyl: "", words: [], deck: null, sig: "", sel: null, lists: false, tr: false, ans: {}, perm: [], playing: false, tok: -1, list: "" };
 function cleanLus(x) {                             // the texts read: id -> when (ms), the latest LUS_MAX
   return Object.fromEntries(Object.entries(x && typeof x === "object" && !Array.isArray(x) ? x : {}).map(([k, v]) => [k, stamp(v)])
     .filter(([k, v]) => k && v).sort((a, b) => b[1] - a[1]).slice(0, LUS_MAX));
 }
-function rdText(k, it) {                           // a text of part k: {zh, py, fr, s (who says it), qs (its questions: {q, opts, ans})}
+function rdText(k, it) {
+  // a text of part k: {zh, py, fr, s (who says it), qs (its questions: {q, opts, ans}), lec (a graded text: itself)}
+  if (it && Array.isArray(it.s) && Array.isArray(it.g)) {
+    const qs = (it.qs || []).filter(x => x && x.q && Array.isArray(x.opts));
+    return { lec: it, zh: it.s.map(S => (S.w || []).map(x => (Array.isArray(x) ? x[0] : x)).join("")).join(""), py: it.s.map(S => S.py || "").join(" "), fr: it.s.map(S => S.fr || "").join(" "), s: "", qs };
+  }
   const t = !it ? null : k === "r5" ? it : it.txt || it.t;
   if (!t || typeof t.zh !== "string" || !t.zh) return null;
   return { zh: t.zh, py: String(t.py || ""), fr: String(t.fr || ""), s: it.s || "", qs: (it.qs || (it.q && it.opts ? [it] : [])).filter(x => x && x.q && Array.isArray(x.opts)) };
 }
-const rdPool = k => (HSK && Array.isArray(HSK[k]) ? HSK[k] : []).filter(it => it && it.id && !papHeld().has(it.id) && rdText(k, it));   // (not the papers kept)
-const rdGenre = k => READS.find(x => x[0] === k);
+const rdLec = k => LECS.find(x => x[0] === k);
+const rdPool = k => {                              // a genre's texts (not those of the papers kept)
+  const L = rdLec(k);
+  if (L) return (HSK && Array.isArray(HSK.lec) ? HSK.lec : []).filter(it => it && it.id && it.niv === L[2] && rdText(k, it));
+  return (HSK && Array.isArray(HSK[k]) ? HSK[k] : []).filter(it => it && it.id && !papHeld().has(it.id) && rdText(k, it));
+};
+const rdGenre = k => READS.find(x => x[0] === k) || rdLec(k);
+const rdZh = k => (rdLec(k) ? rdLec(k)[4] : HSK_PARTS[k].zh);
 const rdWhen = t => { const n = dayNum(t), today = dayNum(); return n === today ? "aujourd’hui" : n === today - 1 ? "hier" : longDate(n).replace(/^\S+ /, ""); };
-function readHomeHTML() {                          // the home: a row per genre, its texts read
+function readHomeHTML() {                          // the home: a row per genre, its texts read; the graded texts first
   if (!HSK) return "";
-  const row = ([k, nom, d]) => {
+  const row = (k, nom, d) => {
     const all = rdPool(k), n = all.filter(it => state.lus[it.id]).length;
-    return `<li><button type="button" class="hsk-part" data-rd-g="${k}"${all.length ? "" : " disabled"}><span class="m"><span class="pz" lang="zh-Hans">${HSK_PARTS[k].zh}</span><b>${esc(nom)}</b><small>${esc(frTypo(d))}</small></span>` +
+    return `<li><button type="button" class="hsk-part" data-rd-g="${k}"${all.length ? "" : " disabled"}><span class="m"><span class="pz" lang="zh-Hans">${rdZh(k)}</span><b>${esc(nom)}</b><small>${esc(frTypo(d))}</small></span>` +
       `<span class="r num">${all.length ? `${n}/${all.length}` : ""}<small>${all.length ? (n > 1 ? "lus" : "lu") : "pas arrivés"}</small></span></button></li>`;
   };
-  return `<div class="section"><h2>Lire avec le dictionnaire</h2><p class="explain" style="margin:0 0 10px">${esc(frTypo("Les textes des exercices, à lire à ton rythme : touche un mot pour voir son pinyin et son sens, l’écouter ou l’ajouter à une liste. Le pinyin, la traduction et la voix au besoin, puis les questions." +
-    (papHeld().size ? " Les textes des sujets gardés pour la fin n’y sont pas." : "")))}</p><ul class="hsk-parts">${READS.map(row).join("")}</ul></div>`;
+  return `<div class="section"><h2>Lire avec le dictionnaire</h2><p class="explain" style="margin:0 0 10px">${esc(frTypo("À lire à ton rythme : touche un mot pour voir son pinyin et son sens, l’écouter ou l’ajouter à une liste. Le pinyin, la traduction et la voix au besoin, puis les questions."))}</p>` +
+    `<h3 class="exh">Lectures graduées</h3><p class="sub">${esc(frTypo("Une histoire suivie, la vie de tous les jours, des lettres, la Chine : des textes écrits pour ton niveau, où chaque mot touché donne son sens dans la phrase."))}</p>` +
+    `<ul class="hsk-parts">${LECS.map(([k, nom, , d]) => row(k, nom, d)).join("")}</ul>` +
+    `<h3 class="exh">Les textes des exercices</h3><p class="sub">${esc(frTypo("Ceux de l’écoute et de la lecture." + (papHeld().size ? " Les textes des sujets gardés pour la fin n’y sont pas." : "")))}</p>` +
+    `<ul class="hsk-parts">${READS.map(([k, nom, d]) => row(k, nom, d)).join("")}</ul></div>`;
 }
 
 /* the text cut */
@@ -9096,9 +9133,10 @@ function rdCut(zh, a0) {
   }
   return out;
 }
-const rdSig = () => rd.sents.map(S => rdCut(S.zh, S.a).filter(p => p.w).map(p => p.n).join(",")).join("|");   // the cut the dictionary gives now
+const rdSig = () => (rd.T && rd.T.lec ? "" : rd.sents.map(S => rdCut(S.zh, S.a).filter(p => p.w).map(p => p.n).join(",")).join("|"));   // the cut the dictionary gives now
 function rdLoad() {
   // the text rd.T in sentences and words, its pinyin lined up on its characters
+  if (rd.T.lec) { rdLoadLec(rd.T.lec); return; }
   const T = rd.T, m = T.zh.match(RD_SENT) || [], parts = m.join("") === T.zh ? m : [T.zh];
   rd.hz = [...T.zh].filter(isHan);
   rd.all = parsePinyin(T.py); rd.at = []; rd.all.forEach((t, i) => { if (!t.sep) rd.at.push(i); });
@@ -9116,9 +9154,33 @@ function rdLoad() {
   rd.pyl = rd.syl || !T.py ? "" : same ? "lines" : "all";
   rd.deck = DECK; rd.sig = rdSig();
 }
+function rdLoadLec(L) {
+  // a graded text: its sentences and words as written, the syllables of each word's pinyin on its characters
+  rd.hz = []; rd.sy = []; rd.syl = []; rd.all = []; rd.at = [];
+  let a = 0, i = 0;
+  rd.sents = L.s.map((S, s) => {
+    const a0 = a, pieces = [];
+    for (const x of S.w || []) {
+      if (!Array.isArray(x)) { pieces.push({ t: String(x) }); continue; }
+      const [h, py, gi] = x, cs = [...String(h)], sy = parsePinyin(String(py || "")).filter(t => !t.sep), b = rd.sy.length;
+      const al = sy.length ? alignHan(cs, sy.map(t => fold(t.s))) : null;
+      rd.sy.push(...sy);
+      cs.forEach((c, j) => { rd.hz.push(c); rd.syl.push(al ? b + al[j] : null); });
+      pieces.push({ t: cs.join(""), w: true, a, n: cs.length, s, i: i++, py: String(py || ""), g: Array.isArray(L.g[gi]) ? L.g[gi] : null });
+      a += cs.length;
+    }
+    return { zh: pieces.map(p => p.t).join(""), a: a0, hn: a - a0, pieces, py: String(S.py || ""), fr: String(S.fr || ""), p: !!S.p };
+  });
+  rd.words = rd.sents.flatMap(S => S.pieces.filter(p => p.w));
+  rd.pyl = ""; rd.deck = DECK; rd.sig = "";
+}
+function rdHere() {                                // the word of a graded text the bubble is on (null: other characters, another text)
+  const S = rd.sel, p = S && rd.T && rd.T.lec ? rd.words[S.i] : null;
+  return p && p.g && S.a === p.a && S.n === p.n ? p : null;
+}
 function rdKs(a, n) {                              // the syllables (indices in rd.sy) of the characters a to a + n - 1
   if (!rd.syl) return [];
-  const ks = [...new Set(rd.syl.slice(a, a + n))];
+  const ks = [...new Set(rd.syl.slice(a, a + n))].filter(k => k != null);
   if (a && rd.syl[a - 1] === ks[0]) ks.shift();    // (a 儿 glued to the character before: its syllable)
   return ks;
 }
@@ -9182,24 +9244,26 @@ function rdRender(keep) {                          // keep: the view stays where
 function rdListHTML() {                            // a genre's texts: the beginning of each, those read marked
   const [k, nom] = rdGenre(rd.g), all = rdPool(k), L = state.lus, read = all.filter(it => L[it.id]).length, first = all.find(it => !L[it.id]);
   const row = (it, n) => {
-    const T = rdText(k, it), at = L[it.id], qs = T.qs.length, hn = [...T.zh].filter(isHan).length;
-    return `<li><button type="button" class="hsk-part" data-rd-id="${esc(it.id)}"><span class="m"><span class="rd-first zh" lang="zh-Hans">${esc((T.zh.match(RD_SENT) || [T.zh])[0])}</span>` +
-      `<small>${esc(frTypo(`${n + 1}. ${plural(hn, "caractère", "caractères")}${qs ? `, ${plural(qs, "question", "questions")}` : ""}`))}</small></span>` +
+    const T = rdText(k, it), at = L[it.id], qs = T.qs.length, hn = [...T.zh].filter(isHan).length, X = T.lec;
+    return `<li><button type="button" class="hsk-part" data-rd-id="${esc(it.id)}"><span class="m"><span class="rd-first zh" lang="zh-Hans">${esc(X && X.t ? X.t.zh : (T.zh.match(RD_SENT) || [T.zh])[0])}</span>` +
+      `<small>${esc(frTypo(`${n + 1}. ${X ? `${X.t ? X.t.fr : ""} (${rdLecWhat(X)}), ` : ""}${plural(hn, "caractère", "caractères")}${qs ? `, ${plural(qs, "question", "questions")}` : ""}`))}</small></span>` +
       `<span class="r">${at ? `<span class="rd-lu">Lu</span><small>${esc(rdWhen(at))}</small>` : ""}</span></button></li>`;
   };
-  return `<div class="hsk-top"><button type="button" class="btn ghost" data-rd="home">← HSK</button><p class="hsk-where"><span class="zh" lang="zh-Hans">${HSK_PARTS[k].zh}</span>${esc(nom)}</p></div>` +
+  return `<div class="hsk-top"><button type="button" class="btn ghost" data-rd="home">← HSK</button><p class="hsk-where"><span class="zh" lang="zh-Hans">${rdZh(k)}</span>${esc(nom)}</p></div>` +
     `<p class="explain" style="margin:0 0 10px">${esc(frTypo(`${read ? `${plural(read, "texte lu", "textes lus")} sur ${all.length}` : `${plural(all.length, "texte", "textes")}, aucun encore lu`}. Touche un texte pour le lire.`))}</p>` +
     (first ? `<div class="btnrow"><button type="button" class="btn primary" data-rd-id="${esc(first.id)}">Lire un texte pas encore lu</button></div>` : "") +
     `<ul class="hsk-parts rd-list">${all.map(row).join("")}</ul>`;
 }
+const rdLecWhat = X => (X.serie ? `${X.serie.fr}, épisode ${X.ep}` : LEC_GENRES[X.genre] || "");   // a graded text: its series, else its genre
 function rdReaderHTML() {
-  const [k, nom] = rdGenre(rd.g), all = rdPool(k), n = all.findIndex(it => it.id === rd.id), T = rd.T, tones = state.settings.toneColors ? " tones" : "";
+  const [k, nom] = rdGenre(rd.g), all = rdPool(k), n = all.findIndex(it => it.id === rd.id), T = rd.T, X = T.lec, tones = state.settings.toneColors ? " tones" : "";
   const sw = (key, label) => `<label class="rd-sw"><span>${label}</span><button type="button" class="switch" role="switch" data-rd="${key}" aria-checked="${rd[key]}"></button></label>`;
-  return `<div class="hsk-top"><button type="button" class="btn ghost" data-rd="list">← Les textes</button><p class="hsk-where"><span class="zh" lang="zh-Hans">${HSK_PARTS[k].zh}</span>${esc(nom + (n >= 0 ? ` · ${n + 1} sur ${all.length}` : ""))}</p></div>` +
+  return `<div class="hsk-top"><button type="button" class="btn ghost" data-rd="list">← Les textes</button><p class="hsk-where"><span class="zh" lang="zh-Hans">${rdZh(k)}</span>${esc(nom + (n >= 0 ? ` · ${n + 1} sur ${all.length}` : ""))}</p></div>` +
+    (X && X.t ? `<h3 class="rd-title" lang="zh-Hans">${esc(X.t.zh)}</h3><p class="rd-title-fr">${esc(frTypo(`${rdLecWhat(X)} : ${X.t.fr}`))}</p>` : "") +
     `<div class="rd-tools">${T.py ? sw("py", "Pinyin") : ""}${T.fr ? sw("fr", "Traduction") : ""}${tts.ok ? `<button type="button" class="btn" data-rd="say">${SPEAKER}<span>Écouter</span></button>` : ""}</div>` +
-    `<div class="rd-text${rd.py ? " show-py" : ""}${tones}" id="rd-text" lang="zh-Hans" role="group" aria-label="Le texte, un bouton par mot" aria-describedby="rd-hint">${rdTextHTML()}</div>` +
-    `<p class="hsk-fr rd-fr" id="rd-fr"${rd.fr ? "" : " hidden"}>${hskFr(T.fr)}</p>` +
-    `<p class="explain rd-hint" id="rd-hint">${esc(frTypo("Touche un mot : son pinyin, son sens. « Mot plus long » quand le découpage s’est trompé."))}</p>` +
+    `<div class="rd-text${rd.py ? " show-py" : ""}${rd.fr ? " show-fr" : ""}${tones}" id="rd-text" lang="zh-Hans" role="group" aria-label="Le texte, un bouton par mot" aria-describedby="rd-hint">${rdTextHTML()}</div>` +
+    (X ? "" : `<p class="hsk-fr rd-fr" id="rd-fr"${rd.fr ? "" : " hidden"}>${hskFr(T.fr)}</p>`) +
+    `<p class="explain rd-hint" id="rd-hint">${esc(frTypo(X ? "Touche un mot : son sens dans cette phrase, son pinyin. Les mots soulignés de pointillés sont au-dessus du niveau du texte." : "Touche un mot : son pinyin, son sens. « Mot plus long » quand le découpage s’est trompé."))}</p>` +
     `<div id="rd-qs">${rdQsHTML()}</div>` +
     `<div class="hsk-nav"><button type="button" class="btn" data-rd="prev"${n > 0 ? "" : " disabled"}>← Texte précédent</button><button type="button" class="btn" data-rd="next"${n >= 0 && n < all.length - 1 ? "" : " disabled"}>Texte suivant →</button></div>` +
     `<div class="rd-pop" id="rd-pop" role="dialog" aria-labelledby="rd-pop-h" tabindex="-1" hidden></div>`;
@@ -9212,21 +9276,22 @@ function rdTextHTML() {
     let h = "", pre = "", open = false;
     for (const p of S.pieces) {
       if (p.w) {
-        const ks = rdKs(p.a, p.n);
-        h += `${open ? "</span>" : ""}<span class="rg">${pre}<button type="button" class="rw" data-i="${p.i}" tabindex="${p.i ? -1 : 0}">${rd.syl ? `<span class="rp">${ks.length ? sylH(rdPyToks(ks)) : "&nbsp;"}</span>` : ""}<span class="rz">${esc(p.t)}</span></button>`;
+        const ks = rdKs(p.a, p.n), toks = p.py ? parsePinyin(p.py) : ks.length ? rdPyToks(ks) : null;
+        h += `${open ? "</span>" : ""}<span class="rg">${pre}<button type="button" class="rw${p.g && p.g[1] > 0 ? " nw" : ""}" data-i="${p.i}" tabindex="${p.i ? -1 : 0}">${rd.syl ? `<span class="rp">${toks ? sylH(toks) : "&nbsp;"}</span>` : ""}<span class="rz">${esc(p.t)}</span></button>`;
         pre = ""; open = true;
       } else for (const c of p.t) {
         const x = c === "\n" ? "<br>" : `<span class="rx">${esc(c)}</span>`;
         if (RD_OPEN.includes(c)) pre += x; else h += x;
       }
     }
-    return `<span class="rs" data-s="${s}">${h}${open ? "</span>" : ""}${pre}${rd.pyl === "lines" && S.py ? `<span class="rd-pyl">${pinyinHTML(S.py)}</span>` : ""}</span>`;
+    return `${S.p ? '<span class="rd-par" aria-hidden="true"></span>' : ""}<span class="rs" data-s="${s}">${h}${open ? "</span>" : ""}${pre}${rd.pyl === "lines" && S.py ? `<span class="rd-pyl">${pinyinHTML(S.py)}</span>` : ""}` +
+      `${rd.T.lec && S.fr ? `<span class="rd-frl" lang="fr">${esc(frTypo(S.fr))}</span>` : ""}</span>`;
   }).join("") + (rd.pyl === "all" ? `<span class="rd-pyl">${pinyinHTML(rd.T.py)}</span>` : "");
 }
 function rdQsHTML() {                              // the questions of the exercise, each corrected once answered
   const qs = rd.T.qs;
   if (!qs.length) return "";
-  return `<h3 class="exh">${qs.length > 1 ? "Les questions" : "La question"}</h3><p class="sub">${esc(frTypo("Celles de l’exercice, après la lecture : chacune corrigée tout de suite."))}</p>` + qs.map((x, j) => {
+  return `<h3 class="exh">${qs.length > 1 ? "Les questions" : "La question"}</h3><p class="sub">${esc(frTypo(rd.T.lec ? "Pour vérifier que tu as compris : chacune corrigée tout de suite." : "Celles de l’exercice, après la lecture : chacune corrigée tout de suite."))}</p>` + qs.map((x, j) => {
     const a = rd.ans[j], done = a !== undefined, perm = rd.perm[j] || [...x.opts.keys()];
     return `<div class="hsk-mq rd-q"><p class="hsk-zh"><span class="hsk-star">★</span><span lang="zh-Hans">${esc(x.q.zh)}</span></p><div class="hsk-opts" role="group" aria-label="${esc(`Réponses à la question ${j + 1}`)}">` +
       perm.map((o, n) => `<button type="button" class="hsk-opt${done ? (o === x.ans ? " ok" : a === o ? " ko" : "") : ""}" data-rd="ans" data-j="${j}" data-o="${o}" aria-pressed="${a === o}"${done ? " disabled" : ""}><span class="lt">${LETTERS[n]}</span><span class="zh" lang="zh-Hans">${esc(x.opts[o].zh)}</span></button>`).join("") + `</div>` +
@@ -9236,25 +9301,33 @@ function rdQsHTML() {                              // the questions of the exerc
 
 /* the bubble of a word */
 function rdPopHTML() {
-  const S = rd.sel, X = rdSpan(S.a, S.n), w = rdWord(X), tones = state.settings.toneColors ? "tones" : "", sent = rd.sents[S.s];
+  const S = rd.sel, X = rdSpan(S.a, S.n), w = rdWord(X), tones = state.settings.toneColors ? "tones" : "", sent = rd.sents[S.s], here = rdHere();
   const chip = (attrs, inner, cls = "") => `<button type="button" class="rd-chip${cls}" ${attrs}>${inner}</button>`;
   let h = `<div class="rd-pop-top"><p class="rd-pop-h${covered(X.h) ? "" : " sysfont"}" id="rd-pop-h" lang="zh-Hans">${esc(X.h)}</p><button type="button" class="close" data-rd="x" aria-label="Fermer">×</button></div>`;
+  if (here) {                                      // a graded text: the word's pinyin and sense here, its level
+    const lv = here.g[1], niv = rd.T.lec.niv;
+    h += `<p class="rd-pop-py ${tones}">${pinyinHTML(here.py)}</p><p class="rd-here"><b>Ici :</b> ${zhWrap(here.g[0])}</p>` +
+      (lv ? `<p class="rd-pop-meta">${esc(frTypo(lv < 0 ? "Nom propre." : `Au-dessus du niveau ${niv} : ${lv < 9 ? `mot du niveau ${lv}` : "hors des listes HSK 3.0"}.`))}</p>` : "");
+  }
   if (w) {
     const fs = senses(w.f), ls = w.lists.map(l => LISTBYID.get(l)).filter(Boolean).map(L => L.nom), alt = X.words.filter(x => x !== w).slice(0, 3);
-    h += `<p class="rd-pop-py ${tones}">${pinyinHTML(w.p)}</p><ol class="rd-pop-f${fs.length > 1 ? "" : " one"}">${(fs.length ? fs : ["—"]).slice(0, 5).map(f => `<li>${zhWrap(f)}</li>`).join("")}</ol>` +
+    h += (here ? `<p class="rd-pop-meta">Dans le dictionnaire : <span class="${tones}">${pinyinHTML(w.p)}</span></p>` : `<p class="rd-pop-py ${tones}">${pinyinHTML(w.p)}</p>`) +
+      `<ol class="rd-pop-f${fs.length > 1 ? "" : " one"}">${(fs.length ? fs : ["—"]).slice(0, 5).map(f => `<li>${zhWrap(f)}</li>`).join("")}</ol>` +
       (w.n ? `<p class="rd-pop-meta">${zhWrap(w.n)}</p>` : "") + `<p class="rd-pop-meta">${esc(frTypo(ls.length ? `${ls.length > 1 ? "Listes" : "Liste"} ${ls.join(", ")}.` : "Dans aucune liste."))}</p>`;
     if (alt.length) h += `<div class="rd-chips"><span>Aussi :</span>${alt.map(x => chip(`data-rd="pick" data-id="${esc(x.id)}"`, `<span class="${tones}">${pinyinHTML(x.p)}</span> ${zhWrap(senses(x.f)[0] || "")}`)).join("")}</div>`;
   } else {
     const near = rdNear(X.h);
-    h += (X.read ? `<p class="rd-pop-py ${tones}">${pinyinHTML(X.read)}</p>` : "") + `<p class="rd-pop-meta">${esc(frTypo(X.read ? "Pas dans le dictionnaire ; le pinyin est celui du texte." : "Pas dans le dictionnaire."))}</p>`;
+    h += here ? `<p class="rd-pop-meta">Pas dans le dictionnaire.</p>` : (X.read ? `<p class="rd-pop-py ${tones}">${pinyinHTML(X.read)}</p>` : "") + `<p class="rd-pop-meta">${esc(frTypo(X.read ? "Pas dans le dictionnaire ; le pinyin est celui du texte." : "Pas dans le dictionnaire."))}</p>`;
     if (near.length) h += `<div class="rd-chips"><span>Dans :</span>${near.map(x => chip(`data-rd="sheet" data-id="${esc(x.id)}"`, `<span class="zh" lang="zh-Hans">${esc(x.h)}</span> <span class="${tones}">${pinyinHTML(x.p)}</span>`)).join("")}</div>`;
   }
-  h += `<div class="rd-pop-btns">${tts.ok ? `<button type="button" class="btn" data-rd="hear">${SPEAKER}Écouter</button>` : ""}<button type="button" class="btn" data-rd="lists"${w ? ` aria-expanded="${rd.lists}"` : ""}>Ajouter à une liste</button>${w ? `<button type="button" class="btn" data-rd="sheet">La fiche</button>` : ""}</div>`;
+  h += `<div class="rd-pop-btns">${tts.ok ? `<button type="button" class="btn" data-rd="hear">${SPEAKER}Écouter</button>` : ""}<button type="button" class="btn" data-rd="lists"${w ? ` aria-expanded="${rd.lists}"` : ""}>Ajouter à une liste</button>${w ? `<button type="button" class="btn" data-rd="sheet">La fiche</button>` : ""}` +
+    `${sent && sent.fr ? `<button type="button" class="btn" data-rd="tr" aria-expanded="${rd.tr}">La phrase en français</button>` : ""}</div>` +
+    (sent && sent.fr && rd.tr ? `<p class="rd-sent" lang="fr">${esc(frTypo(sent.fr))}</p>` : "");
   if (w && rd.lists) {
     const Ls = editableLists();
     h += Ls.length ? `<ul class="inlists">${Ls.map((L, n) => `<li><label for="rd-l${n}">${esc(L.nom)}</label><button type="button" class="switch" role="switch" id="rd-l${n}" data-rd="inl" data-l="${esc(L.id)}" aria-checked="${inList(L.id, w.id)}"></button></li>`).join("")}</ul>` : `<p class="rd-pop-meta">Aucune liste modifiable.</p>`;
   }
-  const grow = [[S.a - 1, S.n + 1], [S.a, S.n + 1]].filter(([a, n]) => n <= RD_LONG && a >= sent.a && a + n <= sent.a + sent.hn);
+  const grow = rd.T.lec ? [] : [[S.a - 1, S.n + 1], [S.a, S.n + 1]].filter(([a, n]) => n <= RD_LONG && a >= sent.a && a + n <= sent.a + sent.hn);   // (a graded text is cut as written)
   if (grow.length) h += `<div class="rd-chips"><span>Mot plus long :</span>${grow.map(([a, n]) => {
     const t = rd.hz.slice(a, a + n).join(""), known = deckIndex().has(t);
     return chip(`data-rd="grow" data-sa="${a}" data-sn="${n}"`, `<span class="zh" lang="zh-Hans">${esc(t)}</span>${known ? '<span class="sr"> (dans le dictionnaire)</span>' : ""}`, known ? " known" : "");
@@ -9279,7 +9352,7 @@ function rdFill(focus) {                           // the bubble drawn again (fo
 function rdShow(i) {
   const p = rd.words[i];
   if (!p) return;
-  rd.sel = { a: p.a, n: p.n, s: p.s, i, pick: null }; rd.lists = false;
+  rd.sel = { a: p.a, n: p.n, s: p.s, i, pick: null }; rd.lists = false; rd.tr = false;
   for (const b of $$("#rd-text .rw")) b.tabIndex = +b.dataset.i === i ? 0 : -1;   // (the keyboard comes back to it)
   rdFill();
 }
@@ -9303,12 +9376,12 @@ function rdPlace() {
   pop.style.top = Math.round(down ? Math.min(Math.max(r.bottom + 6, T), B - hh) : Math.max(T, r.top - 6 - hh)) + "px";
   pop.style.left = Math.round(Math.min(Math.max(r.left + r.width / 2 - w / 2, L), R - w)) + "px";
 }
-function rdAdd(X) {                                // a word not in the dictionary: the form, filled in from the text
-  const S = rd.sents[rd.sel.s];
+function rdAdd(X) {                                // a word not in the dictionary: the form, filled in from the text (a graded text: its sense too)
+  const S = rd.sents[rd.sel.s], here = rdHere();
   rdClose(); rdHush();
-  addSheet(undefined, { ...prefillFrom(X.h), ...(X.read ? { p: X.read } : {}), e: S.zh.trim(), ...(S.py ? { ep: S.py } : {}) });
+  addSheet(undefined, { ...prefillFrom(X.h), ...(X.read ? { p: X.read } : {}), ...(here ? { p: here.py, f: here.g[0] } : {}), e: S.zh.trim(), ...(S.py ? { ep: S.py } : {}), ...(here && S.fr ? { ef: S.fr } : {}) });
   const f = $("#f-f");
-  if (f) f.focus();                                // (its sense is what is left to write)
+  if (f) f.focus();                                // (its sense is what is left to write, or to check)
 }
 
 /* « Écouter »: the text, a sentence at a time, the sentence heard marked */
@@ -9352,7 +9425,7 @@ function rdAct(b) {
   }
   else if (a === "prev" || a === "next") { const all = rdPool(rd.g), n = all.findIndex(it => it.id === rd.id) + (a === "next" ? 1 : -1); if (all[n]) rdGo(rd.g, all[n].id); }
   else if (a === "py") { rd.py = !rd.py; b.setAttribute("aria-checked", String(rd.py)); $("#rd-text").classList.toggle("show-py", rd.py); }
-  else if (a === "fr") { rd.fr = !rd.fr; b.setAttribute("aria-checked", String(rd.fr)); $("#rd-fr").hidden = !rd.fr; }
+  else if (a === "fr") { rd.fr = !rd.fr; b.setAttribute("aria-checked", String(rd.fr)); $("#rd-text").classList.toggle("show-fr", rd.fr); const f = $("#rd-fr"); if (f) f.hidden = !rd.fr; }
   else if (a === "say") rdListen();
   else if (a === "ans") {
     const j = +b.dataset.j;
@@ -9364,6 +9437,7 @@ function rdAct(b) {
   else if (a === "x") rdClose(true);
   else if (a === "hear") { const X = rdSpan(S.a, S.n), w = rdWord(X); rdHush(); tts.say(w ? w.s || w.h : X.h, b); }
   else if (a === "lists") { const X = rdSpan(S.a, S.n); if (rdWord(X)) { rd.lists = !rd.lists; rdFill('[data-rd="lists"]'); } else rdAdd(X); }
+  else if (a === "tr") { rd.tr = !rd.tr; rdFill('[data-rd="tr"]'); }
   else if (a === "inl") {                          // in a list or out of it, as on the word's sheet
     const w = rdWord(rdSpan(S.a, S.n)), L = LISTBYID.get(b.dataset.l);
     if (!w || !L) return;
@@ -9373,7 +9447,7 @@ function rdAct(b) {
   }
   else if (a === "sheet") { const id = b.dataset.id || (rdWord(rdSpan(S.a, S.n)) || {}).id; rdClose(); if (id && BYID.has(id)) wordSheet(id); }
   else if (a === "pick") { S.pick = b.dataset.id; rd.lists = false; rdFill(); }
-  else if (a === "grow") { S.a = +b.dataset.sa; S.n = +b.dataset.sn; S.pick = null; rd.lists = false; rdFill('[data-rd="grow"]'); }
+  else if (a === "grow") { S.a = +b.dataset.sa; S.n = +b.dataset.sn; S.pick = null; rd.lists = false; rd.tr = false; rdFill('[data-rd="grow"]'); }
 }
 function rdKey(e) {
   // in the text: the arrows go from word to word (Début, Fin), Échap closes the bubble

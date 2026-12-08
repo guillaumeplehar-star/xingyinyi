@@ -1,0 +1,79 @@
+## zhoumo 3 vie
+titre : 我 的 周末 | Mon week-end
+> 我 叫 李文 ， 是 医生 ， 在 一 家 医院 工作 。 | Je m’appelle Li Wen, je suis médecin et je travaille dans un hôpital.
+> 平时 工作 很 忙 ， 所以 我 非常 喜欢 周末 。 | En semaine, j’ai beaucoup de travail : c’est pour ça que j’aime tant le week-end.
+> 星期六 早上 ， 我 不 用 早 起 ， 可以 睡 到 九 点 。 | Le samedi matin, je n’ai pas besoin de me lever tôt : je peux dormir jusqu’à neuf heures.
+> 起床 以后 ， 我 先 去 公园 跑步 ， 跑 半 个 小时 。 | Une fois levée, je vais d’abord courir au parc, une demi-heure.
+> 公园 里 有 很 多 老人 ， 有的 唱歌 ， 有的 跳舞 ， 非常 有意思 。 | Au parc, il y a beaucoup de personnes âgées : certaines chantent, d’autres dansent ; c’est très amusant à voir.
+> 中午 ， 我 常常 和 爸爸 妈妈 一起 吃饭 。 | À midi, je déjeune souvent avec mes parents.
+> 他们 住 得 不 远 ， 骑 自行车 二十 分钟 就 到 了#2 。 | Ils n’habitent pas loin : en vingt minutes de vélo, j’y suis.
+> 妈妈 做 的 饺子 是 世界 上 最 好吃 的#2 ！ | Les raviolis de maman sont les meilleurs du monde !
+/
+> 下午 ， 我 喜欢 去 图书馆 看#2 书 ， 或者 在 家 听 音乐 。 | L’après-midi, j’aime aller lire à la bibliothèque, ou écouter de la musique chez moi.
+> 星期天 ， 我 一般 和 朋友 见面 。 | Le dimanche, je vois généralement des amis.
+> 有时候 我们 去 看 电影 ， 有时候 去 买 东西 。 | Parfois nous allons au cinéma, parfois nous faisons des courses.
+> 上 个 星期天 ， 我们 去 了 一 家 新 开 的 咖啡店 。 | Dimanche dernier, nous sommes allés dans un café qui vient d’ouvrir.
+> 那儿 的 咖啡 不 便宜 ， 可是 环境 很 好 ， 很 安静 。 | Le café n’y est pas donné, mais l’endroit est agréable et calme.
+> 我们 在 那儿 坐 了 一#2 下午 ， 聊 了 很 多#2 。 | Nous y sommes restés tout l’après-midi à parler de tout.
+/
+> 星期天 晚上 ， 我 会 早 一点儿 睡 ， 准备 新 的 一 周 。 | Le dimanche soir, je me couche un peu plus tôt, pour être prête pour la nouvelle semaine.
+> 你 呢 ？ 你 的 周末 是 怎么 过 的#3 ？ | Et toi ? Comment se passe ton week-end ?
+= 叫 : s’appeler
+= 是 : être
+= 在 : à, dans (un lieu)
+= 一 : un, une
+= 一#2 : tout (un) : 一下午 = tout l’après-midi
+= 家 : (classificateur des hôpitaux, magasins…) 一家医院 = un hôpital ; 在家 = à la maison
+= 所以 : c’est pourquoi, donc
+= 可是 : mais
+= 不 : ne… pas
+= 用 : 不用 = ne pas avoir besoin de
+= 早 : tôt
+= 起 : se lever
+= 可以 : pouvoir
+= 到 : jusqu’à : 睡到九点 = dormir jusqu’à neuf heures ; arriver : 二十分钟就到了 = y être en vingt minutes
+= 点 : heure
+= 以后 : après
+= 先 : d’abord
+= 去 : aller
+= 半 : demi : 半个小时 = une demi-heure
+= 个 : (classificateur le plus courant)
+= 里 : dans
+= 有 : il y a
+= 多 : nombreux, beaucoup
+= 多#2 : beaucoup (de choses) : 聊了很多 = parler de tout
+= 有的 : certains : 有的…，有的… = les uns…, les autres…
+= 和 : avec ; et
+= 得 : (relie le verbe à la manière) 住得不远 = habiter pas loin
+= 就 : (vite) 二十分钟就到了 = y être en vingt minutes seulement
+= 了 : (action accomplie)
+= 了#2 : (changement : c’est fait) 就到了 = on y est
+= 做 : préparer (un plat)
+= 的 : (relie le complément au nom) 妈妈做的饺子 = les raviolis de maman, 新开的咖啡店 = un café qui vient d’ouvrir
+= 的#2 : (sans nom après lui) 最好吃的 = les meilleurs
+= 的#3 : (是…的 : insiste sur la manière) 是怎么过的 = comment (le) passes-tu
+= 上 : sur : 世界上 = au monde
+= 看 : voir : 看电影 = aller au cinéma
+= 看#2 : lire : 看书 = lire
+= 或者 : ou bien
+= 东西 : choses, affaires : 买东西 = faire des courses
+= 开 : ouvrir (un commerce) : 新开的 = qui vient d’ouvrir
+= 好 : bien, agréable
+= 坐 : rester (assis)
+= 会 : (ce qu’on fait d’habitude) 我会早一点儿睡 = je me couche un peu plus tôt
+= 一点儿 : un peu
+= 呢 : (et toi ?) 你呢 = et toi ?
+= 怎么 : comment
+= 过 : passer (du temps)
+? 李文星期六早上做什么？ | Que fait Li Wen le samedi matin ?
+- 去公园跑步 | Elle va courir au parc
+- 去医院工作 | Elle va travailler à l’hôpital
+- 和朋友看电影 | Elle va au cinéma avec des amis
+? 李文的爸爸妈妈住在哪儿？ | Où habitent les parents de Li Wen ?
+- 离她家不远 | Pas loin de chez elle
+- 在公园里 | Dans le parc
+- 在别的城市 | Dans une autre ville
+? 李文觉得那家咖啡店怎么样？ | Que pense Li Wen de ce café ?
+- 咖啡有点儿贵，可是很安静 | Le café est un peu cher, mais c’est calme
+- 咖啡很便宜 | Le café est bon marché
+- 人太多了 | Il y a trop de monde
