@@ -634,8 +634,8 @@ Les textes et les questions sont originaux, avec les caractères des niveaux 1 �
 
 **Lire avec le dictionnaire** : des textes à lire à ton rythme. D’abord les **lectures graduées**, écrites pour
 toi : **Niveau 3** (pour lire vite et sans peiner), douze textes de 200 à 350 caractères environ, et **Niveau 4** (pour
-apprendre), dix-huit textes, dont six plus longs, de 410 à 480 caractères environ. Une histoire suivie, *Xiao Lin à Pékin*
-(une jeune diplômée qui arrive à Pékin : épisodes 1 à 6 au niveau 3, 7 à 14 au niveau 4), la vie de tous les jours, des
+apprendre), vingt-deux textes, dont dix plus longs, de 410 à 480 caractères environ. Une histoire suivie, *Xiao Lin à Pékin*
+(une jeune diplômée qui arrive à Pékin : épisodes 1 à 6 au niveau 3, 7 à 18 au niveau 4), la vie de tous les jours, des
 lettres et des messages, la Chine (la Grande Muraille, la fête de la Mi-Automne, le train à grande vitesse, le thé, le
 téléphone dans la vie de tous les jours…). Au moins 95 % des mots de chaque texte viennent des listes HSK 3.0
 de son niveau ou d’en dessous ; les autres sont soulignés de pointillés. Chaque mot y est découpé et expliqué à l’avance,
