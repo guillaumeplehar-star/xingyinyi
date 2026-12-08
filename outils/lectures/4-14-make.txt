@@ -1,0 +1,117 @@
+## make 4 lettre
+titre : 给 马克 的 信 | Lettre à Marc
+> 马克 ： | Cher Marc,
+> 你 好 ！ 你 回 法国 已经 三 个 月 了 ， 最近 怎么样 ？ 工作 找 到 了 吗 ？ | Bonjour ! Cela fait déjà trois mois que tu es rentré en France ; comment vas-tu ces temps-ci ? As-tu trouvé du travail ?
+> 你 走 了 以后 ， 家 里 一下子 安静 了 很 多 ， 我们 都 很 想 你 。 | Depuis ton départ, la maison est soudain devenue bien plus calme ; tu nous manques à tous.
+> 每 天 吃 晚饭 的 时候 ， 小东 都 会 问 ： “ 马克 哥哥 在 法国 吃 什么 呢 ？ ” | Chaque soir au dîner, Xiaodong demande : « Qu’est-ce qu’il mange en France, grand frère Marc ? »
+> 楼下 的 李 爷爷 也 常常 问 起 你 ， 说 你 是 他 见 过 的 中文 说 得 最 好 的 外国人 。 | Grand-père Li, en bas, demande souvent de tes nouvelles, lui aussi : il dit que tu es l’étranger qui parle le mieux chinois qu’il ait jamais rencontré.
+/
+> 还 记得 你 刚 来 我们 家 的 时候 吗 ？ | Te souviens-tu de ton arrivée chez nous ?
+> 那 时候 ， 你 的 中文 还 不 太 好 ， 吃饭 的 时候 只 会 说 “ 好吃 ” 和 “ 谢谢 ” 。 | À l’époque, ton chinois n’était pas encore très bon : à table, tu ne savais dire que « c’est bon » et « merci ».
+> 有 一 次 ， 你 想 说 “ 我 吃 饱 了 ” ， 说 出来 的 却 是 “ 我 吃 包 了 ” ， 大家 笑 了 半天 。 | Une fois, tu voulais dire « je n’ai plus faim » (wǒ chī bǎo le), mais ce qui est sorti, c’est « wǒ chī bāo le » (« j’ai mangé le sac »), et tout le monde a ri un bon moment.
+> 可是 你 学习 特别 努力 ， 每 天 早上 六 点 就 起来 读 课文 ， 有 不 懂 的 地方 就#2 来 问 我们 。 | Mais tu étudiais avec beaucoup d’ardeur : tous les matins, tu te levais à six heures pour lire tes leçons à voix haute, et quand quelque chose t’échappait, tu venais nous demander.
+> 半 年 以后 ， 你 已经 能 跟 楼下 的 老人 聊天 ， 还 能 帮 小东 检查 数学 作业 了 。 | Six mois plus tard, tu pouvais déjà bavarder avec les personnes âgées d’en bas, et même vérifier les devoirs de maths de Xiaodong.
+/
+> 你 走 的 时候 送 给 我 的 那 本 法国 菜 的 书 ， 我 一直 在 用 。 | Le livre de cuisine française que tu m’as offert en partant, je m’en sers tout le temps.
+> 上 个 星期 ， 我 按照 书 上#2 写 的 ， 做 了 一 个 法国 菜 。 小东 说 ， 比 饭馆 里 的 还#2 好吃 ！ | La semaine dernière, j’ai fait un plat français en suivant le livre. Xiaodong a dit qu’il était encore meilleur qu’au restaurant !
+> 小东 现在 也 开始 学 做饭 了 ， 他 说 ， 是 你 让 他 觉得 做饭 很 有意思 。 | Xiaodong aussi s’est mis à apprendre à cuisiner : il dit que c’est toi qui lui as fait trouver la cuisine intéressante.
+> 你 爸爸 妈妈 身体 好 吗 ？ 请 帮 我们 向 他们 问好 。 | Tes parents vont bien ? Transmets-leur nos amitiés, s’il te plaît.
+> 小东 明年 夏天 就要 考 大学 了 。 他 说 ， 考 完 以后 想 去 法国 看 你 ， 顺便 学 一点儿 法语 。 | Xiaodong passe le concours d’entrée à l’université l’été prochain. Il dit qu’après l’examen, il aimerait aller te voir en France, et en profiter pour apprendre un peu de français.
+> 如果 他 真的 去 了 ， 就#3 要 麻烦 你 了 。 | S’il y va vraiment, il faudra qu’on te dérange un peu.
+> 你 什么 时候 有 时间 ， 欢迎 再 来 中国 。 家 里 你 的 房间 ， 我们 一直 给 你 留 着 。 | Quand tu auras le temps, tu seras le bienvenu en Chine. Ta chambre, nous te la gardons toujours.
+> 天气 冷 了 ， 多#2 穿 点儿 衣服 ， 别 太 累 了 。 | Il commence à faire froid : couvre-toi bien, et ne te fatigue pas trop.
+> 王 阿姨 | Tante Wang
+> 十一月 二十 日 | Le 20 novembre
+
+? 马克现在在哪儿？ | Où est Marc maintenant ?
+- 在法国 | En France
+- 在中国 | En Chine
+- 在王阿姨家 | Chez tante Wang
+? 马克刚来的时候，中文怎么样？ | Comment était le chinois de Marc à son arrivée ?
+- 还不太好 | Pas encore très bon
+- 已经很好了 | Déjà très bon
+- 一句也不会说 | Il n’en savait pas un mot
+? 王阿姨用马克送的书做了什么？ | Qu’a fait tante Wang avec le livre offert par Marc ?
+- 做了一个法国菜 | Elle a préparé un plat français
+- 学了一点儿法语 | Elle a appris un peu de français
+- 送给了小东 | Elle l’a donné à Xiaodong
+? 小东考完大学以后想做什么？ | Que veut faire Xiaodong après le concours ?
+- 去法国看马克 | Aller voir Marc en France
+- 去法国上大学 | Faire ses études en France
+- 学做法国菜 | Apprendre la cuisine française
+= *李 [Lǐ] : Li (nom de famille) : 李爷爷 = grand-père Li (un voisin âgé)
+= *小东 [Xiǎodōng] : Xiaodong (prénom ; le fils de tante Wang)
+= 好 : bien : 你好 ! = bonjour ! ; 身体好吗 ? = ils vont bien ?
+= 回 : rentrer
+= 个 : (classificateur le plus courant)
+= 了 : (action accomplie, ou situation nouvelle)
+= 怎么样 : 最近怎么样 ? = comment vas-tu ces temps-ci ?
+= 到 : (après un verbe : on y arrive) 找到 = trouver
+= 走 : partir : 你走了以后 = depuis ton départ ; 你走的时候 = en partant
+= 以后 : après : 你走了以后 = depuis ton départ ; 半年以后 = six mois plus tard ; 考完以后 = après l’examen
+= 家 : maison : 家里 = à la maison ; 我们家 = chez nous
+= 里 : dans : 家里 = à la maison ; 饭馆里的 = ceux du restaurant
+= 多 : beaucoup : 安静了很多 = devenu bien plus calme
+= 多#2 : (davantage) 多穿点儿衣服 = couvre-toi bien
+= 都 : tous, chaque fois : 我们都… = nous tous ; 每天…都… = chaque jour
+= 想 : manquer à : 我们都很想你 = tu nous manques à tous ; vouloir : 你想说… = tu voulais dire… ; 想去法国 = aimerait aller en France
+= 的 : (relie le complément au nom) …的时候 = quand… ; 楼下的李爷爷 = grand-père Li, d’en bas ; 他见过的…外国人 = l’étranger qu’il ait jamais rencontré ; 不懂的地方 = ce qu’on ne comprend pas ; 法国菜的书 = un livre de cuisine française ; 书上写的 = ce qui est écrit dans le livre ; 说出来的 = ce qui est sorti
+= 会 : (une habitude) 都会问 = demande toujours ; savoir : 只会说 = ne savoir dire que
+= 在 : à, en : 在法国 = en France ; (en train de) 一直在用 = s’en servir tout le temps
+= 什么 : quoi
+= 呢 : (dans une question) 吃什么呢 ? = qu’est-ce qu’il mange ?
+= 也 : aussi
+= 起 : 问起你 = demander de tes nouvelles
+= 说 : dire ; parler : 中文说得最好 = parler le mieux chinois
+= 是 : être : 说出来的却是… = ce qui est sorti, c’est… ; (met en relief) 是你让他… = c’est toi qui lui as…
+= 过 : (on l’a déjà fait) 他见过的 = qu’il ait jamais rencontré
+= 得 : (relie le verbe à son complément) 说得最好 = parler le mieux
+= 还 [hái] : encore : 还记得…吗 ? = te souviens-tu de… ? ; 还不太好 = pas encore très bon ; en plus : 还能帮… = et même aider…
+= 还#2 [hái] : encore (plus) : 比饭馆里的还好吃 = encore meilleur qu’au restaurant
+= 刚 : tout juste : 你刚来…的时候 = quand tu venais d’arriver
+= 来 : venir
+= 不 : ne… pas
+= 太 : 不太 = pas très ; trop : 别太累了 = ne te fatigue pas trop
+= 只 : ne… que
+= 和 : et
+= 有 : 有一次 = une fois ; il y a : 有不懂的地方 = quand quelque chose t’échappait ; avoir : 有时间 = avoir le temps
+= 一 : un, une
+= 次 : fois
+= 出来 : (après un verbe : sortir) 说出来的 = ce qui est sorti (de ta bouche)
+= 却 : mais, pourtant
+= 包 : (au lieu de 饱 bǎo) sac : 我吃包了 = j’ai mangé le sac
+= 可是 : mais
+= 特别 : particulièrement : 特别努力 = avec beaucoup d’ardeur
+= 点 : heure : 六点 = six heures
+= 就 : dès : 六点就起来 = se lever dès six heures
+= 就#2 : alors : 有不懂的地方就来问 = quand quelque chose t’échappait, tu venais demander
+= 就#3 : alors : 就要麻烦你了 = il faudra qu’on te dérange
+= 起来 : se lever
+= 地方 : point, chose : 不懂的地方 = ce qu’on ne comprend pas
+= 半 : demi : 半年 = six mois
+= 能 : pouvoir
+= 跟 : avec
+= 送 : offrir : 送给我 = m’offrir
+= 给 : à : 送给我 = m’offrir ; pour : 给你留着 = te la garder
+= 本 : (classificateur des livres) 那本…书 = ce livre
+= 一直 : toujours, tout le temps
+= 用 : se servir de
+= 上 : dernier : 上个星期 = la semaine dernière
+= 上#2 : dans : 书上写的 = ce qui est écrit dans le livre
+= 做 : faire, préparer (un plat)
+= 比 : (comparaison) 比饭馆里的还好吃 = encore meilleur qu’au restaurant
+= 请 : s’il te plaît
+= 向 : à, envers : 向他们问好 = leur transmettre nos amitiés
+= 完 : finir : 考完 = après l’examen
+= 去 : aller
+= 看 : voir, rendre visite à : 去法国看你 = aller te voir en France
+= 一点儿 : un peu
+= 要 : falloir : 就要麻烦你了 = il faudra qu’on te dérange
+= 再 : de nouveau : 再来中国 = revenir en Chine
+= 留 : garder : 给你留着 = te la garder
+= 着 : (un état qui dure) 留着 = garder
+= 点儿 : un peu : 多穿点儿衣服 = couvre-toi bien
+= 别 : ne pas (défense) : 别太累了 = ne te fatigue pas trop
+= 让 : faire (que) : 是你让他觉得… = c’est toi qui lui as fait trouver…
+= 觉得 : trouver
+= 时候 : moment : 那时候 = à cette époque ; …的时候 = quand…
