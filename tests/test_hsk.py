@@ -2207,8 +2207,8 @@ def notebook(browser, errors):
     page.click('.tab[data-view="progress"]')
     check(page.is_hidden("#errs-glance"), "Progrès: nothing about the notebook while it is empty")
     menu(page)
-    first = page.locator("#hsk-home [data-item]").first
-    check(first.get_attribute("data-item") == "err" and "vide" in nb(first.inner_text()), "the notebook first in the sommaire of HSK: empty", nb(first.inner_text()))
+    first = page.locator("#hsk-home [data-item]").nth(1)
+    check(first.get_attribute("data-item") == "err" and "vide" in nb(first.inner_text()), "the notebook in the sommaire of HSK, after the plan of the day: empty", nb(first.inner_text()))
     open_hsk(page, "err")
     box = nb(page.inner_text("#err-box"))
     check(page.evaluate("() => document.querySelector('#hsk-home .section') === document.querySelector('#err-box')"), "its page: the notebook")
@@ -2825,13 +2825,15 @@ def menus(browser, errors):
     print("the sommaires of HSK and Pratique")
     menu(page)
     ids = [b.get_attribute("data-item") for b in page.locator("#hsk-home [data-item]").all()]
-    check(ids == ["err", "ex4", "wri", "oral", "gram", "mots", "hand", "pap", "hsk3", "fiches", "exam3", "log"], "HSK: twelve items, the notebook first, the results last", ids)
+    check(ids == ["today", "err", "ex4", "wri", "oral", "gram", "mots", "hand", "pap", "hsk3", "fiches", "exam3", "bil", "log"],
+          "HSK: fourteen items, the plan of the day and the notebook first, the Bilan and the results last", ids)
     heads = [nb(h) for h in page.locator("#hsk-home h2").all_inner_texts()]
     check(any("HSK 4 (3.0)" in h for h in heads) and any("HSK 3 (2.0)" in h for h in heads), "grouped by level", heads)
     text = nb(page.inner_text("#hsk-home"))
     check(not any(w in text for w in ("Lectures", "Dictée", "Tes tons", "Conversations")), "nothing of Pratique in the tab HSK", text[:400])
     rows = {i: nb(page.inner_text('#hsk-home [data-item="%s"]' % i)) for i in ids}
-    check("vide" in rows["err"] and "jamais passé" in rows["exam3"] and "listes 3.0 absentes" in rows["hand"] and "aucun" in rows["log"] and "faites" in rows["hsk3"],
+    check("vide" in rows["err"] and "jamais passé" in rows["exam3"] and "listes 3.0 absentes" in rows["hand"] and "aucun" in rows["log"] and "faites" in rows["hsk3"]
+          and "fait" in rows["today"] and "rien en 30 jours" in rows["bil"],
           "each item says where it is", rows)
     check(page.get_attribute('.tab[data-view="hsk"]', "aria-current") == "page" and page.get_attribute("#view-hsk", "aria-label") == "HSK", "the tab HSK")
     no_overflow(page, "the sommaire of HSK")
@@ -2920,6 +2922,117 @@ def menus(browser, errors):
     httpd.shutdown()
 
 
+# results seeded in hskLog for the plan and the Bilan: [days ago, the part, right answers, wrong ones, its questions' part if not it, pts]
+SEED = """(rows) => {
+  const T = d => dayStart(dayNum() - d) + 36e6, used = window.__used || (window.__used = {});
+  const take = (k, n) => { const a = HSK[k].filter(x => k !== 'gq' || x.g).slice(used[k] || 0, (used[k] || 0) + n).map(x => x.id); used[k] = (used[k] || 0) + n; return a; };
+  state.hskLog = rows.map(([d, k, ok, ko, q, pts]) => ({ start: T(d) - 6e5, at: T(d), k, ok: take(q || k, ok), ko: take(q || k, ko), ...(pts ? { pts } : {}) }))
+    .concat(state.hskLog).sort((a, b) => b.at - a.at);
+  save(); renderHskHome(); }"""
+PLAN_ROWS = "() => [...document.querySelectorAll('#hsk-home .plan-list .hsk-part')].map(b => [b.dataset.task, b.dataset.part || b.dataset.pa, b.classList.contains('fait')])"
+ISO = "(n) => new Date((dayNum() + n) * 864e5).toISOString().slice(0, 10)"
+
+
+def plan_bilan(browser, errors):
+    """HSK › Aujourd'hui (the plan of the day until the exam) and Bilan (where the learner stands, section by section)."""
+    site = fresh_copy("site-hsk-plan")
+    httpd, url = serve(site)
+    ctx, page = new_page(browser, errors)
+    ctx.add_init_script(VOICE)
+    page.goto(url)
+    wait_ready(page)
+    print("the plan of the day")
+    menu(page)
+    row = nb(page.inner_text('#hsk-home [data-item="today"]'))
+    check("0/3" in row and "fait" in row and page.locator('#hsk-home [data-item="today"].hot').count() == 1, "in the sommaire: what is done of the day", row)
+    open_hsk(page, "today")
+    page.wait_for_selector('#hsk-home .plan-list [data-task="ecoute"]')
+    text = nb(page.inner_text("#hsk-home"))
+    check(page.evaluate(PLAN_ROWS) == [["mots", "mots", False], ["ecoute", "t1", False], ["lecture", "r1", False]],
+          "nothing done yet: the words, then the first two sections of the exam", page.evaluate(PLAN_ROWS))
+    check("Choisis la date de l’examen" in text and "Avec la date de l’examen" in text and page.locator("#hsk-home .plan > .plan-date #plan-exam").count() == 1,
+          "the exam's date passed: asked first", text[:300])
+    page.fill("#plan-exam", page.evaluate(ISO, 300))
+    page.wait_for_selector("#hsk-home .plan-set #plan-exam")
+    text, W = nb(page.inner_text("#hsk-home")), page.evaluate("() => planWords(dayNum())")
+    check(page.evaluate("() => dayOfISO(state.settings.exam) - dayNum()") == 300 and "dans 300 jours" in text and page.evaluate("() => document.activeElement.id") == "plan-exam",
+          "the date chosen here: kept, the days left, the focus on the field", text[:200])
+    check(W["want"] == math.ceil(W["left"] / 241) and "%d nouveaux mots par jour" % W["want"] in text and "deux mois avant" in text and "0/%d" % W["want"] in text,
+          "the new words a day: the first pass over two months before the exam", [W, text[:400]])
+
+    page.evaluate(SEED, [[40, "t1", 2, 8], [10, "t1", 5, 5], [2, "r3", 8, 0], [1, "gq", 1, 3]])
+    check(page.evaluate(PLAN_ROWS) == [["mots", "mots", False], ["ecrit", "phr", False], ["oral", "rep", False]],
+          "never done first: writing and speaking, before listening (ten days ago) and reading (two days ago)", page.evaluate(PLAN_ROWS))
+    check("Aucune réponse encore" in nb(page.inner_text('#hsk-home [data-task="ecrit"]')), "why: no answer yet", page.inner_text('#hsk-home [data-task="ecrit"]'))
+    page.click('#hsk-home [data-plan="3"]')
+    check(page.evaluate("() => state.settings.hskPlan") == "3" and page.evaluate(PLAN_ROWS)[3][0] == "confus" and page.evaluate("() => document.activeElement.dataset.plan") == "3",
+          "three exercises a day: the words that look alike next (the other parts weigh less), the focus on the choice", page.evaluate(PLAN_ROWS))
+    page.evaluate(SEED, [[0, "phr", 1, 0]])
+    rows = page.evaluate(PLAN_ROWS)
+    check([r[0] for r in rows] == ["mots", "ecrit", "oral", "confus"] and [r[2] for r in rows] == [False, True, False, False]
+          and "√" in page.inner_text('#hsk-home [data-task="ecrit"]') and "Fait : 1 sur 4" in nb(page.inner_text("#hsk-home .plan-sum")),
+          "a sentence written today: done, the plan the same all day", rows)
+    page.click('#hsk-home [data-task="confus"]')
+    page.wait_for_selector("#hsk-run:not([hidden]) #hsk-page .hsk-n")
+    check(page.evaluate("() => state.hskRun.k") == "conf", "a row touched: its exercise begins")
+    page.click("#hsk-stop")
+    open_hsk(page, "today")
+    page.click('#hsk-home [data-plan="1"]')
+    page.evaluate("() => { const t = dayNum(); state.log[t] = { n: 0, r: 0, p: planWords(t).want }; save(); renderHskHome(); }")
+    text = nb(page.inner_text("#hsk-home"))
+    check([r[2] for r in page.evaluate(PLAN_ROWS)] == [True, True] and "Tout est fait pour aujourd’hui" in text and page.locator('#hsk-home [data-pa="more"]').count() == 1,
+          "the new words seen, the exercise done: all done, one more offered", page.evaluate(PLAN_ROWS))
+    page.click('#hsk-home [data-pa="more"]')
+    check([r[0] for r in page.evaluate(PLAN_ROWS)] == ["mots", "ecrit", "oral"] and page.evaluate("() => document.activeElement.dataset.task") == "oral",
+          "« Un exercice de plus »: the next one, the focus on it", page.evaluate(PLAN_ROWS))
+    page.click('#hsk-home [data-pa="mots"]')
+    check(page.evaluate("() => current") == "study", "Mots: to Réviser")
+
+    print("the mock exams in the plan")
+    open_hsk(page, "today")
+    mock = nb(page.inner_text("#hsk-home .plan-mock"))
+    check("Examen blanc" in mock and "aucun" in mock and page.locator('#hsk-home .plan-mock [data-item="ex4"]').count() == 1, "none passed: a mock exam", mock)
+    page.evaluate(SEED, [[20, "ex4", 4, 6, "t2", [40, 50]]])
+    check(page.locator("#hsk-home .plan-mock").count() == 0, "the last twenty days ago, the exam in 300 days: one every six weeks, not yet")
+    page.fill("#plan-exam", page.evaluate(ISO, 100))
+    check(page.locator("#hsk-home .plan-mock").count() == 0, "in 100 days: every three weeks, not yet")
+    page.fill("#plan-exam", page.evaluate(ISO, 50))
+    mock = nb(page.inner_text("#hsk-home .plan-mock"))
+    check("Examen sur papier" in mock and "dix jours" in mock and page.locator('#hsk-home .plan-mock [data-item="pap"]').count() == 1, "in 50 days: every ten days, on paper", mock)
+    page.click('#hsk-home .plan-mock [data-item="pap"]')
+    page.wait_for_selector("#hsk-home [data-suj]")
+    check(page.evaluate("() => hskAt.hsk") == "pap", "its button: the exam on paper")
+    no_overflow(page, "the plan")
+    open_hsk(page, "today")
+    shot(page, "hsk-plan")
+
+    print("the Bilan")
+    menu(page)
+    check(re.search(r"58 %\s+en 30 jours", nb(page.inner_text('#hsk-home [data-item="bil"]'))), "in the sommaire: the right answers of 30 days (19 of 33)", page.inner_text('#hsk-home [data-item="bil"]'))
+    open_hsk(page, "bil")
+    tiles = {t.get_attribute("data-sec"): nb(t.inner_text()) for t in page.locator("#hsk-home .bil-tile").all()}
+    check(list(tiles) == ["ecoute", "lecture", "ecrit", "oral"], "a tile per section of the exam", list(tiles))
+    check(tiles["ecoute"].startswith("Écoute") and "45 %" in tiles["ecoute"] and "+25 points" in tiles["ecoute"] and "100 %" in tiles["lecture"] and "le mois d’avant : rien" in tiles["lecture"]
+          and "d’après toi" in tiles["ecrit"] and "—" in tiles["oral"] and "rien encore" in tiles["oral"], "the rate of 30 days, against the 30 before", tiles)
+    spark = page.evaluate("""() => [...document.querySelectorAll('.bil-spark')].slice(0, 2).map(s => [s.querySelectorAll('i').length, s.getAttribute('role'), s.getAttribute('aria-label'), [...s.querySelectorAll('i')].map(i => i.className)])""")
+    check(spark[0][0] == 8 and spark[0][1] == "img" and "semaine du" in spark[0][2] and spark[0][3][-1] == "none" and spark[1][3][-1] == "now",
+          "week by week: eight bars, said too, the current week marked", spark)
+    types = page.evaluate("() => [...document.querySelectorAll('#hsk-home .bil-types [data-part]')].map(b => b.dataset.part)")
+    check(types == ["gq", "t1", "t2", "r3"], "the parts with three answers at least, from the weakest (the mock exam's answers count for their part)", types)
+    check("Examen blanc HSK 4" in nb(page.inner_text("#hsk-home .hsk-log")), "the mock exams", page.inner_text("#hsk-home .hsk-log"))
+    fiche = page.evaluate("() => document.querySelector('#hsk-home [data-fiche]').dataset.fiche")
+    check(fiche.startswith("gram-") and "ratées" in nb(page.inner_text("#hsk-home [data-fiche]")), "the fiches where the answers went wrong", fiche)
+    page.click("#hsk-home [data-fiche]")
+    page.wait_for_selector(".fiche-schema")
+    check(fiche in page.evaluate("() => [...HSK_FICHES.keys()]") and page.locator("#sheet .fiche-schema").count() > 0, "a fiche touched: its sheet")
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#sheet", state="hidden")
+    no_overflow(page, "the Bilan")
+    shot(page, "hsk-bilan")
+    ctx.close()
+    httpd.shutdown()
+
+
 def main():
     site = fresh_copy("site-hsk")
     httpd, url = serve(site)
@@ -2927,6 +3040,7 @@ def main():
     with sync_playwright() as p:
         browser = p.chromium.launch()
         menus(browser, errors)
+        plan_bilan(browser, errors)
         notebook(browser, errors)
         by_hand(browser, errors)
         dictation(browser, errors)
@@ -2967,7 +3081,7 @@ def main():
         open_hsk(page, "fiches")
         check(page.locator(".hsk-part[data-fiche]").count() == len(fiches), "a row per fiche of word order", page.locator(".hsk-part[data-fiche]").count())
         open_hsk(page, "exam3")
-        check("Examen le" in nb(page.inner_text("#hsk-home")) and page.locator('#hsk-home [data-hsk="exam"]').count() == 1, "the mock exam: its button, the exam's date")
+        check(page.locator('#hsk-home [data-hsk="exam"]').count() == 1, "the mock exam: its button")
 
         print("practice: true or false")
         start_part(page, "e2")

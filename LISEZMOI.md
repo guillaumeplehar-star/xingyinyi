@@ -189,11 +189,11 @@ et télécharge une voix de bonne qualité.
   il sera fini à ton rythme, le rythme à tenir avant l’examen, le nombre de mots dans chaque seau
   et les révisions prévues sur la semaine. C’est aussi là que tu lances un **apprentissage**, une **évaluation**, un
   **test complet**, un test **nouveau sens** ou un **entraînement libre** (section 5).
-- **HSK** : seulement ce qui prépare l’examen, rangé dans un sommaire : le **carnet d’erreurs**, qui fait revoir les questions
-  ratées ; pour le HSK 4 (3.0), l’écoute et la lecture, l’écriture, l’oral, la grammaire, les mots qui se confondent et les
+- **HSK** : seulement ce qui prépare l’examen, rangé dans un sommaire : le **plan du jour** jusqu’à l’examen, le
+  **carnet d’erreurs**, qui fait revoir les questions ratées ; pour le HSK 4 (3.0), l’écoute et la lecture, l’écriture, l’oral, la grammaire, les mots qui se confondent et les
   classificateurs, les 400 caractères à savoir écrire à la main, un examen blanc sur papier ; pour le HSK 3, les questions partie
   par partie, des fiches sur l’ordre des mots avec leurs phrases à remettre dans l’ordre, un examen blanc chronométré ; les
-  derniers résultats (section 5, « Les exercices HSK »).
+  **Bilan** section par section, les derniers résultats (section 5, « Les exercices HSK »).
 - **Pratique** : le reste, pour le plaisir et pour la langue : des **lectures** graduées et d’autres textes à lire avec le
   dictionnaire, des **conversations** où tu réponds de vive voix, **Tes tons** (dix mots au micro ou à l’oreille), la **dictée** ;
   ses derniers résultats.
@@ -532,7 +532,31 @@ après avoir fermé l’appli ; touche l’onglet une deuxième fois pour reve
 un exercice de Pratique est en cours (une dictée, une conversation) et que tu en commences un dans HSK, l’appli demande
 d’abord ; le premier s’arrête là et ses réponses comptent dans les résultats.
 
-**Carnet d’erreurs** (le premier item de l’onglet HSK) : chaque question ratée dans les exercices y entre, quel que soit
+**Aujourd’hui** (le premier item de l’onglet HSK) : le plan du jour, jusqu’à l’examen. Il donne la date de l’examen
+et les jours qui restent (sans date à venir, il te la demande d’abord : une date à peu près suffit, tu la changeras ensuite ;
+c’est la même que dans Réglages › Examen), puis ce qu’il y a à faire, une ligne par tâche ; touche une ligne pour la
+commencer. **Mots** : pendant le premier tour, le nombre de nouveaux mots à voir chaque jour pour avoir vu tous ceux des
+listes actives deux mois avant l’examen (une semaine avant s’il ne reste que quatre mois ou moins), et ceux que tu as déjà
+vus aujourd’hui ; une fois le premier tour fini, les mots à revoir. Touchée, la ligne ouvre Réviser. **Carnet d’erreurs** :
+les questions ratées qui reviennent aujourd’hui. Puis un, deux ou trois exercices (à choisir en bas de la page), pris parmi
+l’écoute, la lecture, l’écriture, l’oral, la grammaire, les mots qui se confondent et les caractères à la main : d’abord ce
+que tu n’as pas travaillé depuis le plus longtemps, ou jamais, et ce que tu rates le plus, les quatre sections de l’examen
+avant le reste ; dans chacun, la partie jamais faite ou la plus faible. Le plan se fait d’après tes réponses d’avant
+aujourd’hui : il reste le même toute la journée, sur chaque appareil. Une tâche faite (une réponse de ce genre aujourd’hui,
+ailleurs que dans le carnet) est cochée √ ; tout fait, **Un exercice de plus** ajoute le suivant. De temps en temps, le plan
+propose aussi un **examen blanc** d’écoute et de lecture : toutes les six semaines tant que l’examen est à plus de six mois,
+toutes les trois semaines ensuite, tous les dix jours dans les deux derniers mois ; à quatre mois de l’examen, un sujet sur
+papier, tant qu’il en reste un que tu n’as pas passé.
+
+**Bilan** (l’avant-dernier item de l’onglet HSK) : une tuile par section de l’examen (écoute, lecture, écriture, oral) avec
+la part de bonnes réponses des 30 derniers jours, l’écart avec les 30 jours d’avant et, en barres, semaine par semaine sur
+huit semaines (la semaine en cours en couleur ; à la souris, une barre survolée donne son chiffre). L’écriture et l’oral
+comptent tes propres jugements. Dessous : les cinq derniers examens blancs ; chaque type de question qui a trois réponses
+au moins, du plus faible au plus fort, sur ses 30 dernières réponses (touche une ligne pour t’y entraîner) ; les fiches de
+grammaire et de mots qui se confondent où tu te trompes le plus, d’après ta dernière réponse à chaque phrase (touche une
+fiche pour la relire). Toutes les réponses comptent : exercices, examens blancs, séries du carnet d’erreurs.
+
+**Carnet d’erreurs** (le deuxième item de l’onglet HSK) : chaque question ratée dans les exercices y entre, quel que soit
 l’exercice : grammaire, mots qui se confondent, classificateurs, écoute et lecture du HSK 4 et du HSK 3, caractères à la
 main, dictée, ordre des mots, caractère d’après son pinyin, examens blancs, examen sur papier. Une phrase de dictée revient
 avec tous les caractères à savoir écrire pour le HSK 4, même ratée dans une série d’un niveau plus bas. Une mauvaise réponse, une question laissée sans réponse ou « Je ne sais pas »

@@ -456,7 +456,7 @@ main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .set .t b{display:block;font-size:calc(15px * var(--tz,1))}
 .set .t small{display:block;color:var(--pencil);font-size:calc(13px * var(--tz,1));line-height:1.35}
 .set .t small.warn{color:var(--pen)}
-.set input[type=date]{border:1.5px solid var(--rule);background:var(--page);border-radius:10px;padding:6px 8px;font-size:max(16px, calc(16px * var(--tz,1)));min-width:0}
+.set input[type=date]{border:1.5px solid var(--rule);background:var(--page);border-radius:10px;padding:6px 8px;font-size:max(16px, calc(16px * var(--tz,1)));flex:none;max-width:60%}
 .stepper{display:flex;align-items:center;gap:6px;flex:none}
 .ctl{display:flex;align-items:center;gap:8px;flex:none}
 .stepper button{width:34px;height:34px;border-radius:10px;border:1.5px solid var(--rule);background:var(--page);font-size:calc(18px * var(--tz,1));line-height:1}
@@ -562,6 +562,28 @@ input[type=range]{width:120px;accent-color:var(--accent)}
 .hsk-menu .mt{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:8px}
 .hsk-menu .mt .pz{font-size:calc(13px * var(--tz,1))}
 .hsk-part.hot .r{color:var(--accent)}
+/* HSK › Aujourd’hui: a task done stays, quieter; Bilan: a tile per section of the exam (its rate, the change, week by week),
+   a meter per part (the track a lighter step under the accent) */
+.hsk-part.fait b,.hsk-part.fait .r{color:var(--pencil)}
+.plan-sum{margin:12px 0 0}
+.plan-mock{margin:20px 0 0}
+.plan-mock h3{margin:0 0 4px;font-size:calc(16px * var(--tz,1))}
+.plan-set{margin:22px 0 0}
+.plan-set .seg{margin:8px 0 4px}
+.plan-date{border-top:1px solid var(--rule)}
+.bil-tiles{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (min-width:600px){.bil-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.bil-tile{display:flex;flex-direction:column;gap:2px;min-width:0;padding:10px 12px;border:1px solid var(--rule);border-radius:12px;background:var(--page)}
+.bil-tile b{font-size:calc(14px * var(--tz,1));color:var(--pencil)}
+.bil-v{font-size:calc(24px * var(--tz,1));font-weight:700;line-height:1.15}
+.bil-tile small{color:var(--pencil);font-size:calc(12.5px * var(--tz,1));line-height:1.35}
+.bil-spark{display:flex;align-items:flex-end;gap:2px;height:30px;margin:6px 0 4px;border-bottom:1px solid var(--rule)}
+.bil-spark i{flex:1;max-width:14px;height:max(2px, calc(var(--h) * 1%));background:var(--faint);border-radius:3px 3px 0 0}
+.bil-spark i.now{background:var(--accent)}
+.bil-spark i.none{height:0}
+.bil-types .r{min-width:6.2em}
+.bil-bar{display:block;height:6px;margin:6px 0 1px;border-radius:3px;background:var(--rule);overflow:hidden}
+.bil-bar i{display:block;height:100%;border-radius:3px;background:var(--accent)}
 .hsk-n{margin:0 0 10px;font-size:calc(13px * var(--tz,1));color:var(--faint)}
 .hsk-listen{display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-height:44px;margin:0 0 16px}
 .hsk-listen .btn svg{width:18px;height:18px}
@@ -1442,7 +1464,7 @@ try { applyLook((JSON.parse(localStorage.getItem("xingyinyi.v2")) || {}).setting
       <section class="sgroup">
         <p class="group-title">Examen</p>
         <div class="set">
-          <div class="t"><b><label for="exam">Date de l’examen</label></b><small>Sert à situer ton rythme dans Progrès.</small></div>
+          <div class="t"><b><label for="exam">Date de l’examen</label></b><small>Sert au plan du jour (HSK › Aujourd’hui) et à situer ton rythme dans Progrès.</small></div>
           <input type="date" id="exam">
         </div>
       </section>
@@ -1536,7 +1558,7 @@ const SYLL = new Set(("chuang shuang zhuang biang chang cheng chong chuai chuan 
 const LEGACY = ["阿姨","啊","矮","爱好","安静","把","班","搬","办法","办公室","半","帮忙","包","饱","北方","被","鼻子","比较","比赛","笔记本","必须","变化","别人","冰箱","不但","而且","菜单","参加","草","层","差","超市","衬衫","成绩","城市","迟到","除了","船","春","词典","聪明","打扫","打算","带","担心","蛋糕","当然","地","灯","地方","地铁","地图","电梯","电子邮件","东","冬","动物","短","段","锻炼","多么","饿","耳朵","发","发烧","发现","方便","放","放心","分","附近","复习","干净","感冒","感兴趣","刚才","个子","根据","跟","更","公斤","公园","故事","刮风","关","关系","关心","关于","国家","过","过去","还是","害怕","黑板","后来","护照","花","画","坏","欢迎","还","环境","换","黄河","回答","会议","或者","几乎","机会","极","记得","季节","检查","简单","见面","健康","讲","教","角","脚","接","街道","节目","节日","结婚","结束","解决","借","经常","经过","经理","久","旧","句子","决定","可爱","渴","刻","客人","空调","口","哭","裤子","筷子","蓝","老","离开","礼物","历史","脸","练习","辆","聊天","了解","邻居","留学","楼","绿","马","马上","满意","帽子","米","面包","明白","拿","奶奶","南","难","难过","年级","年轻","鸟","努力","爬山","盘子","胖","皮鞋","啤酒","瓶子","其实","其他","奇怪","骑","起飞","起来","清楚","请假","秋","裙子","然后","热情","认为","认真","容易","如果","伞","上网","生气","声音","世界","试","瘦","叔叔","舒服","树","数学","刷牙","双","水平","司机","太阳","特别","疼","提高","体育","甜","条","同事","同意","头发","突然","图书馆","腿","完成","碗","万","忘记","为","为了","位","文化","西","习惯","洗手间","洗澡","夏","先","相信","香蕉","向","像","小心","校长","新闻","新鲜","信用卡","行李箱","熊猫","需要","选择","要求","爷爷","一般","一边","一定","一共","一会儿","一样","一直","以前","音乐","银行","饮料","应该","影响","用","游戏","有名","又","遇到","元","愿意","月亮","越","站","张","长","着急","照顾","照片","照相机","只","只有","才","中间","中文","终于","种","重要","周末","主要","注意","自己","自行车","总是","嘴","最后","最近","作业"];
 const IS_PWA = true;
 const XH = 0.5078;
-const BUILD = "8 décembre 2026 à 14 h 05";
+const BUILD = "8 décembre 2026 à 17 h 37";
 
 /* ---------- utilities ---------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -1728,6 +1750,7 @@ const DEFAULTS = { evalSize: 20, learnSize: 20, startFace: 0, autoAudio: true, r
   hskWrite: "main",                                // HSK, writing part 2: drawn (« main », the exam on paper) or chosen (« clavier », on a computer)
   hskHear: false,                                  // HSK 4, speaking: each recording also sent to Whisper on the sync server (hearSend); each device its own
   hskDic: "main", hskDicLent: false,               // HSK 4, the dictation: written by hand (« main ») or in pinyin (« py »); said slower
+  hskPlan: "2",                                    // HSK › Aujourd’hui: the exercises of a day, beside the words and the notebook (« 1 » to « 3 »)
   listOrder: [],                                   // Réglages › Listes: the lists' ids in the order of the first pass (inOrder); [] = the files' order
   theme: "auto", textSize: "m", zhFont: "kai", grid: "tian", pinyinNum: false, tonePalette: "app", motion: "auto", compact: false };   // Affichage: LOOK
 let storageOK = true, migratedV1 = false, migratedSched = false;
@@ -1775,7 +1798,7 @@ function normalizeState(s) {
   st.settings.evalSize = Math.max(5, Math.min(100, Math.round(+st.settings.evalSize) || DEFAULTS.evalSize));
   st.settings.learnSize = Math.max(5, Math.min(50, Math.round(+st.settings.learnSize) || DEFAULTS.learnSize));
   for (const [k, a] of [["theme", LOOK.themes], ["zhFont", LOOK.zh], ["grid", LOOK.grid], ["tonePalette", LOOK.tones], ["motion", LOOK.motion],
-    ["hskWrite", ["main", "clavier"]], ["hskTalk", ["pas", "suite"]], ["hskPen", ["papier", "ecran"]], ["hskBook", ["papier", "ecran"]], ["hskGram", ["ordre", "trad"]], ["hskDic", ["main", "py"]]])
+    ["hskWrite", ["main", "clavier"]], ["hskTalk", ["pas", "suite"]], ["hskPen", ["papier", "ecran"]], ["hskBook", ["papier", "ecran"]], ["hskGram", ["ordre", "trad"]], ["hskDic", ["main", "py"]], ["hskPlan", ["1", "2", "3"]]])
     if (!a.includes(st.settings[k])) st.settings[k] = DEFAULTS[k];
   if (!(st.settings.textSize in LOOK.text)) st.settings.textSize = DEFAULTS.textSize;
   for (const k of ["pinyinNum", "compact", "hskDicLent"]) st.settings[k] = !!st.settings[k];
@@ -1954,9 +1977,10 @@ const ERR_DAYS = [1, 3, 7, 14], ERR_OUT = ERR_DAYS.length;
 // the parts whose questions enter it, in the order of its list (the part of a question: the start of its id, as e2-001,
 // hand:爱, dic:我是学生。, conf-001, t4-003.1); not those the learner judges himself (speaking, writing: they are not asked again alone)
 const ERR_PARTS = ["hand", "dic", "gq", "gs", "conf", "clf", "t1", "t2", "t3", "t4", "r1", "r2", "r3", "r4", "r5", "e2", "e3", "e4", "l1", "l2", "l3", "w1", "w2"];
+const qPart = q => { const m = /^([a-z][a-z0-9]*?)[-:]/.exec(q); return m ? m[1] : null; };   // the part of question q (the start of its id)
 function errK(q) {                                 // the part of question q when it may be in the notebook, else null
-  const m = /^([a-z][a-z0-9]*?)[-:]/.exec(q);       // (w2:hsk1:爱: a question of writing 2 from before the characters, by word)
-  return m && ERR_PARTS.includes(m[1]) && !/^w2:.*:/.test(q) ? m[1] : null;
+  const k = qPart(q);                              // (w2:hsk1:爱: a question of writing 2 from before the characters, by word)
+  return k && ERR_PARTS.includes(k) && !/^w2:.*:/.test(q) ? k : null;
 }
 function cleanErrs(x) {
   // the notebook as saved; an entry whose question is not known here stays (a part of a newer version of the app)
@@ -3618,9 +3642,9 @@ function renderProgress() {
   }
   if (exam != null && exam >= today) {
     const dleft = exam - today;
-    proj.push(`Examen ${dleft === 0 ? "aujourd’hui" : "le " + longDate(exam) + ", dans " + plural(dleft, "jour", "jours")}.`);
-    const target = exam - 7;                       // aim to have met every word a week before
-    if (left && target >= today) proj.push(`Pour finir le premier tour une semaine avant, compte ${plural(Math.ceil(left / (target - today + 1)), "mot", "mots")} par jour.`);
+    proj.push(`Examen ${dleft === 0 ? "aujourd’hui" : "le " + yearDate(exam, today) + ", dans " + plural(dleft, "jour", "jours")}.`);
+    const before = passBefore(exam, today), p = (state.log[today] && state.log[today].p) || 0;   // (as HSK › Aujourd’hui says)
+    if (left && exam - before >= today) proj.push(`Pour finir le premier tour ${before === 60 ? "deux mois" : "une semaine"} avant, compte ${plural(passWant(left + p, today, exam), "mot", "mots")} par jour.`);
   }
   $("#projection").textContent = frTypo(proj.join(" "));
 
@@ -7810,7 +7834,7 @@ function hskPartRow(k, seen, sub = S => (S.n ? `${S.good} sur ${S.n} réussis` :
   return `<li><button type="button" class="hsk-part" data-part="${k}"${S.n ? "" : " disabled"}><span class="m"><span class="pz" lang="zh-Hans">${P.zh}</span><b>${esc(P.nom)}</b><small>${esc(frTypo(P.d))}</small></span>` +
     `<span class="r num">${hskScore(S.last)}<small>${sub(S)}</small></span></button></li>`;
 }
-const HSK_SEG = { talk: "hskTalk", gram: "hskGram", pen: "hskPen", hskw: "hskWrite", dic: "hskDic" };   // the choices of the home: data-key → its setting
+const HSK_SEG = { talk: "hskTalk", gram: "hskGram", pen: "hskPen", hskw: "hskWrite", dic: "hskDic", plan: "hskPlan" };   // the choices of the home: data-key → its setting
 const hskSeg = (key, opts, val) => `<div class="seg opt" role="radiogroup" aria-labelledby="lbl-${key}">${opts.map(([v, t]) => `<button type="button" role="radio" data-${key}="${v}" aria-checked="${val === v}">${t}</button>`).join("")}</div>`;   // (its label: #lbl-key)
 function oralHomeHTML(seen) {
   return `<div class="section"><h2>HSK 4 (3.0) : oral</h2><p class="explain" style="margin:0 0 10px">${esc(frTypo("Tu parles, l’appli t’enregistre, puis tu te réécoutes à côté d’un modèle et tu juges toi-même. " + (state.settings.hskHear && syncOn()
@@ -8815,6 +8839,187 @@ function examHomeHTML(seen) {                      // HSK 4 (3.0): listening and
   return `<div class="section"><h2>HSK 4 (3.0) : écoute et lecture</h2><p class="explain" style="margin:0 0 10px">${esc(frTypo("Les questions 1 à 64 du HSK 4, partie par partie, chaque question corrigée avec le pinyin et la traduction. L’examen blanc les enchaîne : écoute (32 questions, chaque enregistrement une seule fois, 10 secondes par question), puis lecture (32 questions en 30 minutes), chacune notée sur 100."))}</p>` +
     hskExamBox("ex4", "exam4") + `<ul class="hsk-parts" style="margin-top:12px">${HSK_PARTS.ex4.mock.map(k => hskPartRow(k, seen, S => (S.n ? `${S.done} sur ${S.n} faites` : "pas arrivées"))).join("")}</ul></div>`;
 }
+/* ---------- Aujourd’hui and Bilan (HSK: the first item and the one before the results) ----------
+   The plan of a day until the exam (settings.exam; settings.hskPlan: exercises a day), and where the learner stands, section by
+   section. Each answer of hskLog counts for its part (qPart): a practice, a mock exam, a series of the notebook alike. */
+// the areas of the HSK 4: their parts (ks; go: what a practice of the day begins, when not one of them); main: a section of the
+// exam (self: judged by the learner)
+const PLAN_AREAS = [
+  { id: "ecoute", nom: "Écoute", ks: ["t1", "t2", "t3", "t4"], main: true },
+  { id: "lecture", nom: "Lecture", ks: ["r1", "r2", "r3", "r4", "r5"], main: true },
+  { id: "ecrit", nom: "Écriture", ks: ["phr", "txt"], main: true, self: true },
+  { id: "oral", nom: "Oral", ks: ["rep", "img", "ask"], main: true, self: true },
+  { id: "gram", nom: "Grammaire", ks: ["gq", "gs"], go: ["gram"] },
+  { id: "confus", nom: "Mots qui se confondent", ks: ["conf", "clf"] },
+  { id: "hand", nom: "Caractères à la main", ks: ["hand"] },
+];
+const PLAN_KS = PLAN_AREAS.flatMap(a => a.ks);
+const PLAN_UNIT = { phr: ["phrase", "phrases"], txt: ["texte", "textes"], rep: ["texte", "textes"], img: ["image", "images"], hand: ["caractère", "caractères"] };
+const PLAN_RATE = 30, PLAN_WEEKS = 8;              // the answers a part's rate is taken from (the newest); the weeks of the Bilan
+const planMock = D => (D > 180 ? 42 : D > 60 ? 21 : 10);   // the days between two mock exams, D days before the exam
+let planMore = { day: 0, n: 0 };                   // « Un exercice de plus »: today, on this device
+function hskAnswers(from = 0, to = Infinity) {     // part -> its answers given from `from` to `to` (ms): [{ok, at}], the newest first
+  const m = new Map();
+  for (const e of state.hskLog) {
+    if (e.at < from || e.at >= to) continue;
+    for (const [qs, ok] of [[e.ok, true], [e.ko, false]]) for (const q of qs) {
+      const k = qPart(q);
+      if (!k) continue;
+      if (!m.has(k)) m.set(k, []);
+      m.get(k).push({ ok, at: e.at });
+    }
+  }
+  return m;
+}
+const ansOf = (A, ks) => ks.flatMap(k => A.get(k) || []).sort((x, y) => y.at - x.at);
+const rateOf = (ans, n = Infinity) => { const a = ans.slice(0, n); return a.length ? a.filter(x => x.ok).length / a.length : null; };
+const pctOf = r => Math.round(100 * r) + NB + "%";
+const examDay = () => { const d = dayOfISO(state.settings.exam); return d !== null && d >= dayNum() ? d : null; };   // the day of the exam, if it is to come
+function examWhen() {
+  const today = dayNum(), d = examDay();
+  return d === null ? "" : d > today ? `Examen le ${yearDate(d, today)} : dans ${plural(d - today, "jour", "jours")}.` : "L’examen, c’est aujourd’hui !";
+}
+const yearDate = (n, today) => longDate(n) + (dateOfDay(n).getFullYear() !== dateOfDay(today).getFullYear() ? " " + dateOfDay(n).getFullYear() : "");   // (the year, when it is not this one)
+const passBefore = (exam, today) => (exam - today > 120 ? 60 : 7);   // the first pass ends so many days before the exam: two months, a week when it is near
+const passWant = (left, today, exam) => Math.ceil(left / (Math.max(today, exam - passBefore(exam, today)) - today + 1));   // new words a day for it (left: those to see at the start of the day)
+function planWords(today) {
+  // the words of the day (null: no list active): during the first pass, new words (want: how many, null without the exam's date;
+  // p: those seen today), after it the words to review (the line takes them only then)
+  let left = 0, back = 0, n = 0;
+  for (const w of DECK) {
+    if (!onLine(w)) continue;
+    n++;
+    if (inPass(w.id)) left++; else if (missed(w.id) || isDue(w.id, today)) back++;
+  }
+  if (!n) return null;
+  if (!left) return { k: "back", back, done: !back };
+  const p = (state.log[today] && state.log[today].p) || 0, exam = examDay(), want = exam === null ? null : passWant(left + p, today, exam);
+  return { k: "new", left, p, want, before: exam === null ? 0 : passBefore(exam, today), done: want === null ? p > 0 : p >= want };
+}
+function planAreas(today) {
+  // the areas in the order of the day: the longest since practised first, the weakest as if left a week more, the sections of
+  // the exam before the others; as things stood before today, so that the day's plan stays the same all day, on every device.
+  // go: the part a practice begins (never done first, then the weakest of its last answers, then the longest since)
+  const A = hskAnswers(0, dayStart(today));
+  return PLAN_AREAS.map(a => {
+    const ans = ansOf(A, a.ks), r = rateOf(ans, PLAN_RATE), gap = ans.length ? today - dayNum(ans[0].at) : null;
+    const go = (a.go || a.ks).filter(k => hskPool(k).length).map(k => { const s = ansOf(A, HSK_PARTS[k].mix || [k]); return { k, n: s.length, r: s.length ? rateOf(s, PLAN_RATE) : 1, at: s.length ? s[0].at : 0 }; })
+      .sort((x, y) => (x.n ? 1 : 0) - (y.n ? 1 : 0) || x.r - y.r || x.at - y.at)[0];
+    return { ...a, r, gap, go: go && go.k, score: (Math.min(gap === null ? 30 : gap, 30) + 7 * (r === null ? 1 : 1 - r)) * (a.main ? 1 : 0.7) };
+  }).filter(a => a.go).sort((x, y) => y.score - x.score);
+}
+function planToday() {
+  // the day's plan: tasks [{id ("mots", "err", "ex"), done, …}], the mock exam when one is due (or done today: mock.done), more:
+  // an area left for one more exercise
+  const today = dayNum(), t0 = dayStart(today), exam = examDay(), tasks = [];
+  const W = listsReady && planWords(today);
+  if (W) tasks.push({ id: "mots", ...W });
+  const due = errNow().due.length;
+  if (due || state.hskLog.some(e => e.k === "err" && e.at >= t0)) tasks.push({ id: "err", n: due, done: !due });
+  const areas = HSK ? planAreas(today) : [], size = (+state.settings.hskPlan || 2) + (planMore.day === today ? planMore.n : 0);
+  const did = a => state.hskLog.some(e => e.at >= t0 && e.k !== "err" && e.ok.concat(e.ko).some(q => a.ks.includes(qPart(q))));   // (the notebook's series: its own task)
+  for (const a of areas.slice(0, size)) tasks.push({ id: "ex", a, done: did(a) });
+  const mocks = state.hskLog.filter(e => e.k === "ex4" || e.k === "pap"), last = mocks.length ? dayNum(mocks[0].at) : null;
+  const every = planMock(exam === null ? Infinity : exam - today), left = papers().filter(S => !mocks.some(e => e.k === "pap" && e.g === S.id));
+  let mock = null;
+  if (last === today) mock = { k: mocks[0].k, last, every, done: true };
+  else if (HSK && hskPool("t1").length && (last === null || today - last >= every)) mock = { k: exam !== null && exam - today <= 120 && left.length ? "pap" : "ex4", last, every, done: false };
+  return { today, exam, tasks, mock, more: areas.length > size };
+}
+function planRow(t) {
+  // a task of the day: what it is, why, where it stands; touched, it begins
+  let act, zh, nom, sub, big, small;
+  if (t.id === "mots") {
+    act = 'data-pa="mots"'; zh = "生词"; nom = "Mots";
+    if (t.k === "back") { sub = t.back ? "Les mots ratés et ceux dont le délai est passé." : "Rien à revoir : tous les délais courent encore."; big = t.back; small = "à revoir"; }
+    else if (t.want === null) { sub = `Premier tour : encore ${plural(t.left, "mot", "mots")} à voir. Avec la date de l’examen, le plan te dira combien chaque jour.`; big = t.p; small = t.p > 1 ? "vus" : "vu"; }
+    else { sub = `Premier tour : ${plural(t.want, "nouveau mot", "nouveaux mots")} par jour, pour avoir vu les ${t.left + t.p} qui restent ${t.before === 60 ? "deux mois" : "une semaine"} avant l’examen.`; big = `${Math.min(t.p, t.want)}/${t.want}`; small = "vus"; }
+  } else if (t.id === "err") {
+    act = 'data-part="err"'; zh = "错题本"; nom = "Carnet d’erreurs";
+    sub = t.n ? `${plural(t.n, "question ratée revient", "questions ratées reviennent")} aujourd’hui.` : "Tout est revu pour aujourd’hui."; big = t.n; small = "à revoir";
+  } else {
+    const a = t.a, P = HSK_PARTS[a.go], n = P.set || HSK_PRACTICE, u = PLAN_UNIT[a.go] || ["question", "questions"];
+    act = `data-part="${a.go}"`; zh = P.zh; nom = a.nom;
+    sub = `${P.nom === a.nom ? "" : P.nom + " : "}${plural(n, u[0], u[1])}. ` + (a.gap === null ? "Aucune réponse encore." : `${pctOf(a.r)} de bonnes réponses${a.self ? " (d’après toi)" : ""}, la dernière fois ${a.gap === 1 ? "hier" : `il y a ${a.gap} jours`}.`);
+    big = ""; small = "";
+  }
+  if (t.done) { big = "√"; small = "fait"; }
+  return `<li><button type="button" class="hsk-part${t.done ? " fait" : ""}" ${act} data-task="${t.id === "ex" ? t.a.id : t.id}"><span class="m"><span class="mt"><b>${esc(nom)}</b><span class="pz" lang="zh-Hans">${zh}</span></span><small>${esc(frTypo(sub))}</small></span>` +
+    `<span class="r num">${big}<small>${esc(small)}</small></span></button></li>`;
+}
+function planHTML() {
+  const P = planToday(), done = P.tasks.filter(t => t.done).length, day = longDate(P.today);
+  const date = `<div class="set plan-date"><div class="t"><b><label for="plan-exam">Date de l’examen</label></b><small>${esc(frTypo(P.exam === null ? "Une date à peu près suffit : tu la changeras quand tu connaîtras la date exacte." : "Le nombre de nouveaux mots chaque jour et les examens blancs en dépendent."))}</small></div><input type="date" id="plan-exam" value="${esc(state.settings.exam || "")}"></div>`;
+  let h = `<div class="section plan"><h2>Aujourd’hui</h2><p class="sub">${esc(frTypo(day.charAt(0).toUpperCase() + day.slice(1) + ". " + (P.exam === null ? "Choisis la date de l’examen : le plan en dépend." : examWhen())))}</p>` + (P.exam === null ? date : "");
+  if (!P.tasks.length) h += `<p class="explain">${esc(frTypo(listsReady && HSK ? "Rien à prévoir : active une liste dans Réglages." : "Chargement…"))}</p>`;
+  else h += `<ul class="hsk-parts hsk-menu plan-list">${P.tasks.map(planRow).join("")}</ul><p class="explain plan-sum">${esc(frTypo(done < P.tasks.length ? `Fait : ${done} sur ${P.tasks.length}. Touche une ligne pour la commencer.` : "Tout est fait pour aujourd’hui."))}</p>` +
+    (done === P.tasks.length && P.more ? `<div class="btnrow"><button type="button" class="btn" data-pa="more">Un exercice de plus</button></div>` : "");
+  if (P.mock) {
+    const M = P.mock, long = M.k === "pap" ? "près de 2 h, oral compris" : "environ 1 h", every = { 42: "six semaines", 21: "trois semaines", 10: "dix jours" }[M.every];
+    const say = M.done ? "Fait aujourd’hui." : M.last === null ? `Tu n’en as encore passé aucun : il te dira d’où tu pars. Compte ${long}, un jour où tu as le temps.`
+      : `Le dernier date du ${longDate(M.last)} ; à ce stade, un toutes les ${every}. Compte ${long}, un jour où tu as le temps.`;
+    h += `<div class="plan-mock"><h3>${M.k === "pap" ? "Examen sur papier" : "Examen blanc"}</h3><p class="explain">${esc(frTypo(say))}</p>${M.done ? "" : `<div class="btnrow"><button type="button" class="btn" data-item="${M.k}">${M.k === "pap" ? "Choisir un sujet" : "Écoute et lecture"}</button></div>`}</div>`;
+  }
+  return h + `<div class="plan-set"><p class="explain" id="lbl-plan">${esc(frTypo("Exercices par jour, en plus des mots et du carnet d’erreurs : les parties travaillées il y a le plus longtemps d’abord, et les plus faibles."))}</p>` +
+    hskSeg("plan", [["1", "1"], ["2", "2"], ["3", "3"]], state.settings.hskPlan) + (P.exam === null ? "" : date) + `</div></div>`;
+}
+function planSt() {                                // the plan in the sommaire: [big, under], and whether a task is left
+  const T = planToday().tasks, done = T.filter(t => t.done).length;
+  return !T.length ? ["", "rien à prévoir"] : done === T.length ? ["√", "tout est fait"] : [`${done}/${T.length}`, "fait"];
+}
+function planAct(a) {
+  if (a === "mots") { showView("study"); return; }
+  const today = dayNum();                          // « Un exercice de plus »: the next area of the day
+  planMore = { day: today, n: (planMore.day === today ? planMore.n : 0) + 1 };
+  renderHskHome();
+  const rows = $$("#hsk-home .plan-list .hsk-part"), f = rows[rows.length - 1];
+  if (f) f.focus();
+}
+
+/* the Bilan: the sections of the exam as tiles (the last 30 days, the 30 before, week by week), the parts from the weakest, the
+   fiches where the learner goes wrong most */
+const BIL_KS = ["t1", "t2", "t3", "t4", "r1", "r2", "r3", "r4", "r5", "phr", "txt", "rep", "img", "ask", "gq", "gs", "conf", "clf", "hand"];
+function bilanHTML() {
+  const today = dayNum(), all = hskAnswers(), m30 = hskAnswers(dayStart(today - 29)), m60 = hskAnswers(dayStart(today - 59), dayStart(today - 29));
+  const weeks = [...Array(PLAN_WEEKS).keys()].reverse().map(w => ({ day: today - 7 * w - 6, A: hskAnswers(dayStart(today - 7 * w - 6), dayStart(today - 7 * w + 1)) }));   // the oldest first
+  const tile = a => {
+    const now = ansOf(m30, a.ks), was = ansOf(m60, a.ks), r = rateOf(now), r0 = rateOf(was), d = r !== null && r0 !== null ? Math.round(100 * (r - r0)) : null;
+    const W = weeks.map(x => { const s = ansOf(x.A, a.ks); return { day: x.day, n: s.length, r: rateOf(s) }; });
+    const say = W.map(x => `semaine du ${longDate(x.day).replace(/^\S+ /, "")} : ${x.n ? pctOf(x.r) + ` (${plural(x.n, "réponse", "réponses")})` : "rien"}`);
+    const spark = `<span class="bil-spark" role="img" aria-label="${esc(frTypo("Bonnes réponses, semaine par semaine : " + say.join(", ")))}">` +
+      W.map((x, i) => `<i class="${x.n ? (i === W.length - 1 ? "now" : "") : "none"}"${x.n ? ` style="--h:${Math.round(100 * x.r)}"` : ""} title="${esc(frTypo(say[i]))}"></i>`).join("") + `</span>`;
+    return `<li class="bil-tile" data-sec="${a.id}"><b>${esc(a.nom)}</b><span class="bil-v num">${r === null ? "—" : pctOf(r)}</span>` +
+      `<small class="bil-d">${esc(frTypo(d === null ? (r === null ? (ansOf(all, a.ks).length ? "rien en 30 jours" : "rien encore") : "le mois d’avant : rien") : `${d > 0 ? "+" : d < 0 ? "−" : "±"}${plural(Math.abs(d), "point", "points")} sur le mois d’avant`))}</small>` +
+      spark + `<small>${esc(frTypo((now.length ? `${plural(now.length, "réponse", "réponses")} en 30 jours` : "") + (a.self ? (now.length ? ", d’après toi" : "d’après toi") : "")))}</small></li>`;
+  };
+  let h = `<div class="section"><h2>Bilan</h2><p class="sub">${esc(frTypo("Bonnes réponses des 30 derniers jours, comparées aux 30 d’avant ; les barres, semaine par semaine, sur huit semaines. L’écriture et l’oral : d’après ton propre jugement."))}</p>` +
+    `<ul class="bil-tiles">${PLAN_AREAS.filter(a => a.main).map(tile).join("")}</ul></div>`;
+  const mocks = state.hskLog.filter(e => e.k === "ex4" || e.k === "pap").slice(0, 5);
+  h += `<div class="section"><h2>Examens blancs</h2>` + (mocks.length ? `<ul class="hsk-log">${mocks.map(logRow).join("")}</ul>` : `<p class="explain">${esc(frTypo("Aucun encore : un examen blanc d’écoute et de lecture te dira d’où tu pars."))}</p>`) + `</div>`;
+  const rows = BIL_KS.map(k => { const s = ansOf(all, [k]); return { k, n: s.length, r: rateOf(s, PLAN_RATE) }; });
+  const known = rows.filter(x => x.n >= 3).sort((x, y) => x.r - y.r || y.n - x.n), few = rows.filter(x => x.n < 3);
+  h += `<div class="section"><h2>Par type de question</h2><p class="sub">${esc(frTypo(known.length ? `Du plus faible au plus fort, sur les ${PLAN_RATE} dernières réponses de chacun. Touche une ligne pour t’y entraîner.` : "Pas encore assez de réponses : trois au moins par type."))}</p>` +
+    (known.length ? `<ul class="hsk-parts hsk-menu bil-types">${known.map(x => { const P = HSK_PARTS[x.k], w = Math.round(100 * x.r);
+      return `<li><button type="button" class="hsk-part" data-part="${x.k}"${hskPool(x.k).length ? "" : " disabled"}><span class="m"><span class="mt"><b>${esc(P.nom)}</b><span class="pz" lang="zh-Hans">${P.zh}</span></span>` +
+        `<span class="bil-bar" aria-hidden="true"><i style="width:${w}%"></i></span></span><span class="r num">${pctOf(x.r)}<small>${esc(plural(Math.min(x.n, PLAN_RATE), "réponse", "réponses"))}</small></span></button></li>`; }).join("")}</ul>` : "") +
+    (few.length && known.length ? `<p class="explain">${esc(frTypo("Pas encore assez de réponses : " + few.map(x => HSK_PARTS[x.k].nom.toLowerCase()).join(" ; ") + "."))}</p>` : "") + `</div>`;
+  const per = new Map(), seen = hskSeen();         // the fiches: the last answer to each of their sentences
+  for (const [q, ok] of seen) {
+    const it = ["gq", "gs", "conf", "clf"].includes(qPart(q)) && HSK_BY.get(q), f = it && HSK_FICHES.get(it.g);
+    if (!f) continue;
+    const x = per.get(f.id) || per.set(f.id, { f, n: 0, ko: 0 }).get(f.id);
+    x.n++; if (!ok) x.ko++;
+  }
+  const bad = [...per.values()].filter(x => x.ko).sort((x, y) => y.ko / y.n - x.ko / x.n || y.ko - x.ko).slice(0, 8);
+  if (per.size) h += `<div class="section"><h2>Fiches à revoir</h2><p class="sub">${esc(frTypo(bad.length ? "Les règles de grammaire et les mots qui se confondent où tu te trompes le plus, d’après ta dernière réponse à chaque phrase." : "Aucune faute à ta dernière réponse de chaque phrase : rien à revoir."))}</p>` +
+    (bad.length ? `<ul class="hsk-parts">${bad.map(x => `<li><button type="button" class="hsk-part" data-fiche="${esc(x.f.id)}"><span class="m"><span class="pz" lang="zh-Hans">${esc(x.f.tag)}</span><b>${hskFr(x.f.nom)}</b><small>${esc(x.f.k === "gram" ? "Grammaire" : HSK_PARTS[x.f.k].nom)}</small></span><span class="r num">${x.ko}/${x.n}<small>ratées</small></span></button></li>`).join("")}</ul>` : "") + `</div>`;
+  return h;
+}
+function bilanSt() {                               // the Bilan in the sommaire: the right answers of the last 30 days
+  const s = ansOf(hskAnswers(dayStart(dayNum() - 29)), PLAN_KS), r = rateOf(s);
+  return r === null ? ["", "rien en 30 jours"] : [pctOf(r), "en 30 jours"];
+}
+
 /* the sommaire of each tab (HSK, Pratique), and its items, each alone on its page (hskAt) */
 const hskSum = (ks, seen) => ks.map(k => hskStats(k, undefined, seen)).reduce((a, S) => ({ n: a.n + S.n, done: a.done + S.done, good: a.good + S.good }), { n: 0, done: 0, good: 0 });
 const stOf = (a, n, what, none = "pas arrivées") => (n ? [`${a}/${n}`, what] : ["", none]);   // a status in the sommaire: [big, under]
@@ -8822,12 +9027,9 @@ const LISTS30 = () => (listsReady ? "listes 3.0 absentes" : "listes en chargemen
 const ficheSt = (ks, seen) => { const fs = [...HSK_FICHES.values()].filter(f => ks.includes(f.k)); return stOf(fs.filter(f => hskStats(f.k, f.id, seen).last).length, fs.length, "fiches faites"); };
 const hskPaused = k => { const r = state.hskRun; return !!r && !r.done && r.pause && r.kind === "exam" && hskExam(r.k) === hskExam(k); };   // a mock exam of kind k, paused
 const hskLogOf = side => state.hskLog.filter(e => (PRAC_PARTS.includes(e.k) ? "prac" : "hsk") === side);
-function hsk3When() {                              // the day of the HSK 3 exam, if it is to come
-  const today = dayNum(), exam = dayOfISO(state.settings.exam), left = exam !== null && exam >= today ? exam - today : null;
-  return left === null ? "" : left ? `Examen le ${longDate(exam)} : dans ${plural(left, "jour", "jours")}.` : "L’examen, c’est aujourd’hui !";
-}
 const HSK_ITEMS = {
   hsk: [
+    { id: "today", zh: "今天", nom: "Aujourd’hui", d: "Le plan du jour, jusqu’à l’examen", page: planHTML, st: planSt, hot: () => planToday().tasks.some(t => !t.done) },
     { id: "err", zh: "错题本", nom: "Carnet d’erreurs", d: "Les questions ratées reviennent", page: () => errHomeHTML(),
       st: () => { const N = errNow(); return N.due.length ? [N.due.length, "à revoir"] : ["", N.all.length ? "rien aujourd’hui" : "vide"]; }, hot: () => errNow().due.length > 0 },
     { id: "ex4", g: 4, zh: "听力 阅读", nom: "Écoute et lecture", d: "Questions 1 à 64, l’examen blanc", page: examHomeHTML,
@@ -8843,6 +9045,7 @@ const HSK_ITEMS = {
     { id: "fiches", g: 3, zh: "语序", nom: "Ordre des mots", d: "Une fiche par règle, ses phrases", page: fichesHTML, st: seen => ficheSt(["w1"], seen) },
     { id: "exam3", g: 3, zh: "模拟考试", nom: "Examen blanc", d: "Les trois parties à la suite", page: exam3HTML,
       st: () => { if (hskPaused("exam")) return ["", "examen en pause"]; const e = state.hskLog.find(x => x.k === "exam"), over = e ? papWritten(e) : []; return e ? [`${over.reduce((a, b) => a + b, 0)}/${100 * over.length}`, "la dernière fois"] : ["", "jamais passé"]; } },
+    { id: "bil", zh: "分析", nom: "Bilan", d: "Où tu en es, section par section", page: bilanHTML, st: bilanSt },
     { id: "log", zh: "成绩", nom: "Derniers résultats", page: () => logHTML("hsk"), st: () => logSt("hsk") },
   ],
   prac: [
@@ -8864,11 +9067,11 @@ function hskMenuHTML(side, seen) {
     return `<li><button type="button" class="hsk-part${I.hot && I.hot() ? " hot" : ""}" data-item="${I.id}"><span class="m"><span class="mt"><b>${esc(I.nom)}</b><span class="pz" lang="zh-Hans">${I.zh}</span></span>${I.d ? `<small>${esc(frTypo(I.d))}</small>` : ""}</span>` +
       `<span class="r num">${big}<small>${esc(frTypo(small))}</small></span></button></li>`;
   };
-  const list = f => `<ul class="hsk-parts hsk-menu">${its.filter(f).map(row).join("")}</ul>`, log = `<div class="section">${list(I => I.id === "log")}</div>`;
-  if (side === "prac") return `<div class="section"><p class="sub">${esc(frTypo("Lire, parler, écouter, écrire : pour le plaisir et pour la langue, en dehors des épreuves du HSK."))}</p>${list(I => I.id !== "log")}</div>` + log;
-  const when = hsk3When();
-  return `<div class="section">${list(I => I.id === "err")}</div><div class="section"><h2>HSK 4 (3.0)</h2>${list(I => I.g === 4)}</div>` +
-    `<div class="section"><h2>HSK 3 (2.0)</h2>${when ? `<p class="sub">${esc(frTypo(when))}</p>` : ""}${list(I => I.g === 3)}</div>` + log;
+  const list = f => `<ul class="hsk-parts hsk-menu">${its.filter(f).map(row).join("")}</ul>`;
+  if (side === "prac") return `<div class="section"><p class="sub">${esc(frTypo("Lire, parler, écouter, écrire : pour le plaisir et pour la langue, en dehors des épreuves du HSK."))}</p>${list(I => I.id !== "log")}</div><div class="section">${list(I => I.id === "log")}</div>`;
+  const when = examWhen();
+  return `<div class="section">${list(I => I.id === "today" || I.id === "err")}</div><div class="section"><h2>HSK 4 (3.0)</h2>${when ? `<p class="sub">${esc(frTypo(when))}</p>` : ""}${list(I => I.g === 4)}</div>` +
+    `<div class="section"><h2>HSK 3 (2.0)</h2>${list(I => I.g === 3)}</div><div class="section">${list(I => I.id === "bil" || I.id === "log")}</div>`;
 }
 function hsk3HTML(seen) {
   return `<div class="section"><h2>HSK 3 (2.0) : par partie</h2><p class="explain" style="margin:0 0 10px">${esc(frTypo(`Les questions du HSK 3, partie par partie, sauf celles à images (écoute, partie 1). L’écoute passe par la voix de l’appareil : une voix d’homme et une de femme quand il en a deux. ${HSK_PRACTICE} questions par série, chacune corrigée tout de suite ; celles que tu n’as pas encore faites d’abord.`))}</p><ul class="hsk-parts">` +
@@ -8882,16 +9085,17 @@ function fichesHTML(seen) {
     (fs.length ? `<ul class="hsk-parts">${fs.map(f => ficheRow(f, seen)).join("")}</ul><div class="btnrow"><button type="button" class="btn" data-part="w1">Toutes les règles mélangées</button></div>` : "") + `</div>`;
 }
 function exam3HTML() {
-  return `<div class="section"><h2>HSK 3 (2.0) : examen blanc</h2><p class="explain" style="margin-top:0">${esc(frTypo("Les trois parties à la suite. Écoute : 30 questions, chaque enregistrement deux fois, puis 8 secondes pour répondre. Lecture : 30 questions en 30 minutes. Écriture : 10 questions en 15 minutes. Chaque partie est notée sur 100 ; il faut 180 points sur 300 pour réussir. " + hsk3When()))}</p>` +
+  return `<div class="section"><h2>HSK 3 (2.0) : examen blanc</h2><p class="explain" style="margin-top:0">${esc(frTypo("Les trois parties à la suite. Écoute : 30 questions, chaque enregistrement deux fois, puis 8 secondes pour répondre. Lecture : 30 questions en 30 minutes. Écriture : 10 questions en 15 minutes. Chaque partie est notée sur 100 ; il faut 180 points sur 300 pour réussir."))}</p>` +
     hskExamBox("exam", "exam") + `</div>`;
 }
 function logHTML(side) {                           // the results of the tab's exercises, the latest first
   const L = hskLogOf(side).slice(0, 30);
-  return `<div class="section"><h2>Derniers résultats</h2>` + (!L.length ? `<p class="explain">${esc(frTypo(side === "prac" ? "Rien encore : chaque dictée et chaque conversation finie s’inscrit ici." : "Rien encore : chaque exercice fini s’inscrit ici."))}</p>` : `<ul class="hsk-log">${L.map(e => {
-    const M = HSK_EXAM[e.k] ? hskExam(e.k) : null, over = M ? papWritten(e) : [], sum = over.reduce((a, b) => a + b, 0), X = hskOf(e.g);
-    return `<li><b>${esc(M ? M.nom + (X ? " · " + X.nom.toLowerCase() : "") : HSK_PARTS[e.k].nom + (X && !X.tag ? " · " + X.nom : ""))}${X && X.tag ? ` <span class="zh" lang="zh-Hans">${esc(X.tag)}</span>` : ""}</b><span class="num">${M ? `${sum}/${100 * over.length}` : hskScore(e)}</span>` +
-      `<small>${esc(frTypo(whenText(e.at) + (M ? ` ; ${hskSecs(M).map((s, n) => (e.pts[n] === null ? "" : `${HSK_SECS[s].nom.toLowerCase()} ${e.pts[n]}`)).filter(Boolean).join(", ")}${M !== HSK_PARTS.ex4 && over.length === 3 && sum >= HSK_PASS ? " : réussi" : ""}` : "")))}</small></li>`;
-  }).join("")}</ul>`) + `</div>`;
+  return `<div class="section"><h2>Derniers résultats</h2>` + (!L.length ? `<p class="explain">${esc(frTypo(side === "prac" ? "Rien encore : chaque dictée et chaque conversation finie s’inscrit ici." : "Rien encore : chaque exercice fini s’inscrit ici."))}</p>` : `<ul class="hsk-log">${L.map(logRow).join("")}</ul>`) + `</div>`;
+}
+function logRow(e) {                               // a result: what was done, its score, when (a mock exam: each section's points)
+  const M = HSK_EXAM[e.k] ? hskExam(e.k) : null, over = M ? papWritten(e) : [], sum = over.reduce((a, b) => a + b, 0), X = hskOf(e.g);
+  return `<li><b>${esc(M ? M.nom + (X ? " · " + X.nom.toLowerCase() : "") : HSK_PARTS[e.k].nom + (X && !X.tag ? " · " + X.nom : ""))}${X && X.tag ? ` <span class="zh" lang="zh-Hans">${esc(X.tag)}</span>` : ""}</b><span class="num">${M ? `${sum}/${100 * over.length}` : hskScore(e)}</span>` +
+    `<small>${esc(frTypo(whenText(e.at) + (M ? ` ; ${hskSecs(M).map((s, n) => (e.pts[n] === null ? "" : `${HSK_SECS[s].nom.toLowerCase()} ${e.pts[n]}`)).filter(Boolean).join(", ")}${M !== HSK_PARTS.ex4 && over.length === 3 && sum >= HSK_PASS ? " : réussi" : ""}` : "")))}</small></li>`;
 }
 function renderHskHome() {
   // the sommaire of the tab shown, or its item (hskAt), with the way back
@@ -9684,6 +9888,7 @@ function bindHsk() {
     if (b.dataset.item) hskOpen(b.dataset.item);
     else if (b.dataset.menu !== undefined) hskOpen(null);
     else if (b.dataset.part) hskBegin("part", b.dataset.part, b.dataset.g);
+    else if (b.dataset.pa) planAct(b.dataset.pa);   // (not data-plan: the choice 1, 2, 3 of hskSeg("plan"))
     else if (b.dataset.trace !== undefined) traceTraits(b.closest(".trait"));
     else if (b.dataset.drill) drillOpen(b.dataset.drill);
     else if (b.dataset.fiche) hskFiche(b.dataset.fiche);
@@ -9698,7 +9903,10 @@ function bindHsk() {
     else if (hskMine(run) && !run.done && !run.pause && (b.dataset.a !== undefined || b.dataset.in !== undefined || b.dataset.out !== undefined)) hskAnswer(b);
   });
   $("#view-hsk").addEventListener("input", e => { if (e.target.id === "wri-txt") wriTyped(e.target); if (e.target.dataset.mark) papMark(e.target); });
-  $("#view-hsk").addEventListener("change", e => { if (e.target.id === "wri-file") wriPhoto(e.target.files && e.target.files[0]); });
+  $("#view-hsk").addEventListener("change", e => {
+    if (e.target.id === "wri-file") wriPhoto(e.target.files && e.target.files[0]);
+    if (e.target.id === "plan-exam") { state.settings.exam = e.target.value || ""; save(); renderHskHome(); const f = $("#plan-exam"); if (f) f.focus(); }   // (the same as Réglages › Examen)
+  });
   bindRead();
 }
 
