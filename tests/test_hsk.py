@@ -80,7 +80,7 @@ def no_overflow(page, label):
 
 
 # the items of the tab Pratique (the others: the tab HSK); the item of each part
-PRAC = {"lec", "dia", "tons", "dic"}
+PRAC = {"lec", "dia", "tons", "dic", "ecoute"}
 PART_ITEM = dict(**{k: "hsk3" for k in ("e2", "e3", "e4", "l1", "l2", "l3", "w1", "w2")}, hand="hand", dic="dic", dia="dia",
                  **{k: "gram" for k in ("gq", "gs", "gram")}, conf="mots", clf="mots",
                  **{k: "ex4" for k in ("t1", "t2", "t3", "t4", "r1", "r2", "r3", "r4", "r5")},
@@ -3024,11 +3024,12 @@ def menus(browser, errors):
     page.click('.tab[data-view="prac"]')
     page.wait_for_selector("#hsk-home [data-item]")
     ids = [b.get_attribute("data-item") for b in page.locator("#hsk-home [data-item]").all()]
-    check(ids == ["lec", "dia", "tons", "dic", "log"], "Pratique: five items", ids)
+    check(ids == ["lec", "dia", "tons", "dic", "ecoute", "log"], "Pratique: six items", ids)
     check(page.get_attribute('.tab[data-view="prac"]', "aria-current") == "page" and page.get_attribute('.tab[data-view="hsk"]', "aria-current") is None
           and page.get_attribute("#view-hsk", "aria-label") == "Pratique", "the tab Pratique")
     rows = {i: nb(page.inner_text('#hsk-home [data-item="%s"]' % i)) for i in ids}
-    check("lus" in rows["lec"] and "faites" in rows["dia"] and "aucune série" in rows["tons"] and "listes 3.0 absentes" in rows["dic"] and "aucun" in rows["log"],
+    check("lus" in rows["lec"] and "faites" in rows["dia"] and "aucune série" in rows["tons"] and "listes 3.0 absentes" in rows["dic"] and "rien à revoir" in rows["ecoute"]
+          and "aucun" in rows["log"],
           "each item says where it is", rows)
     no_overflow(page, "the sommaire of Pratique")
     shot(page, "pratique-sommaire")
@@ -3206,6 +3207,168 @@ def plan_bilan(browser, errors):
     httpd.shutdown()
 
 
+# the voices of a device with French ones too: a novelty voice first (not taken), then Thomas
+EC_VOICE = """
+window.__said = [];
+(() => {
+  const voices = [{ name: "Tingting", lang: "zh-CN" }, { name: "Eddy (français (France))", lang: "fr-FR" }, { name: "Thomas", lang: "fr-FR" }, { name: "Amélie", lang: "fr-CA" }];
+  const stub = { getVoices: () => voices, cancel() {}, addEventListener() {},
+    speak(u) { __said.push({ text: u.text, voice: u.voice && u.voice.name, lang: u.lang }); setTimeout(() => u.onend && u.onend(), 15); } };
+  Object.defineProperty(window, "speechSynthesis", { value: stub, configurable: true });
+  window.SpeechSynthesisUtterance = function (t) { this.text = t; };
+})();
+"""
+
+
+def listening(browser, errors):
+    """Pratique › Écoute en continu: the words to review, the new ones, those seen; each word said in Chinese and its sense in a
+    French voice, its example and the example's translation, as it is said shown on the page; the French first; without the
+    example; pause, the word before and after, the keyboard; paused by another tab, not by the app hidden; other words chosen
+    while it plays; the black screen left by a long press; the end said."""
+    site = fresh_copy("site-hsk-ecoute")
+    httpd, url = serve(site)
+    ctx, page = new_page(browser, errors)
+    ctx.add_init_script(EC_VOICE)
+    said = lambda: page.evaluate("() => __said.map(x => [x.text, x.lang, x.voice])")
+    st = lambda: page.evaluate("() => [ec.st, ec.i, ec.j]")
+    page.goto(url)
+    wait_ready(page)
+    print("Pratique: listening on the go")
+    cases = page.evaluate("""() => [ecFr('particule de détermination (我的书 = mon livre)'), ecFr('connaître (qqn), reconnaître'), ecFr('trop (太…了)'),
+        ecFr('fig. lumière ; adj. clair'), ecFr('ne… pas (action passée : 我没有去 = je n’y suis pas allé)'), ecFr('heure (三点 = 3 h) ; un peu ; point')]""")
+    check(cases == ["particule de détermination", "connaître (quelqu’un), reconnaître", "trop", "au figuré lumière; adjectif clair", "ne… pas",
+                    "heure; un peu; point"], "the French said without its Chinese, the abbreviations in full", cases)
+    check(page.evaluate("() => frVoice().name") == "Thomas", "a French voice of France, not a novelty one")
+
+    open_hsk(page, "ecoute")
+    home = nb(page.inner_text("#hsk-home"))
+    check("Aucun mot à revoir aujourd’hui" in home and page.is_disabled('#ec-btns [data-ec="go"]') and "Pas de voix française" not in home,
+          "nothing to review yet: « Écouter » off", home[:500])
+    page.click('#hsk-home [data-ecsrc="nouveaux"]')
+    check(page.is_enabled('#ec-btns [data-ec="go"]') and "20" in nb(page.inner_text('[data-ecsrc="nouveaux"]')), "the next 20 new words")
+    page.click('#hsk-home [data-ecsrc="revoir"]')
+    ids = page.evaluate("""() => { const t = dayNum(), L = lineOf(t).map(id => BYID.get(id)).filter(w => w.e && w.ef && senses(w.f).length).slice(0, 3);
+        L.forEach((w, n) => { state.cards[w.id] = { b: 1, d: t - 1, r: 1, t: t - 2 - n, s: t - 9, kn: 1 }; }); save(); renderHskHome(); return ecPool('revoir'); }""")
+    words = page.evaluate("(ids) => ids.map(id => { const w = BYID.get(id); return { zh: w.s || w.h, h: w.h, f: ecFr(senses(w.f).join(' ; ')), e: w.e, ef: ecFr(w.ef) }; })", ids)
+    check(len(ids) == 3 and "3" in nb(page.inner_text('[data-ecsrc="revoir"]')), "three words due", ids)
+
+    page.evaluate("() => { hsk.pace = 1; __said.length = 0; }")
+    page.click('#ec-btns [data-ec="go"]')
+    page.wait_for_function("() => __said.length === 1 && !ec.saying")
+    w = words[0]
+    check(said() == [[w["zh"], "zh-CN", "Tingting"]], "the word first, in Chinese", said())
+    check(page.locator("#ec-now .ec-w").count() == 1 and page.locator("#ec-now .ec-f, #ec-now .ec-e").count() == 0
+          and "Mot 1 sur 3" in nb(page.inner_text("#ec-now")), "shown as it is said: the word, not yet its sense", page.inner_text("#ec-now"))
+    page.click('#ec-btns [data-ec="toggle"]')
+    check(st()[0] == "pause" and nb(page.inner_text('#ec-btns [data-ec="toggle"]')) == "Reprendre"
+          and page.evaluate("() => document.activeElement.dataset.ec") == "toggle", "« Pause »: the focus stays on its button")
+    check(page.locator("#ec-now .ec-f, #ec-now .ec-e, #ec-now .ec-ef").count() == 3 and w["h"] in page.inner_text("#ec-now"), "paused: the whole word shown")
+    marks = page.evaluate("() => [...document.querySelectorAll('#ec-now .ec-e mark')].map(m => [m.closest('.zh') ? 'zh' : 'py', getComputedStyle(m).backgroundColor, getComputedStyle(m).textDecorationLine])")
+    check(len(marks) >= 2 and {m[0] for m in marks} == {"zh", "py"} and all(m[1] == "rgba(0, 0, 0, 0)" and "underline" in m[2] for m in marks),
+          "the word underlined in its example, as on the card", marks)
+    page.wait_for_timeout(300)
+    check(len(said()) == 1, "paused: nothing more said", said())
+    no_overflow(page, "the listening")
+    shot(page, "ecoute-pause")
+    low = page.evaluate(CONTRAST, ".ec-set .seg .num, .ec-ef, .ec-e .py, .ec-now .hsk-n")
+    check(low == [], "its texts readable in every theme", low)
+
+    page.evaluate("() => { hsk.pace = 0.01; }")
+    page.click('#ec-btns [data-ec="toggle"]')
+    page.wait_for_function("() => ec.st === 'end'")
+    want = [[w["zh"], "zh-CN", "Tingting"]] + [x for w in words for x in ([[w["f"], "fr-FR", "Thomas"], [w["e"], "zh-CN", "Tingting"], [w["ef"], "fr-FR", "Thomas"]]
+            if w is words[0] else [[w["zh"], "zh-CN", "Tingting"], [w["f"], "fr-FR", "Thomas"], [w["e"], "zh-CN", "Tingting"], [w["ef"], "fr-FR", "Thomas"]])]
+    check(said()[:-1] == want, "back where it was: its sense; each word, its sense in French, its example, its translation", said())
+    check(said()[-1] == ["Fin de l’écoute.", "fr-FR", "Thomas"], "the end said", said()[-1:])
+    check("Écoute finie : 3 mots" in nb(page.inner_text("#ec-now")) and page.locator('#ec-btns [data-ec="go"]').count() == 1, "the end: « Recommencer »")
+
+    print("Pratique: listening, the French first, without the example")
+    page.click('#hsk-home [data-ecfirst="fr"]')
+    page.click('#hsk-home [data-ecex="sans"]')
+    page.evaluate("() => { __said.length = 0; }")
+    page.click('#ec-btns [data-ec="go"]')
+    page.wait_for_function("() => ec.st === 'end'")
+    check(said()[:-1] == [x for w in words for x in [[w["f"], "fr-FR", "Thomas"], [w["zh"], "zh-CN", "Tingting"]]], "its sense, then the word; no example", said())
+
+    print("Pratique: listening, the word before and after, the keyboard")
+    page.evaluate("() => { hsk.pace = 1; __said.length = 0; }")
+    page.click('#ec-btns [data-ec="go"]')
+    page.wait_for_function("() => __said.length === 1 && !ec.saying")
+    check(page.locator("#ec-now .ec-f").count() == 1 and page.locator("#ec-now .ec-w").count() == 0, "the French first: the word hidden while you look for it")
+    page.click('#ec-btns [data-ec="next"]')
+    page.wait_for_function("() => __said.length === 2 && !ec.saying")
+    check(st()[:2] == ["play", 1] and said()[-1] == [words[1]["f"], "fr-FR", "Thomas"], "« Suivant »: the next word", said())
+    page.click('#ec-btns [data-ec="prev"]')
+    page.wait_for_function("() => __said.length === 3 && !ec.saying")
+    check(st()[:2] == ["play", 1] and said()[-1] == [words[1]["f"], "fr-FR", "Thomas"], "« Précédent » once it has begun: the same word again", said())
+    page.evaluate("() => document.activeElement.blur()")
+    page.keyboard.press(" ")
+    check(st()[0] == "pause", "Space: pause")
+    page.keyboard.press("ArrowLeft")
+    check(st()[:2] == ["pause", 0] and words[0]["h"] in page.inner_text("#ec-now"), "←: the word before, shown whole")
+    page.keyboard.press("ArrowRight")
+    page.keyboard.press("ArrowRight")
+    page.keyboard.press("ArrowRight")
+    check(st()[0] == "end", "→ after the last word: the end")
+    page.click('#ec-btns [data-ec="go"]')
+    page.wait_for_function("() => __said.length && !ec.saying && ec.i === 0")
+    page.evaluate("() => document.activeElement.blur()")
+    page.keyboard.press("ArrowRight")
+    check(st()[:2] == ["play", 1], "→ while it plays: the next word")
+
+    print("Pratique: listening, another tab, the app hidden")
+    page.click('.tab[data-view="study"]')
+    n = len(said())
+    page.wait_for_timeout(300)
+    check(st()[0] == "pause" and len(said()) == n, "another tab: paused, silent")
+    menu(page, "prac")
+    check("en pause" in nb(page.inner_text('#hsk-home [data-item="ecoute"]')), "the sommaire: paused")
+    open_hsk(page, "ecoute")
+    check(nb(page.inner_text('#ec-btns [data-ec="toggle"]')) == "Reprendre", "its page again: « Reprendre »")
+    page.evaluate("() => { hsk.pace = 0.01; }")
+    page.click('#ec-btns [data-ec="toggle"]')
+    page.evaluate("() => { Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true }); document.dispatchEvent(new Event('visibilitychange')); }")
+    n = len(said())
+    page.wait_for_function("(n) => __said.length > n + 1 || ec.st === 'end'", arg=n)
+    check(st()[0] in ("play", "end"), "the app hidden: the voice goes on", st())
+    page.evaluate("() => { Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true }); document.dispatchEvent(new Event('visibilitychange')); }")
+    page.click('#ec-btns [data-ec="stop"]')
+
+    print("Pratique: listening, other words while it plays, the black screen")
+    page.evaluate("() => { hsk.pace = 1; __said.length = 0; }")
+    page.click('#ec-btns [data-ec="go"]')
+    page.wait_for_function("() => __said.length === 1 && !ec.saying")
+    page.click('#hsk-home [data-ecsrc="vus"]')
+    page.wait_for_function("() => __said.length === 2")
+    check(st()[:2] == ["play", 0] and sorted(page.evaluate("() => ec.ids")) == sorted(ids) and page.evaluate("() => document.activeElement.dataset.ecsrc") == "vus",
+          "« Déjà vus » while it plays: those words, from the first", st())
+    page.click('#ec-btns [data-ec="black"]')
+    check(page.is_visible("#ec-black") and page.evaluate("() => document.activeElement.id") == "ec-black", "the black screen, over everything")
+    shot(page, "ecoute-ecran-noir")
+    page.mouse.click(195, 420)
+    page.wait_for_timeout(400)
+    check(page.is_visible("#ec-black") and "plus longtemps" in nb(page.inner_text("#ec-black")), "a touch: still black", page.inner_text("#ec-black"))
+    page.mouse.move(195, 420)
+    page.mouse.down()
+    page.wait_for_timeout(900)
+    check("Lâche" in nb(page.inner_text("#ec-black")), "held: « Lâche l’écran »")
+    page.mouse.up()
+    page.wait_for_selector("#ec-black", state="detached")
+    check(st()[0] == "play" and page.evaluate("() => document.activeElement.dataset.ec") == "black", "let go: back, the voice still on, the focus on « Écran noir »", st())
+    page.click('#ec-btns [data-ec="black"]')
+    page.keyboard.press("Escape")
+    check(page.locator("#ec-black").count() == 0, "Échap: back")
+    page.click('#ec-btns [data-ec="stop"]')
+    check(st()[0] == "" and page.locator('#ec-btns [data-ec="go"]').count() == 1, "« Arrêter »: « Écouter » again")
+    page.evaluate("() => { const r = document.documentElement; r.dataset.theme = 'dark'; r.dataset.mode = 'dark'; hsk.pace = 1; }")
+    page.click('#ec-btns [data-ec="go"]')
+    page.wait_for_function("() => __said.length && ec.j >= 1 && !ec.saying")
+    shot(page, "ecoute-sombre")
+    page.click('#ec-btns [data-ec="stop"]')
+    ctx.close()
+    httpd.shutdown()
+
+
 def main():
     site = fresh_copy("site-hsk")
     httpd, url = serve(site)
@@ -3220,6 +3383,7 @@ def main():
         speaking(p, errors)
         hearing(p, errors)
         aloud(p, errors)
+        listening(browser, errors)
         writing(browser, errors)
         grammar(browser, errors)
         words(browser, errors)

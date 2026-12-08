@@ -195,8 +195,8 @@ et télécharge une voix de bonne qualité.
   par partie, des fiches sur l’ordre des mots avec leurs phrases à remettre dans l’ordre, un examen blanc chronométré ; les
   **Bilan** section par section, les derniers résultats (section 5, « Les exercices HSK »).
 - **Pratique** : le reste, pour le plaisir et pour la langue : des **lectures** graduées et d’autres textes à lire avec le
-  dictionnaire, des **conversations** où tu réponds de vive voix, **Tes tons** (dix mots au micro ou à l’oreille), la **dictée** ;
-  ses derniers résultats.
+  dictionnaire, des **conversations** où tu réponds de vive voix, **Tes tons** (dix mots au micro ou à l’oreille), la **dictée**,
+  l’**écoute en continu** (tes mots et leurs phrases dits à voix haute, pour réviser en marchant) ; ses derniers résultats.
 - **Affichage** : le **thème** (Automatique, qui suit le mode clair ou sombre de l’appareil, Cahier, Papier blanc,
   Sépia, Contraste élevé, Tableau noir, Nuit ; un aperçu montre l’effet), la **taille du texte** (petit à très grand :
   listes, fiches, réglages et textes de la carte ; l’en-tête et le menu gardent la leur), la **liste des mots
@@ -812,6 +812,33 @@ de chaque syllabe, écrite avec chacun des tons, puis **Vérifier** montre le mo
 le premier compte juste, c’est ce que tu entends. À la fin, ton score et les paires de tons de la série
 (« 3e + 4e : 50 % ») ; sous les boutons, tes paires de tons les moins sûres, au micro et à l’oreille. Elles
 reviennent plus souvent dans les séries suivantes. Les résultats sont partagés entre tes appareils synchronisés.
+
+**Écoute en continu** (onglet Pratique) : pour réviser en marchant, l’appareil dans la poche, avec des écouteurs.
+La voix dit chaque mot en chinois, laisse un temps pour retrouver son sens, le dit en français (avec une voix
+française de l’appareil), puis la phrase d’exemple et sa traduction. Rien n’est noté : tes seaux ne bougent pas.
+Trois choix, gardés d’une fois sur l’autre :
+
+- **Quels mots** : **À revoir** (les mots ratés et ceux dont le jour est venu, dans l’ordre de la file), **Nouveaux**
+  (les 20 prochains mots de ton premier tour : tu les entends avant de les apprendre), **Déjà vus** (tous les mots
+  déjà vus de tes listes actives, au hasard). Le nombre de mots s’affiche à côté de chaque choix.
+- **D’abord** : **Le chinois** (le mot, un temps, son sens) ou **Le français** (le sens, un temps pour dire le mot
+  en chinois, puis le mot ; de même pour la phrase).
+- **La phrase d’exemple** : **Avec sa traduction** ou **Sans**.
+
+L’écran montre le mot au fur et à mesure qu’il est dit (tout le mot quand tu fais pause). **Pause** /
+**Reprendre**, **‹ Précédent** (pendant un mot : le même mot depuis le début), **Suivant ›**, **Arrêter** ; à
+l’ordinateur, Espace et les flèches gauche et droite. Changer de mots pendant l’écoute la reprend au début avec
+les nouveaux. Quitter la page, l’onglet, ou commencer un exercice la met en pause. Le français est dit sans les
+caractères chinois des définitions (« particule (我的书 = mon livre) » devient « particule ») et sans
+abréviations (« qqch » devient « quelque chose »).
+
+L’écran reste allumé tant que la voix parle. **Écran noir** l’assombrit entièrement et ignore les touches de la
+poche ; appuie longuement (un peu moins d’une seconde) pour revenir. **Écran verrouillé, ce n’est pas sûr** : ça n’a
+pas pu être essayé sur un iPhone, et Safari arrête souvent la voix d’une page quand l’écran se verrouille ou quand
+l’appli passe en arrière-plan. Si c’est le cas chez toi, utilise **Écran noir** plutôt que le bouton de
+verrouillage ; si la voix s’est arrêtée, elle reprend la phrase en cours quand tu reviens dans l’appli. Sans voix
+française sur l’appareil, la page le dit et le français passe par la voix par défaut : ajoute-en une dans les
+Réglages de l’iPhone › Accessibilité › Contenu énoncé › Voix › Français (Thomas ou Amélie, par exemple).
 
 **HSK 4 (3.0) : examen sur papier** : l’examen complet, comme le jour même. Tu écris sur du papier, l’appli fait passer
 l’épreuve :

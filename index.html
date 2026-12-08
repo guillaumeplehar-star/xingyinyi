@@ -254,7 +254,7 @@ main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .ex-zh{margin:0;align-self:stretch;font-family:var(--zh);font-size:var(--exfs,22px);line-height:1.45;white-space:nowrap;overflow:hidden}
 .ex-zh.wrap{white-space:normal}
 .ex-zh.sysfont{font-family:var(--zh-sys)}
-.ex-zh mark,.form-ex mark,.sound-ex mark,.ex-py mark{background:none;color:var(--pen);text-decoration-line:underline;text-decoration-thickness:2px;text-decoration-color:var(--pen);text-underline-offset:.22em}
+.ex-zh mark,.form-ex mark,.sound-ex mark,.ex-py mark,.ec-e mark{background:none;color:var(--pen);text-decoration-line:underline;text-decoration-thickness:2px;text-decoration-color:var(--pen);text-underline-offset:.22em}
 .ex-more{display:none;align-self:stretch}
 .ex.open .ex-more{display:flex;flex-direction:column;gap:1px}
 .ex-py{margin:0;font-size:calc(15px * var(--tz,1));line-height:1.35}
@@ -609,6 +609,34 @@ input[type=range]{width:120px;accent-color:var(--accent)}
 .drill-w .py{font-size:calc(19px * var(--tz,1))}
 .drill-w small{flex-basis:100%;color:var(--pencil);font-size:calc(14px * var(--tz,1))}
 .drill-score{font-size:calc(30px * var(--tz,1));font-weight:700;color:var(--ink);margin:4px 0 0}
+/* Pratique › Écoute en continu: the choices, the word as it is said (the line under way marked), and the black screen, black in
+   every theme (a phone in a pocket, its screen all but off; its texts at 6 : 1 and 5 : 1 on black) */
+.ec-set{margin:16px 0 0}
+.section .ec-set .sub{margin:0}
+.ec-set .seg{margin:6px 0 0}
+.ec-set .seg .num{margin-left:3px;color:var(--faint)}
+.ec-set .explain{margin:6px 0 0}
+.ec-player{margin:18px 0 0;padding:12px 14px;border:1.5px solid var(--rule);border-radius:14px;background:var(--page)}
+.ec-now > p{margin:0 0 6px;padding-left:10px;border-left:3px solid transparent}
+.ec-now > p.on{border-left-color:var(--accent)}
+.ec-now > .hsk-n{padding-left:0;border:0}
+.ec-w{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px}
+.ec-w .zh{font-size:calc(40px * var(--tz,1));line-height:1.25;color:var(--ink)}
+.ec-w .py{font-size:calc(20px * var(--tz,1))}
+.ec-f{font-size:calc(17px * var(--tz,1));line-height:1.4;color:var(--ink)}
+.ec-e .zh{display:block;font-size:calc(22px * var(--tz,1));line-height:1.5;color:var(--ink)}
+.ec-e .py{display:block;font-size:calc(14px * var(--tz,1));line-height:1.45;color:var(--pencil)}
+.ec-ef{font-size:calc(15px * var(--tz,1));line-height:1.45;color:var(--pencil)}
+.ec-end{font-size:calc(17px * var(--tz,1));font-weight:700;color:var(--ink)}
+.ec-player .btnrow{margin:8px 0 0}
+.ec-player .btn svg{width:18px;height:18px}
+.ec-black{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
+  padding:env(safe-area-inset-top) 24px env(safe-area-inset-bottom);background:#000;color:#8c8c8c;text-align:center;
+  touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.ec-black:focus{outline:none}
+.ec-bw{margin:0;font-family:var(--zh);font-size:calc(48px * var(--tz,1));color:#7a7a7a}
+.ec-bw.sysfont{font-family:var(--zh-sys)}
+.ec-bt{margin:0;max-width:22em;font-size:calc(15px * var(--tz,1));line-height:1.5}
 .drill-words .zh{font-weight:400}
 /* reading, parts 1 and 2: the answers lettered, a row of letters under each sentence (a letter goes to one only) */
 .hsk-bank{list-style:none;margin:0 0 6px;padding:10px 12px;border:1px solid var(--rule);border-radius:12px;background:var(--page);display:flex;flex-direction:column;gap:6px}
@@ -1581,7 +1609,7 @@ const SYLL = new Set(("chuang shuang zhuang biang chang cheng chong chuai chuan 
 const LEGACY = ["阿姨","啊","矮","爱好","安静","把","班","搬","办法","办公室","半","帮忙","包","饱","北方","被","鼻子","比较","比赛","笔记本","必须","变化","别人","冰箱","不但","而且","菜单","参加","草","层","差","超市","衬衫","成绩","城市","迟到","除了","船","春","词典","聪明","打扫","打算","带","担心","蛋糕","当然","地","灯","地方","地铁","地图","电梯","电子邮件","东","冬","动物","短","段","锻炼","多么","饿","耳朵","发","发烧","发现","方便","放","放心","分","附近","复习","干净","感冒","感兴趣","刚才","个子","根据","跟","更","公斤","公园","故事","刮风","关","关系","关心","关于","国家","过","过去","还是","害怕","黑板","后来","护照","花","画","坏","欢迎","还","环境","换","黄河","回答","会议","或者","几乎","机会","极","记得","季节","检查","简单","见面","健康","讲","教","角","脚","接","街道","节目","节日","结婚","结束","解决","借","经常","经过","经理","久","旧","句子","决定","可爱","渴","刻","客人","空调","口","哭","裤子","筷子","蓝","老","离开","礼物","历史","脸","练习","辆","聊天","了解","邻居","留学","楼","绿","马","马上","满意","帽子","米","面包","明白","拿","奶奶","南","难","难过","年级","年轻","鸟","努力","爬山","盘子","胖","皮鞋","啤酒","瓶子","其实","其他","奇怪","骑","起飞","起来","清楚","请假","秋","裙子","然后","热情","认为","认真","容易","如果","伞","上网","生气","声音","世界","试","瘦","叔叔","舒服","树","数学","刷牙","双","水平","司机","太阳","特别","疼","提高","体育","甜","条","同事","同意","头发","突然","图书馆","腿","完成","碗","万","忘记","为","为了","位","文化","西","习惯","洗手间","洗澡","夏","先","相信","香蕉","向","像","小心","校长","新闻","新鲜","信用卡","行李箱","熊猫","需要","选择","要求","爷爷","一般","一边","一定","一共","一会儿","一样","一直","以前","音乐","银行","饮料","应该","影响","用","游戏","有名","又","遇到","元","愿意","月亮","越","站","张","长","着急","照顾","照片","照相机","只","只有","才","中间","中文","终于","种","重要","周末","主要","注意","自己","自行车","总是","嘴","最后","最近","作业"];
 const IS_PWA = true;
 const XH = 0.5078;
-const BUILD = "8 décembre 2026 à 22 h 30";
+const BUILD = "8 décembre 2026 à 23 h 07";
 
 /* ---------- utilities ---------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -1774,6 +1802,7 @@ const DEFAULTS = { evalSize: 20, learnSize: 20, startFace: 0, autoAudio: true, r
   hskHear: false,                                  // HSK 4, speaking: each recording also sent to Whisper on the sync server (hearSend); each device its own
   hskDic: "main", hskDicLent: false,               // HSK 4, the dictation: written by hand (« main ») or in pinyin (« py »); said slower
   hskPlan: "2",                                    // HSK › Aujourd’hui: the exercises of a day, beside the words and the notebook (« 1 » to « 3 »)
+  hskEcoute: "revoir", hskEcFirst: "zh", hskEcPhrase: "avec",   // Pratique › Écoute en continu: which words (EC_SRC), the Chinese or the French first, the example or not
   listOrder: [],                                   // Réglages › Listes: the lists' ids in the order of the first pass (inOrder); [] = the files' order
   theme: "auto", textSize: "m", zhFont: "kai", grid: "tian", pinyinNum: false, tonePalette: "app", motion: "auto", compact: false };   // Affichage: LOOK
 let storageOK = true, migratedV1 = false, migratedSched = false;
@@ -1821,7 +1850,8 @@ function normalizeState(s) {
   st.settings.evalSize = Math.max(5, Math.min(100, Math.round(+st.settings.evalSize) || DEFAULTS.evalSize));
   st.settings.learnSize = Math.max(5, Math.min(50, Math.round(+st.settings.learnSize) || DEFAULTS.learnSize));
   for (const [k, a] of [["theme", LOOK.themes], ["zhFont", LOOK.zh], ["grid", LOOK.grid], ["tonePalette", LOOK.tones], ["motion", LOOK.motion],
-    ["hskWrite", ["main", "clavier"]], ["hskTalk", ["pas", "suite"]], ["hskPen", ["papier", "ecran"]], ["hskBook", ["papier", "ecran"]], ["hskGram", ["ordre", "trad"]], ["hskDic", ["main", "py"]], ["hskPlan", ["1", "2", "3"]]])
+    ["hskWrite", ["main", "clavier"]], ["hskTalk", ["pas", "suite"]], ["hskPen", ["papier", "ecran"]], ["hskBook", ["papier", "ecran"]], ["hskGram", ["ordre", "trad"]], ["hskDic", ["main", "py"]], ["hskPlan", ["1", "2", "3"]],
+    ["hskEcoute", ["revoir", "nouveaux", "vus"]], ["hskEcFirst", ["zh", "fr"]], ["hskEcPhrase", ["avec", "sans"]]])
     if (!a.includes(st.settings[k])) st.settings[k] = DEFAULTS[k];
   if (!(st.settings.textSize in LOOK.text)) st.settings.textSize = DEFAULTS.textSize;
   for (const k of ["pinyinNum", "compact", "hskDicLent"]) st.settings[k] = !!st.settings[k];
@@ -6483,7 +6513,7 @@ function hskResume() {
 function hskSaved() { clearTimeout(hsk.typed); hsk.typed = 0; state.hskRun.at = Date.now(); save(true); }   // (a text typed, waiting: saved with it)
 const hskKeepSoon = () => { clearTimeout(hsk.typed); hsk.typed = setTimeout(hskKeep, 800); };   // a text typed, a drawing: saved 800 ms after the last change
 function hskKeep() { if (!hsk.typed) return; clearTimeout(hsk.typed); hsk.typed = 0; if (state.hskRun && !state.hskRun.done) hskSaved(); }   // ... or now
-function hskQuiet() { hsk.tok++; hsk.more = null; clearTimeout(hsk.timer); clearInterval(hsk.clock); hsk.clock = 0; hskSilence(); oralStop(); wriStop(); alQuiet(); }
+function hskQuiet() { hsk.tok++; hsk.more = null; clearTimeout(hsk.timer); clearInterval(hsk.clock); hsk.clock = 0; hskSilence(); oralStop(); wriStop(); alQuiet(); ecPause(); }
 function hskGo(d) {
   const run = state.hskRun, j = run.i + d;
   if (!wriMock(run)) run.shown = false;            // (the model of the page left)
@@ -7867,7 +7897,7 @@ function hskPartRow(k, seen, sub = S => (S.n ? `${S.good} sur ${S.n} réussis` :
   return `<li><button type="button" class="hsk-part" data-part="${k}"${S.n ? "" : " disabled"}><span class="m"><span class="pz" lang="zh-Hans">${P.zh}</span><b>${esc(P.nom)}</b><small>${esc(frTypo(P.d))}</small></span>` +
     `<span class="r num">${hskScore(S.last)}<small>${sub(S)}</small></span></button></li>`;
 }
-const HSK_SEG = { talk: "hskTalk", gram: "hskGram", pen: "hskPen", hskw: "hskWrite", dic: "hskDic", plan: "hskPlan" };   // the choices of the home: data-key → its setting
+const HSK_SEG = { talk: "hskTalk", gram: "hskGram", pen: "hskPen", hskw: "hskWrite", dic: "hskDic", plan: "hskPlan", ecsrc: "hskEcoute", ecfirst: "hskEcFirst", ecex: "hskEcPhrase" };   // the choices of the home: data-key → its setting
 const hskSeg = (key, opts, val) => `<div class="seg opt" role="radiogroup" aria-labelledby="lbl-${key}">${opts.map(([v, t]) => `<button type="button" role="radio" data-${key}="${v}" aria-checked="${val === v}">${t}</button>`).join("")}</div>`;   // (its label: #lbl-key)
 function oralHomeHTML(seen) {
   return `<div class="section"><h2>HSK 4 (3.0) : oral</h2><p class="explain" style="margin:0 0 10px">${esc(frTypo("Tu parles, l’appli t’enregistre, puis tu te réécoutes à côté d’un modèle et tu juges toi-même. " + (state.settings.hskHear && syncOn()
@@ -8051,18 +8081,19 @@ function wriCheck(p, it, s) {                      // [["ok" | "ko" | "info", te
 /* the course of a page */
 function wriForget() { for (const x of wri.photos.values()) URL.revokeObjectURL(x.url); wri.photos = new Map(); }
 function wriStop() { clearInterval(wri.tick); wriAwake(false); }
-async function wriAwake(on) {                      // the screen stays on while the learner writes on paper (WRI_AWAKE at most)
-  on = on && (papLive() || Date.now() - wri.t0 < WRI_AWAKE);
-  if (on && wri.lock && !wri.lock.released) return;
-  const ask = ++wri.ask, old = wri.lock;
-  wri.lock = null;
+async function awake(o, on) {                      // the screen kept on (o.lock) or let go; o.ask: the last request
+  if (on && o.lock && !o.lock.released) return;
+  const ask = ++o.ask, old = o.lock;
+  o.lock = null;
   if (old) old.release().catch(() => {});
   if (!on || !navigator.wakeLock) return;
   try {
     const l = await navigator.wakeLock.request("screen");
-    if (ask === wri.ask) wri.lock = l; else l.release().catch(() => {});   // (asked for again, or given up, meanwhile)
+    if (ask === o.ask) o.lock = l; else l.release().catch(() => {});   // (asked for again, or given up, meanwhile)
   } catch (e) {}
 }
+// the screen stays on while the learner writes on paper (WRI_AWAKE at most)
+function wriAwake(on) { return awake(wri, on && (papLive() || Date.now() - wri.t0 < WRI_AWAKE)); }
 function wriOpen(run) {                            // a page opens (back from another view: the same one goes on)
   const at = run.start + "." + run.i + (run.shown ? "+" : "");
   if (wri.at !== at) Object.assign(wri, { at, t0: Date.now(), help: "", grid: false });
@@ -8556,6 +8587,251 @@ function dicHomeHTML(seen) {
       `<ul class="hsk-parts" style="margin-top:12px">${[...DICS].map(row).join("")}</ul>` + mixBtn("dic", hskStats("dic", undefined, seen), "Tous les niveaux")) + `</div>`;
 }
 
+/* ---------- listening on the go (Pratique › Écoute en continu) ----------
+   The voice says the words of the active lists one after the other: the word (w.s, else w.h), a moment to find its sense, its
+   senses in French (ecFr), then its example (e) and the example's translation (ef); or the French first, a moment to say the word,
+   then the word (settings.hskEcFirst; hskEcPhrase: with the example or not). Which words (settings.hskEcoute, ecPool): « revoir »
+   the words missed and due today, in the order of the line; « nouveaux » the next EC_NEW words of the first pass; « vus » every word
+   seen, at random. Nothing graded: the buckets do not move. In memory (ec): st ("" not started, play, pause, end), ids, i the word, j
+   its step (ec.S, built as the word begins: a choice changed applies from the next word), tok (a step replaced no longer acts),
+   saying (a line under way). Bound to its page: leaving it (hskQuiet: another item, the other tab, an exercise) pauses it; the app
+   hidden does not (the system may let the voice go on, the screen locked: not sure on an iPhone; back in the app, ecWake). While it
+   plays the screen stays on (awake), and a black screen (ecBlack), the same in every theme, ignores the touches of a pocket. */
+const EC_GAP = 2500, EC_STEP = 700, EC_NEXT = 1500, EC_NEW = 20, EC_HOLD = 700;   // pauses (ms, × hsk.pace); new words; the long press
+const ec = { st: "", ids: [], i: 0, j: 0, S: null, tok: 0, timer: 0, u: null, saying: false, lock: null, ask: 0 };
+const EC_SRC = {                                   // the words: [its name, the status in the sommaire, the same when none, none, what it is]
+  revoir: ["À revoir", "à revoir", "rien à revoir", "Aucun mot à revoir aujourd’hui.", "Les mots ratés et ceux dont le jour est venu, dans l’ordre de la file."],
+  nouveaux: ["Nouveaux", "nouveaux", "plus de nouveaux", "Plus de nouveaux mots : ton premier tour est fini.", `Les ${EC_NEW} prochains mots de ton premier tour : tu les entends avant de les apprendre.`],
+  vus: ["Déjà vus", "vus", "aucun mot vu", "Aucun mot vu pour l’instant.", "Tous les mots déjà vus de tes listes actives, au hasard."],
+};
+const ecHere = () => current === "hsk" && hskSide === "prac" && hskAt.prac === "ecoute";
+const ecSeen = () => DECK.filter(w => onLine(w) && seen(w.id)).map(w => w.id);
+function ecPool(src) {                             // the words of a listening, in their order
+  if (!listsReady) return [];
+  if (src === "vus") return shuffle(ecSeen());
+  const line = lineOf(dayNum());
+  return src === "nouveaux" ? line.filter(id => inPass(id)).slice(0, EC_NEW) : line.filter(id => !inPass(id));
+}
+const ecCount = src => (!listsReady ? 0 : src === "vus" ? ecSeen().length : ecPool(src).length);
+const EC_ABBR = [[/\bqqch\b/g, "quelque chose"], [/\bqqn\b/g, "quelqu’un"], [/\bfig\./g, "au figuré"], [/\badj\./g, "adjectif"], [/\badv\./g, "adverbe"],
+  [/\bfam\./g, "familier"], [/\blitt\./g, "littéraire"], [/\blit\./g, "littéralement"], [/\bclassif\./g, "classificateur"], [/\babrév\./g, "abréviation"],
+  [/\bconj\./g, "conjonction"], [/\bprép\./g, "préposition"], [/\binterj\./g, "interjection"]];
+function ecFr(s) {
+  // a French text as the voice says it: without its Chinese (a bracket that holds some: all of it), the abbreviations in full
+  let t = String(s || ""), was;
+  do { was = t; t = t.replace(/[(（][^()（）]*[㐀-鿿][^()（）]*[)）]/g, ""); } while (t !== was);
+  t = t.replace(/[㐀-鿿～][㐀-鿿～、，。！？：；“”]*/g, " ");
+  for (const [re, x] of EC_ABBR) t = t.replace(re, x);
+  return t.replace(/[(（]\s*[)）]/g, "").replace(/\s+/g, " ").replace(/\s+([,;.])/g, "$1").replace(/[,;]\s*(?=[,;]|$)/g, "").replace(/^[\s,;:=]+/, "").trim();
+}
+function ecSteps(w) {
+  // what is said of a word, in its order: [1 French or 0 Chinese, the text, its part (w, f, e, ef), the pause after]
+  const f = ecFr(senses(w.f).join(" ; ")), zh = w.s || w.h, ex = state.settings.hskEcPhrase === "avec" && w.e, ef = ex && w.ef ? ecFr(w.ef) : "";
+  const fr = state.settings.hskEcFirst === "fr" && f;
+  const S = fr ? [[1, f, "f", EC_GAP], [0, zh, "w", EC_STEP]] : [[0, zh, "w", f ? EC_GAP : EC_STEP], ...(f ? [[1, f, "f", EC_STEP]] : [])];
+  if (ex) S.push(...(fr && ef ? [[1, ef, "ef", EC_GAP], [0, w.e, "e", EC_STEP]] : [[0, w.e, "e", EC_STEP], ...(ef ? [[1, ef, "ef", EC_STEP]] : [])]));
+  S[S.length - 1][3] = EC_NEXT;
+  return S;
+}
+const ELOQ = /\b(eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|jacques)\b/i;   // the novelty voices of the systems: not these
+function frVoice() {                               // a French voice: the device's own first (a French device), else one of France
+  let vs = [];
+  try { vs = speechSynthesis.getVoices().filter(v => /^fr/i.test(v.lang)); } catch (e) {}
+  const good = vs.filter(v => !ELOQ.test(v.name)), fr = a => a.find(v => /^fr[-_]FR/i.test(v.lang));
+  return good.find(v => v.default) || fr(good) || good[0] || vs[0] || null;
+}
+function ecSay(text, fr, done) {                   // a line in its voice, then done() (an end never announced: after a while)
+  let over = false, guard = 0;
+  const end = () => { if (over) return; over = true; clearTimeout(guard); done(); };
+  try {
+    const u = new SpeechSynthesisUtterance(text), v = fr ? frVoice() : tts.voice;
+    u.lang = fr ? "fr-FR" : "zh-CN"; u.rate = fr ? 1 : state.settings.rate;
+    if (v) u.voice = v;
+    u.onend = u.onerror = end;
+    ec.u = u;                                      // (Safari loses the end of an utterance no longer referenced)
+    guard = setTimeout(end, 4000 + text.length * (fr ? 150 : 500) / u.rate);
+    speechSynthesis.speak(u);
+  } catch (e) { end(); }
+}
+function ecPlay() {                                // the steps, from where the listening is (a line cut: said again)
+  const tok = ++ec.tok;
+  clearTimeout(ec.timer); hskSilence();
+  const step = () => {
+    if (tok !== ec.tok) return;
+    if (ec.S && ec.j >= ec.S.length) Object.assign(ec, { i: ec.i + 1, j: 0, S: null });
+    if (ec.i >= ec.ids.length) { ecEnd(); return; }
+    const w = BYID.get(ec.ids[ec.i]);
+    if (!w) { Object.assign(ec, { i: ec.i + 1, j: 0, S: null }); step(); return; }   // (gone from the lists meanwhile)
+    if (!ec.S) ec.S = ecSteps(w);
+    const [fr, text, , after] = ec.S[ec.j];
+    ec.saying = true; ecPaint();
+    ecSay(text, fr, () => {
+      if (tok !== ec.tok) return;
+      ec.saying = false; ec.j++;
+      ec.timer = setTimeout(step, after * hsk.pace);
+    });
+  };
+  step();
+}
+function ecStart() {
+  const ids = ecPool(state.settings.hskEcoute);
+  if (!ids.length || !tts.ok) return;
+  Object.assign(ec, { st: "play", ids, i: 0, j: 0, S: null });
+  ecAwake(true); ecPlay();
+}
+function ecHalt() { ec.tok++; ec.saying = false; clearTimeout(ec.timer); hskSilence(); ecAwake(false); }
+function ecPause() {                               // (hskQuiet: the page left)
+  if (ec.st !== "play") return;
+  ec.st = "pause"; ecHalt(); ecPaint();
+}
+function ecResume() { if (ec.st !== "pause") return; ec.st = "play"; ecAwake(true); ecPlay(); }
+function ecStop() {                                // back to « Écouter »
+  if (ec.st === "play") ecHalt();
+  Object.assign(ec, { st: "", ids: [], i: 0, j: 0, S: null });
+  ecBlack(false); ecPaint();
+}
+function ecEnd() {                                 // the last word said: the end said too
+  ec.st = "end"; ecHalt(); ec.S = null;
+  const tok = ec.tok;
+  ecSay("Fin de l’écoute.", 1, () => { if (tok === ec.tok) ec.u = null; });
+  ecPaint();
+}
+function ecMove(d) {
+  // the word after; the word before (while it plays, the same word again if it has begun)
+  if (ec.st !== "play" && ec.st !== "pause") return;
+  if (d < 0 && ec.st === "play" && ec.S && ec.j > 0 && ec.j < ec.S.length) ec.j = 0;
+  else Object.assign(ec, { i: Math.max(0, ec.i + d), j: 0 });
+  ec.S = null;
+  if (ec.st === "play") ecPlay();
+  else if (ec.i >= ec.ids.length) ecEnd();
+  else ecPaint();
+}
+function ecSrc() {                                 // other words chosen: a listening under way starts again with them
+  const was = ec.st;
+  ecStop();
+  if (was === "play") ecStart();
+}
+function ecAct(a) {
+  if (a === "go") ecStart();
+  else if (a === "toggle") { if (ec.st === "play") ecPause(); else ecResume(); }
+  else if (a === "prev" || a === "next") ecMove(a === "next" ? 1 : -1);
+  else if (a === "stop") ecStop();
+  else if (a === "black") ecBlack(true);
+}
+function ecKey(e) {                                // on its page, nothing focused: Space pause or play, ← → the word before or after
+  if (!ecHere() || (ec.st !== "play" && ec.st !== "pause") || !$("#sheet").hidden || $("#ec-black") || e.ctrlKey || e.metaKey || e.altKey) return false;
+  const t = e.target, free = !t || t === document.body || t === $("#main");
+  if (!free || ![" ", "ArrowLeft", "ArrowRight"].includes(e.key)) return false;
+  e.preventDefault();
+  ecAct(e.key === " " ? "toggle" : e.key === "ArrowRight" ? "next" : "prev");
+  return true;
+}
+function ecAwake(on) { return awake(ec, on); }
+function ecWake() {                                // back in the app: the screen kept on again; a voice stuck by the sleep, its line again
+  if (ec.st !== "play" || !ecHere()) return;
+  ecAwake(true);
+  try { if (speechSynthesis.paused) speechSynthesis.resume(); } catch (e) {}
+  const tok = ec.tok;
+  setTimeout(() => {
+    let busy = true;
+    try { busy = speechSynthesis.speaking || speechSynthesis.pending; } catch (e) {}
+    if (tok === ec.tok && ec.st === "play" && ec.saying && !busy) ecPlay();
+  }, 1000);
+}
+
+/* what is shown: the word as it is said (all of it when paused), the buttons, the black screen */
+function ecNowHTML() {
+  if (!ec.st) return "";
+  if (ec.st === "end") return `<p class="ec-end">${esc(frTypo(`Écoute finie : ${plural(ec.ids.length, "mot", "mots")}.`))}</p>`;
+  const w = BYID.get(ec.ids[ec.i]);
+  if (!w) return "";
+  const S = ec.S || ecSteps(w), all = ec.st !== "play" || ec.j >= S.length, on = ec.st === "play" && ec.saying && S[ec.j] ? S[ec.j][2] : "";
+  const has = new Set(S.filter((x, n) => all || n <= ec.j).map(x => x[2])), tc = state.settings.toneColors ? " tones" : "", cls = (k, c) => `${c}${k === on ? " on" : ""}`;
+  return `<p class="hsk-n">Mot ${ec.i + 1} sur ${ec.ids.length}</p>` +
+    (has.has("w") ? `<p class="${cls("w", "ec-w" + tc)}"><span class="zh${covered(w.h) ? "" : " sysfont"}" lang="zh-Hans">${esc(w.h)}</span><span class="py">${pinyinHTML(w.p)}</span></p>` : "") +
+    (has.has("f") ? `<p class="${cls("f", "ec-f")}">${zhWrap(senses(w.f).join(" ; "))}</p>` : "") +
+    (has.has("e") ? `<p class="${cls("e", "ec-e" + tc)}"><span class="zh${covered(w.e) ? "" : " sysfont"}" lang="zh-Hans">${markHead(w.e, w.h)}</span>${w.ep ? `<span class="py">${markPinyin(w.ep, w.p, w.e, w.h)}</span>` : ""}</p>` : "") +
+    (has.has("ef") ? `<p class="${cls("ef", "ec-ef")}">${esc(frTypo(w.ef))}</p>` : "");
+}
+function ecBtnsHTML() {
+  const go = t => `<button type="button" class="btn primary" data-ec="go"${ecCount(state.settings.hskEcoute) ? "" : " disabled"}>${SPEAKER}${t}</button>`;
+  if (!ec.st) return go("Écouter");
+  if (ec.st === "end") return go("Recommencer") + `<button type="button" class="btn" data-ec="stop">Fermer</button>`;
+  return `<button type="button" class="btn" data-ec="prev"${ec.i || ec.j ? "" : " disabled"}>‹ Précédent</button>` +
+    `<button type="button" class="btn primary" data-ec="toggle">${ec.st === "play" ? "Pause" : "Reprendre"}</button>` +
+    `<button type="button" class="btn" data-ec="next">Suivant ›</button>` +
+    `<button type="button" class="btn" data-ec="black">Écran noir</button><button type="button" class="btn" data-ec="stop">Arrêter</button>`;
+}
+function ecPaint() {
+  const now = $("#ec-now"), btns = $("#ec-btns");
+  if (now) now.innerHTML = ecNowHTML();
+  if (btns) {                                      // (the buttons drawn again only when they change: the focus stays on its button)
+    const h = ecBtnsHTML();
+    if (btns.ecH !== h) {
+      const f = document.activeElement, a = f && btns.contains(f) ? f.dataset.ec : "";
+      btns.innerHTML = h; btns.ecH = h;
+      const g = a && ($(`#ec-btns [data-ec="${a}"]:not(:disabled)`) || $("#ec-btns [data-ec]:not(:disabled)"));
+      if (g) g.focus();
+    }
+  }
+  ecBlackPaint();
+}
+function ecHomeHTML() {
+  const set = state.settings, src = set.hskEcoute, N = {};
+  if (!tts.ok) return `<div class="section"><h2>Écoute en continu</h2><p class="explain">${esc(frTypo("Pas de voix sur cet appareil : l’écoute ne peut pas passer ici."))}</p></div>`;
+  for (const k in EC_SRC) N[k] = ecCount(k);
+  let vs = [];
+  try { vs = speechSynthesis.getVoices(); } catch (e) {}
+  const noFr = vs.length && !vs.some(v => /^fr/i.test(v.lang)) ? " Pas de voix française sur cet appareil : le français passe par sa voix par défaut." : "";
+  return `<div class="section"><h2>Écoute en continu</h2><p class="explain" style="margin:0 0 4px">${esc(frTypo("La voix dit chaque mot, puis son sens en français, sa phrase d’exemple et sa traduction : de quoi réviser en marchant, l’appareil dans la poche. Rien n’est noté : tes seaux ne bougent pas."))}</p>` +
+    `<div class="ec-set"><p class="sub" id="lbl-ecsrc">Quels mots</p>${hskSeg("ecsrc", Object.entries(EC_SRC).map(([k, x]) => [k, `${x[0]} <span class="num">${N[k]}</span>`]), src)}` +
+    `<p class="explain">${esc(frTypo(!listsReady ? "Les listes se chargent…" : N[src] ? EC_SRC[src][4] : EC_SRC[src][3]))}</p></div>` +
+    `<div class="ec-set"><p class="sub" id="lbl-ecfirst">D’abord</p>${hskSeg("ecfirst", [["zh", "Le chinois"], ["fr", "Le français"]], set.hskEcFirst)}` +
+    `<p class="explain">${esc(frTypo(set.hskEcFirst === "fr" ? "Le sens, un temps pour dire le mot en chinois, puis le mot." : "Le mot, un temps pour retrouver son sens, puis le sens."))}</p></div>` +
+    `<div class="ec-set"><p class="sub" id="lbl-ecex">La phrase d’exemple</p>${hskSeg("ecex", [["avec", "Avec sa traduction"], ["sans", "Sans"]], set.hskEcPhrase)}</div>` +
+    `<div class="ec-player"><div id="ec-now" class="ec-now">${ecNowHTML()}</div><div id="ec-btns" class="btnrow">${ecBtnsHTML()}</div></div>` +
+    `<p class="explain">${esc(frTypo("L’écran reste allumé tant que la voix parle ; « Écran noir » l’assombrit et ignore les touches de la poche (appuie longuement pour revenir). Écran verrouillé, l’appareil peut arrêter la voix : elle reprend quand tu reviens dans l’appli. Au clavier : Espace, flèches gauche et droite." + noFr))}</p></div>`;
+}
+function ecBlack(on) {
+  // the black screen: the voice goes on, a touch does nothing; held EC_HOLD, then let go (or Échap, Entrée, Espace): back
+  let el = $("#ec-black");
+  if (!on) {
+    if (!el) return;
+    el.remove();
+    const b = $('#ec-btns [data-ec="black"]') || $("#ec-btns [data-ec]");
+    if (b) b.focus();
+    return;
+  }
+  if (el) return;
+  el = document.createElement("div");
+  Object.assign(el, { id: "ec-black", className: "ec-black", tabIndex: -1 });
+  el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Écran noir");
+  let t = 0, ready = false;
+  const say = x => { const p = $(".ec-bt", el); if (p) p.textContent = frTypo(x); };
+  el.addEventListener("pointerdown", e => {
+    e.preventDefault(); clearTimeout(t); ready = false; say("Continue d’appuyer…");
+    t = setTimeout(() => { ready = true; say("Lâche l’écran."); }, EC_HOLD);
+  });
+  const up = () => {
+    clearTimeout(t);
+    if (ready) setTimeout(() => ecBlack(false), 350);   // (gone after the click of this touch, which stays on the black screen)
+    else say("Appuie plus longtemps pour revenir.");
+    ready = false;
+  };
+  el.addEventListener("pointerup", up);
+  el.addEventListener("pointercancel", () => { clearTimeout(t); ready = false; ecBlackPaint(); });
+  el.addEventListener("contextmenu", e => e.preventDefault());
+  el.addEventListener("keydown", e => { if (["Escape", "Enter", " "].includes(e.key)) { e.preventDefault(); e.stopPropagation(); ecBlack(false); } else if (e.key === "Tab") e.preventDefault(); });
+  document.body.appendChild(el);
+  ecBlackPaint(); el.focus();
+}
+function ecBlackPaint() {
+  const el = $("#ec-black"), w = el && ec.st !== "end" ? BYID.get(ec.ids[ec.i]) : null;
+  if (!el) return;
+  el.innerHTML = (w ? `<p class="ec-bw${covered(w.h) ? "" : " sysfont"}" lang="zh-Hans">${esc(w.h)}</p>` : "") +
+    `<p class="ec-bt">${esc(frTypo((ec.st === "play" ? "Écoute en cours" : ec.st === "end" ? "Écoute finie" : "Écoute en pause") + ". Appuie longuement pour revenir."))}</p>`;
+}
+
 /* ---------- the exam on paper (HSK 4, 3.0) ----------
    A paper (HSK.sujet: its exercises, part by part, always the same) is done as on the day: the questions printed (papBook; or on the
    screen, settings.hskBook), the answers written on a sheet (papPrint), the app the invigilator. Its phases (run.ph, PAP): the
@@ -8845,7 +9121,7 @@ function renderHsk(fresh) {
   const run = state.hskRun, home = !hskMine(run) || run.pause;   // (the exercise of the other tab: not here)
   if (readOn(home, fresh)) return;                 // the reader (Lectures, in Pratique), in the place of the home
   $("#hsk-home").hidden = !home; $("#hsk-run").hidden = home;
-  if (home) hskQuiet();
+  if (home && !(ecHere() && ec.st === "play")) hskQuiet();   // (the listening's own page drawn again: it goes on)
   if (!HSK) {
     const box = home ? $("#hsk-home") : $("#hsk-page");
     box.innerHTML = `<div class="section"><p class="explain">Chargement des exercices…</p></div>`;
@@ -9089,6 +9365,9 @@ const HSK_ITEMS = {
     { id: "tons", zh: "声调", nom: "Tes tons", d: "Dix mots, au micro ou à l’oreille", page: toneHomeHTML,
       st: () => { const n = state.toneLog.length; return n ? [n, n > 1 ? "séries" : "série"] : ["", "aucune série"]; } },
     { id: "dic", zh: "听写", nom: "Dictée", d: "La voix dit une phrase, tu l’écris", page: dicHomeHTML, st: seen => (S => stOf(S.good, S.n, "réussies", tts.ok ? LISTS30() : "pas de voix"))(hskStats("dic", undefined, seen)) },
+    { id: "ecoute", zh: "边走边听", nom: "Écoute en continu", d: "Tes mots et leurs phrases, pour réviser en marchant", page: ecHomeHTML,
+      st: () => { if (ec.st === "play" || ec.st === "pause") return ["", ec.st === "play" ? "en cours" : "en pause"]; if (!tts.ok) return ["", "pas de voix"]; if (!listsReady) return ["", "listes en chargement"];
+        const X = EC_SRC[state.settings.hskEcoute], n = ecCount(state.settings.hskEcoute); return n ? [n, X[1]] : ["", X[2]]; } },
     { id: "log", zh: "成绩", nom: "Derniers résultats", page: () => logHTML("prac"), st: () => logSt("prac") },
   ],
 };
@@ -10109,6 +10388,7 @@ function hskAct(a, b) {
 function hskKey(e) {
   // Entrée: the next question (or Vérifier); A, B, C (or 1, 2, 3): an answer of the page
   const run = state.hskRun;
+  if (ecKey(e)) return;
   if (papLive(true)) { papKey(e); return; }
   if (!run || run.pause || run.done || !hskMine(run) || !$("#sheet").hidden || e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || "")) return;
   if (e.key === "Enter") {
@@ -10137,9 +10417,12 @@ function bindHsk() {
     else if (b.dataset.drill) drillOpen(b.dataset.drill);
     else if (b.dataset.fiche) hskFiche(b.dataset.fiche);
     else if (b.dataset.suj) papSheet(b.dataset.suj);
+    else if (b.dataset.ec) ecAct(b.dataset.ec);
     else if (Object.keys(HSK_SEG).some(k => b.dataset[k])) {   // a choice of the home (hskSeg): the focus stays on it
-      const k = Object.keys(HSK_SEG).find(k => b.dataset[k]), v = b.dataset[k];
-      state.settings[HSK_SEG[k]] = v; save(); renderHskHome();
+      const k = Object.keys(HSK_SEG).find(k => b.dataset[k]), v = b.dataset[k], was = state.settings[HSK_SEG[k]];
+      state.settings[HSK_SEG[k]] = v; save();
+      if (k === "ecsrc" && v !== was) ecSrc();
+      renderHskHome();
       const f = $(`#hsk-home [data-${k}="${v}"]`); if (f) f.focus();
     }
     else if (b.dataset.hsk) hskAct(b.dataset.hsk, b);
@@ -10481,11 +10764,12 @@ function init() {
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") {
       hskKeep(); tonesQuiet();
-      if (current === "hsk") { hskPause(true); hskSilence(); oralWait(); alQuiet(); }   // a mock exam waits while the app sleeps, so do an oral and a reading aloud
+      if (current === "hsk") { hskPause(true); if (!(ecHere() && ec.st === "play")) hskSilence(); oralWait(); alQuiet(); }   // a mock exam waits while the app sleeps, so do an oral and a reading aloud (the listening goes on if it can)
       if (syncDirtyAt) syncNow(false);              // what was done here, sent before the app sleeps
       return;
     }
     if (current === "hsk" && wriRun()) wriLive();   // the screen kept on again
+    ecWake();
     if (current === "hsk" && papLive()) { wriAwake(true); hskClock(); }
     const sc = syncCfg();
     if (sc && Date.now() - (sc.at || 0) > 60e3) syncSoon(300);
