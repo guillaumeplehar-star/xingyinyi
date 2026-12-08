@@ -19,7 +19,7 @@ Ce que contient le dossier :
 | `decks/decks.json` | la liste des listes : nom, fichier, active ou non ; leur ordre est celui du premier tour, tant que tu ne le changes pas dans Réglages › Listes |
 | `outils/decks.py` | vérifier une liste, ajouter un mot, compléter le pinyin |
 | `exos/hsk3.json`, `outils/exos.py` | les exercices au format du HSK 3 et les fiches sur l’ordre des mots (onglet HSK), et l’outil qui en ajoute |
-| `exos/oral4.json`, `outils/oral.py`, `outils/scenes.py` | l’oral du HSK 4 et les conversations (onglet HSK), l’outil qui en ajoute, les images |
+| `exos/oral4.json`, `outils/oral.py`, `outils/scenes.py` | l’oral du HSK 4 (onglet HSK) et les conversations (onglet Pratique), l’outil qui en ajoute, les images |
 | `exos/gram4.json`, `outils/gram.py` | les fiches de grammaire du HSK 4 (onglet HSK), l’outil qui en ajoute |
 | `exos/mots4.json`, `outils/mots.py` | les mots qui se confondent et les classificateurs du HSK 4 (onglet HSK), l’outil qui en ajoute |
 | `exos/exam4.json`, `outils/exam4.py` | l’écoute et la lecture du HSK 4 (onglet HSK), les sujets de l’examen sur papier, l’outil qui en ajoute |
@@ -189,9 +189,14 @@ et télécharge une voix de bonne qualité.
   il sera fini à ton rythme, le rythme à tenir avant l’examen, le nombre de mots dans chaque seau
   et les révisions prévues sur la semaine. C’est aussi là que tu lances un **apprentissage**, une **évaluation**, un
   **test complet**, un test **nouveau sens** ou un **entraînement libre** (section 5).
-- **HSK** : les 400 caractères à savoir écrire à la main pour le HSK 4 (3.0), ses fiches de grammaire, les mots qui se confondent et les classificateurs, l’écoute et la lecture, des lectures graduées et d’autres textes à lire avec le dictionnaire, un atelier d’écriture, l’oral, un examen blanc sur papier et des
-  conversations, les questions du HSK 3, partie par partie ou en examen blanc chronométré, et des fiches sur l’ordre des mots avec leurs
-  phrases à remettre dans l’ordre ; en haut, le **carnet d’erreurs** fait revoir les questions ratées (section 5, « Les exercices HSK »).
+- **HSK** : seulement ce qui prépare l’examen, rangé dans un sommaire : le **carnet d’erreurs**, qui fait revoir les questions
+  ratées ; pour le HSK 4 (3.0), l’écoute et la lecture, l’écriture, l’oral, la grammaire, les mots qui se confondent et les
+  classificateurs, les 400 caractères à savoir écrire à la main, un examen blanc sur papier ; pour le HSK 3, les questions partie
+  par partie, des fiches sur l’ordre des mots avec leurs phrases à remettre dans l’ordre, un examen blanc chronométré ; les
+  derniers résultats (section 5, « Les exercices HSK »).
+- **Pratique** : le reste, pour le plaisir et pour la langue : des **lectures** graduées et d’autres textes à lire avec le
+  dictionnaire, des **conversations** où tu réponds de vive voix, **Tes tons** (dix mots au micro ou à l’oreille), la **dictée** ;
+  ses derniers résultats.
 - **Affichage** : le **thème** (Automatique, qui suit le mode clair ou sombre de l’appareil, Cahier, Papier blanc,
   Sépia, Contraste élevé, Tableau noir, Nuit ; un aperçu montre l’effet), la **taille du texte** (petit à très grand :
   listes, fiches, réglages et textes de la carte ; l’en-tête et le menu gardent la leur), la **liste des mots
@@ -520,7 +525,14 @@ seaux. Un mot raté revient à la fin de l’entraînement. **Arrêter** ramène
 
 ### Les exercices HSK
 
-**Carnet d’erreurs** (en haut de l’onglet) : chaque question ratée dans les exercices y entre, quel que soit
+Les onglets **HSK** et **Pratique** s’ouvrent sur un sommaire : une ligne par item, avec son nom chinois, ce qu’il contient
+et où tu en es (questions faites ou réussies, examen en pause, textes lus…). Touche une ligne pour ouvrir sa page ;
+**‹ HSK** ou **‹ Pratique**, en haut, ramène au sommaire. Chaque onglet rouvre l’item où tu étais la dernière fois, même
+après avoir fermé l’appli ; touche l’onglet une deuxième fois pour revenir à son sommaire. Un seul exercice à la fois : si
+un exercice de Pratique est en cours (une dictée, une conversation) et que tu en commences un dans HSK, l’appli demande
+d’abord ; le premier s’arrête là et ses réponses comptent dans les résultats.
+
+**Carnet d’erreurs** (le premier item de l’onglet HSK) : chaque question ratée dans les exercices y entre, quel que soit
 l’exercice : grammaire, mots qui se confondent, classificateurs, écoute et lecture du HSK 4 et du HSK 3, caractères à la
 main, dictée, ordre des mots, caractère d’après son pinyin, examens blancs, examen sur papier. Une phrase de dictée revient
 avec tous les caractères à savoir écrire pour le HSK 4, même ratée dans une série d’un niveau plus bas. Une mauvaise réponse, une question laissée sans réponse ou « Je ne sais pas »
@@ -532,7 +544,7 @@ revoir, réussie dans un autre exercice, avance aussi d’une étape (réussie a
 sa correction, elle ne prouve pas grand-chose : rien ne change). La liste, par partie, montre chaque question, ses erreurs,
 ses réussites et le jour où elle revient. Le carnet ne touche pas aux seaux des mots, et passe d’un appareil à l’autre
 avec la synchronisation. À la première ouverture, il reprend le dernier résultat de chaque question déjà faite. Progrès en
-donne un aperçu.
+donne un aperçu ; **Revoir** ou **Voir le carnet** y ouvre le carnet.
 
 **HSK 4 (3.0) : écrire à la main** : les 400 caractères que le programme d’examen (HSK 考试大纲,
 novembre 2025, liste 书写字) demande de savoir écrire à la main : 100 pour les niveaux 1 et 2, 150 pour
@@ -552,12 +564,12 @@ le pinyin, un mot, l’ordre des traits, le modèle, trois cases à repasser et 
 ratés ou un niveau (ceux que tu n’as pas encore réussis d’abord), puis combien. Le plus simple est
 d’imprimer depuis l’ordinateur (ou « Enregistrer au format PDF »).
 
-**HSK 4 (3.0) : dictée** : la voix de l’appareil dit une phrase, tu l’écris : l’écoute et l’écriture à la
+**Dictée** (onglet Pratique) : la voix de l’appareil dit une phrase, tu l’écris : l’écoute et l’écriture à la
 fois. Les phrases sont les exemples des mots des listes HSK 3.0 (niveaux 1 à 4), de 5 à 14 caractères, chacune
 rangée au niveau de son mot : choisis un niveau ou **Tous les niveaux**. Une série de dix, les phrases jamais
 faites d’abord, puis celles ratées la dernière fois ; chaque niveau compte les phrases réussies. La phrase est
 dite quand la page s’ouvre ; **Réécouter** la redit, trois fois au plus, et **Plus lent** la fait dire plus
-lentement (le choix reste). Deux façons d’écrire, à choisir sur l’accueil (chaque appareil garde la sienne) :
+lentement (le choix reste). Deux façons d’écrire, à choisir sur la page de la dictée (chaque appareil garde la sienne) :
 
 - **À la main** : la phrase en cases. Les caractères à savoir écrire jusqu’au niveau choisi (ceux de « écrire à
   la main », niveaux 1 et 2 au moins) sont des cases vides, les autres et la ponctuation sont donnés. Touche une
@@ -632,7 +644,7 @@ Les textes et les questions sont originaux, avec les caractères des niveaux 1 �
 (sujets 3 et 4) : elle ne sort ici qu’une fois ces sujets passés. Pour en ajouter : un lot au format décrit en tête de
 `outils/exam4.py`, puis `py outils\exam4.py ajouter mon-lot.txt`.
 
-**Lire avec le dictionnaire** : des textes à lire à ton rythme. D’abord les **lectures graduées**, écrites pour
+**Lectures** (onglet Pratique) : des textes à lire à ton rythme, avec le dictionnaire. D’abord les **lectures graduées**, écrites pour
 toi : **Niveau 3** (pour lire vite et sans peiner), douze textes de 200 à 350 caractères environ, et **Niveau 4** (pour
 apprendre), vingt-deux textes, dont dix plus longs, de 410 à 480 caractères environ. Une histoire suivie, *Xiao Lin à Pékin*
 (une jeune diplômée qui arrive à Pékin : épisodes 1 à 6 au niveau 3, 7 à 18 au niveau 4), la vie de tous les jours, des
@@ -714,7 +726,7 @@ question. **Oral blanc** enchaîne deux textes, une image et deux questions aux 
 (environ 20 minutes), sans aide ; tu juges tout à la fin. Les temps de préparation et de parole viennent
 d’un site de préparation : seuls le nombre de questions et les 20 minutes sont officiels.
 
-**Conversations** : 16 situations (hôtel, restaurant, taxi, médecin, logement, entretien…) où l’appli
+**Conversations** (onglet Pratique) : 16 situations (hôtel, restaurant, taxi, médecin, logement, entretien…) où l’appli
 joue l’autre personne et te dit en français ce que tu dois répondre, souvent avec un choix qui change la
 suite. Le texte de l’autre est caché (**Voir le texte**). **Pas à pas** : après chaque réponse, tu
 compares avec des réponses possibles. **D’une traite** : comme une vraie conversation, le micro s’ouvre
@@ -756,7 +768,7 @@ Les textes, questions, images et conversations sont originaux, avec les caractè
 Pour en ajouter : un lot au format décrit en tête de `outils/oral.py`, puis
 `py outils\oral.py ajouter mon-lot.txt`.
 
-**Tes tons** (sous les conversations) : dix mots de tes listes actives, de deux à quatre syllabes.
+**Tes tons** (onglet Pratique) : dix mots de tes listes actives, de deux à quatre syllabes.
 **Dire dix mots** : chaque mot s’affiche avec ses tons attendus ; tu le dis au micro et l’appli le juge comme
 dans la fiche du mot. Seul ton premier essai compte (un « pas sûr » ne compte pas : recommence) ; **Mot suivant**
 passe au mot d’après. **Dix mots à l’oreille** : la voix de l’appareil dit le mot sans le montrer ; tu choisis le ton
@@ -792,9 +804,9 @@ ramenées sur 100, l’écriture compte 10 points par phrase réussie et 50 pour
 remplacer ces deux notes par celle que Claude ou un professeur t’a donnée.
 
 Il y a quatre sujets, sans question commune. Les sujets 1 et 2 reprennent des questions qui sortent aussi dans les exercices
-(l’accueil dit combien tu en as déjà vu) ; les sujets 3 et 4 sont **gardés** : leurs questions ne sortent nulle part avant.
+(la page de l’examen sur papier dit combien tu en as déjà vu) ; les sujets 3 et 4 sont **gardés** : leurs questions ne sortent nulle part avant.
 
-Le reste de l’onglet **HSK** reprend l’examen du HSK 3 (format 2.0) sans ses questions à images (écoute,
+La fin du sommaire de l’onglet **HSK** reprend l’examen du HSK 3 (format 2.0) sans ses questions à images (écoute,
 partie 1). Ses huit parties :
 
 | Partie | Ce que tu fais |

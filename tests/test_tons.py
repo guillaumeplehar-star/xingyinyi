@@ -7,7 +7,7 @@ quatre tons, juste puis avec des fautes : la part des mots justes acceptés et d
 bouton « Dire » de la face 音 et le panneau de la fiche du mot, avec un micro simulé qui dit un mot de synthèse
 (enregistrement par l'AudioWorklet, et par le décodage de l'enregistrement là où il manque), micro refusé, pas de
 micro, feuille fermée pendant l'enregistrement, ton neutre qui ferait un autre mot (东西 dōngxi et dōngxī). Enfin la série
-de dix mots de l'onglet HSK, au micro et à l'oreille (voix factice), ses paires de tons, sa synchronisation.
+de dix mots de l'onglet Pratique, au micro et à l'oreille (voix factice), ses paires de tons, sa synchronisation.
 Lancer depuis la racine du dépôt :  py tests\\test_tons.py
 """
 import os
@@ -229,6 +229,15 @@ def record(page, sel="#sheet-tones [data-tn=rec]", click=True):
 
 def states(page):
     return page.eval_on_selector_all("#sheet-tones .tone-res li", "els => els.map(e => e.className)")
+
+
+def open_tons(page):
+    """Pratique › Tes tons (from its sommaire if it shows)."""
+    page.click('.tab[data-view="prac"]')
+    page.wait_for_selector('#hsk-home [data-item="tons"], #hsk-home [data-drill="say"]')
+    if page.locator('#hsk-home [data-item="tons"]').count():
+        page.click('#hsk-home [data-item="tons"]')
+    page.wait_for_selector('#hsk-home [data-drill="say"]')
 
 
 def word_sheet(page, wid):
@@ -462,7 +471,7 @@ def run_ui(browser, url, errors, scheme):
 
 
 def run_drill(browser, url, errors):
-    print("\n-- Tes tons en série (onglet HSK) : au micro, à l’oreille, les paires de tons")
+    print("\n-- Tes tons en série (Pratique › Tes tons) : au micro, à l’oreille, les paires de tons")
     ctx, page = new_page(browser, errors)
     ctx.add_init_script(SYNTH + FAKE_MIC + VOICE)
     page.goto(url)
@@ -548,15 +557,14 @@ def run_drill(browser, url, errors):
     check(page.evaluate("() => [drill.ids.length, drill.k, __said.length]") == [10, "ear", 3], "« Encore dix mots » : une nouvelle série, son premier mot dit")
     page.click('#drill [data-ear="0"][data-t="1"]')
     page.click("#sheet .close")
-    # the HSK tab: the buttons, the pairs least right (twice at least)
+    # Pratique › Tes tons: the buttons, the pairs least right (twice at least)
     page.evaluate("""() => { state.toneLog = cleanToneLog([{ start: 1, k: 'say', w: [['a', '34', '10'], ['b', '34', '11'], ['c', '12', '11'], ['d', '12', '11']] },
       { start: 2, k: 'ear', w: [['e', '30', '10']] }]); save(); }""")
-    page.click('.tab[data-view="hsk"]')
-    page.wait_for_selector('#hsk-home [data-drill="say"]')
+    open_tons(page)
     rows = page.eval_on_selector_all("#hsk-home .tone-pairs li", "els => els.map(e => e.innerText.replace(/\\s+/g, ' '))")
     check(not page.is_disabled('#hsk-home [data-drill="say"]') and not page.is_disabled('#hsk-home [data-drill="ear"]') and len(rows) == 2
           and nb(rows[0]).startswith("3e + 4e 50 %") and nb(rows[1]).startswith("1er + 2e 100 %"),
-          "onglet HSK : « Dire dix mots », « Dix mots à l’oreille », les paires vues deux fois, la moins juste d’abord", rows)
+          "Pratique › Tes tons : « Dire dix mots », « Dix mots à l’oreille », les paires vues deux fois, la moins juste d’abord", rows)
     page.click('#hsk-home [data-drill="say"]')
     page.wait_for_selector("#drill #sheet-tones")
     check(page.evaluate("() => drill.k === 'say' && drill.ids.length === 10"), "« Dire dix mots » ouvre une série de dix mots")
@@ -601,8 +609,7 @@ def run_nomic(browser, url, errors):
     word_sheet(page, "perso:你好")
     check(not page.query_selector("#sheet-tones") and not page.query_selector("#sheet [data-talk]"), "pas de micro : ni panneau ni « Dire »")
     page.click("#sheet .close")
-    page.click('.tab[data-view="hsk"]')
-    page.wait_for_selector('#hsk-home [data-drill="say"]')
+    open_tons(page)
     check(page.is_disabled('#hsk-home [data-drill="say"]') and not page.is_disabled('#hsk-home [data-drill="ear"]'),
           "pas de micro : la série au micro désactivée, à l’oreille possible")
     ctx.close()

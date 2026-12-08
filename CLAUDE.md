@@ -26,14 +26,14 @@ compilation : `index.html` contient tout le HTML, le CSS et le JavaScript. C'est
 | `exos/gram4.json`, `outils/gram.py` | Grammaire du HSK 4 (3.0) : `gram` (fiches, comme `fiches` de `hsk3.json`, plus `gr` son groupe et `pts` les points du programme qu'elle couvre), `gq` (choisir le mot : `zh`, `at`, `mot`, `opts` le juste d'abord), `gs` (construire la phrase : `blocs`, `alt` tous les autres ordres justes) ; `g` = l'id de la fiche (`gram-…`). `gram.py` : `verifier` (dont `POINTS`, la liste officielle p. 392 à 394, toute dans une fiche), `ajouter <lot.txt>` (une phrase déjà là est remplacée), `completer`. |
 | `exos/mots4.json`, `outils/mots.py` | Mots qui se confondent et classificateurs du HSK 4 (3.0) : `mots` (une fiche par groupe, comme celles de `gram4.json`, plus `k` la partie de ses questions et `gr` sa famille : `forme`, `son`, `sens` ; `chose`, `fois`), `conf` (caractères ou mots qui se confondent), `clf` (classificateurs) : `zh`, `at`, `mot`, `opts` (deux à quatre, le juste d'abord), `fr`, `x` (pourquoi, montré à la correction) ; `g` = l'id de la fiche (`mots-…`). `mots.py` : `verifier` (trois questions au moins par groupe, pas de 个 parmi les classificateurs faux, aucun mot faux qui redonne une autre phrase du fichier), `ajouter <lot.txt>` (format en tête ; une fiche ou une phrase déjà là est remplacée ; caractères des niveaux 1 à 4, plus `STUDIED`), `completer` ; ses corrections du pinyin dans `oral.WORDS`. |
 | `exos/exam4.json`, `outils/exam4.py` | Écoute et lecture du HSK 4 (3.0) : `t1`, `t2` (dialogues de 2 ou 4 répliques : `dia`, `q`, `opts`, `ans`), `t3` (texte dit par `s` : `t`, une question), `t4` (`t`, `qs` : deux ou trois questions), `r1`, `r2` (comme `l2` de `hsk3.json`, cinq mots, cinq phrases ou dialogues), `r3` (`txt`, une question), `r4` (`txt`, `qs`), `r5` (`zh` le texte entier, `parts` les phrases à replacer, `at` leurs places). Quatre réponses, la juste d'abord (`ans` 0 : l'appli les mélange). `sujet` : les sujets de l'examen sur papier (`{id, t1…r5, phr, txt, rep, img, ask}` : ids de ce fichier, d'`ecrit4.json` et d'`oral4.json` ; `garde` : ses exercices ne sortent nulle part avant qu'il soit passé), composés une fois pour toutes. `exam4.py` : `verifier` (dont les sujets : `SIZES`, aucun exercice dans deux sujets), `ajouter <lot.txt>` (un texte déjà là est remplacé), `completer`, `sujets` (compose ceux de `SUJETS` qui manquent). |
-| `exos/lecture.json`, `outils/lecture.py`, `outils/lectures/` | Lectures graduées (onglet HSK, « Lire avec le dictionnaire ») : `lec`, un texte par entrée : `id` (`lec-…`), `niv` (3 ou 4), `genre` (`histoire`, `vie`, `lettre`, `chine`), `serie` et `ep` (une histoire suivie), `t` (titre), `s` (phrases : `w` les mots, `[caractères, pinyin, indice dans g]`, ou la ponctuation ; `py`, `fr`, `p` nouveau paragraphe), `g` (`[sens dans le texte, niveau]` : 0 dans celui du texte, sinon le sien, 9 hors des listes HSK 3.0, -1 nom propre), `qs` (questions, la bonne réponse d'abord), `n` (caractères), `cov` (% des mots du niveau). Source : `outils/lectures/*.txt` (un fichier par texte, format en tête de `lecture.py` : mots séparés par des espaces, `= mot : sens`, `#2` un autre sens, `[pinyin]` qui remplace le pinyin automatique) et `sens.txt` (sens communs ; `MULTI` : mots à expliquer dans chaque texte). `lecture.py` : `verifier`, `construire` (pinyin par `pinyin_auto`, `ALONE` pour un mot d'un caractère que pypinyin lit avec le suivant ; au moins `COVER_MIN` = 95 % des mots des listes HSK 3.0 du niveau ou d'en dessous ; questions avec ces caractères et ceux du texte), `mots <fichier>`, `montrer <id>`. Relire le pinyin (不 et 一 neutres d'un complément ou d'un verbe redoublé, 下来 xiàlai…). |
+| `exos/lecture.json`, `outils/lecture.py`, `outils/lectures/` | Lectures graduées (onglet Pratique, « Lectures ») : `lec`, un texte par entrée : `id` (`lec-…`), `niv` (3 ou 4), `genre` (`histoire`, `vie`, `lettre`, `chine`), `serie` et `ep` (une histoire suivie), `t` (titre), `s` (phrases : `w` les mots, `[caractères, pinyin, indice dans g]`, ou la ponctuation ; `py`, `fr`, `p` nouveau paragraphe), `g` (`[sens dans le texte, niveau]` : 0 dans celui du texte, sinon le sien, 9 hors des listes HSK 3.0, -1 nom propre), `qs` (questions, la bonne réponse d'abord), `n` (caractères), `cov` (% des mots du niveau). Source : `outils/lectures/*.txt` (un fichier par texte, format en tête de `lecture.py` : mots séparés par des espaces, `= mot : sens`, `#2` un autre sens, `[pinyin]` qui remplace le pinyin automatique) et `sens.txt` (sens communs ; `MULTI` : mots à expliquer dans chaque texte). `lecture.py` : `verifier`, `construire` (pinyin par `pinyin_auto`, `ALONE` pour un mot d'un caractère que pypinyin lit avec le suivant ; au moins `COVER_MIN` = 95 % des mots des listes HSK 3.0 du niveau ou d'en dessous ; questions avec ces caractères et ceux du texte), `mots <fichier>`, `montrer <id>`. Relire le pinyin (不 et 一 neutres d'un complément ou d'un verbe redoublé, 下来 xiàlai…). |
 | `outils/hsk/` | Production des listes HSK 4-6 (2.0) et HSK 1-6 (3.0, programme 2026) : sources sous licence MIT, `inventaire.py`, `lots.py`, `revue.py`, `controle.py`, `assembler.py`, `consignes.md` (rédaction et relecture par agents), `LISEZMOI.md` ; `travail/` est ignoré par git. |
 | `outils/pinyin_auto.py`, `lexique_*.tsv`, `syllabes.txt`, `caracteres_hsk1-3.txt` | Pinyin automatique aux conventions des manuels ; liste des caractères HSK 1-3. Lexiques : ton neutre noté 5 (`peng2you5` : une syllabe sans chiffre fait ignorer la ligne). `NOT_IN_SENTENCE`, `NOT_BEFORE` : mots du lexique qu'une phrase ne prend pas, ou pas devant certains caractères (把\|手机, 不好\|处理, 地\|道歉) ; à compléter quand un mot ajouté coupe une phrase de travers. |
 | `outils/version_appli.py` | À lancer après toute modification de l'appli (voir plus bas). |
 | `traits/`, `outils/traits.py` | Ordre des traits : `00.json`…`31.json` (caractère rangé par code % 32 → contours SVG des traits et lignes médianes, repère 1024 × 1024, y vers le haut, base à 900), `index.json` (version `v`), `ARPHICPL.TXT` (licence Arphic Public License, à garder telle quelle). Produits par `py outils\traits.py <graphics.txt>` depuis Make Me a Hanzi (github.com/skishore/makemeahanzi, fichier non gardé dans le dépôt) pour les caractères de `COVER`. |
 | `outils/cles.py` | Clés (部首) des caractères pour la recherche par clé : lit la base Unihan d'Unicode (`Unihan.zip` et `CJKRadicals.txt` de unicode.org, non gardés dans le dépôt ; licence Unicode) et réécrit la ligne `const CLES = …;` de `index.html` pour les caractères de `COVER` et de `decks/` ; le nombre de traits d'un caractère vient de `traits/` (Unihan compte 艹, 辶… comme les formes anciennes : 草 10 au lieu de 9), sinon traits de la clé + traits restants. Formes de côté (`FORMS` : 亻 pour 人…) et traits des formes simplifiées (`STROKES` : 艹 3, 辶 3, 阝 2…) fixés dans l'outil. |
 | `outils/sync/` | Serveur de synchronisation des appareils : `worker.mjs` (Cloudflare Worker + base D1 liée sous le nom `DB`, un document versionné par code, 409 sur une version dépassée, une copie par jour, 30 au plus ; `POST /p/<clé>/ecoute` : Whisper de Workers AI, liaison `AI`, pour la prononciation vérifiée en ligne, comptes du jour dans la table `ecoute`, limites `EAR_CALLS` et `EAR_MIN` ; rappel chaque jour : `GET`/`PUT /p/<clé>/rappel` (clé publique, abonnement, désabonnement), `POST /p/<clé>/rappel/essai`, table `rappels`, `scheduled` pour le déclencheur Cron `*/15 * * * *`, Web Push chiffré (RFC 8291, `pushBody`) et signé (VAPID, RFC 8292, `vapidAuth` ; secrets `VAPID_PUBLIC`, `VAPID_PRIVATE`, variable `VAPID_SUBJECT`) avec WebCrypto, texte `remindText` d'après `plan`, `log` et `errs` du document), `serveur_local.mjs` (le même avec `node:sqlite`, un Whisper factice, `--whisper`, `--sans-ia`, réglé par les tests sur `/__whisper`, des clés VAPID neuves, `--sans-vapid`, un faux service de notifications `/__push` et `/__cron` qui lance le déclencheur, pour les tests et pour essayer), `cles_vapid.mjs` (une paire de clés VAPID ; `makeVapid` aussi pour le serveur local et les tests), `LISEZMOI.md` (adresses ; mise en place : `LISEZMOI.md` principal, section 7.4). |
-| `tests/` | Tests Playwright (`test_seance.py`, `test_seaux.py`, `test_listes.py`, `test_dico.py`, `test_affichage.py` (onglet Affichage), `test_dessin.py` (recherche en dessinant et par clé), `test_tons.py` (tons d'un mot dit, voix de synthèse, micro simulé ; la série de dix mots, au micro et à l'oreille), `test_hsk.py` (onglet HSK, voix factice ; les caractères à la main et la dictée sur les vraies listes de `decks/` ; l'oral avec un micro simulé par Chromium ; l'atelier d'écriture ; la grammaire ; les mots qui se confondent et les classificateurs ; l'écoute et la lecture ; l'examen sur papier ; le carnet d'erreurs ; la lecture avec le dictionnaire, les lectures graduées ; la prononciation vérifiée en ligne, serveur local et Whisper factice ; le lexique du pinyin automatique), `test_sync.py` deux appareils et le serveur local, avec le test, l'apprentissage et le carnet d'erreurs partagés, et un troisième pour le rappel chaque jour (Chromium complet, `channel="chromium"`, qui seul montre les notifications ; abonnement imité dans la page, message déchiffré, événement `push` par CDP), aides communes dans `commun.py`) et `test_serveur_sync.mjs` (le serveur seul, Node) ; `tests/donnees/decks` est une copie figée des listes d'origine, avec les anciens champs `mode`/`parJour` (ne pas la synchroniser avec `decks/` ni la modifier). |
+| `tests/` | Tests Playwright (`test_seance.py`, `test_seaux.py`, `test_listes.py`, `test_dico.py`, `test_affichage.py` (onglet Affichage), `test_dessin.py` (recherche en dessinant et par clé), `test_tons.py` (tons d'un mot dit, voix de synthèse, micro simulé ; la série de dix mots, au micro et à l'oreille), `test_hsk.py` (onglets HSK et Pratique : sommaires, pages, dernier item rouvert, exercice d'un onglet pendant l'autre ; voix factice ; les caractères à la main et la dictée sur les vraies listes de `decks/` ; l'oral avec un micro simulé par Chromium ; l'atelier d'écriture ; la grammaire ; les mots qui se confondent et les classificateurs ; l'écoute et la lecture ; l'examen sur papier ; le carnet d'erreurs ; la lecture avec le dictionnaire, les lectures graduées ; la prononciation vérifiée en ligne, serveur local et Whisper factice ; le lexique du pinyin automatique), `test_sync.py` deux appareils et le serveur local, avec le test, l'apprentissage et le carnet d'erreurs partagés, et un troisième pour le rappel chaque jour (Chromium complet, `channel="chromium"`, qui seul montre les notifications ; abonnement imité dans la page, message déchiffré, événement `push` par CDP), aides communes dans `commun.py`) et `test_serveur_sync.mjs` (le serveur seul, Node) ; `tests/donnees/decks` est une copie figée des listes d'origine, avec les anciens champs `mode`/`parJour` (ne pas la synchroniser avec `decks/` ni la modifier). |
 | `LISEZMOI.md` | Guide de l'utilisateur, en français. À tenir à jour quand une fonction visible change. |
 
 ## Commandes (PowerShell : une commande par ligne, pas de `&&`)
@@ -46,8 +46,8 @@ py tests\test_listes.py                # listes du téléphone, publication GitH
 py tests\test_dico.py                  # dictionnaire : renvois, mot de plusieurs listes, Afficher, partage, publication
 py tests\test_affichage.py             # Affichage : thèmes, taille du texte, police, grille, pinyin en chiffres, tons, animations
 py tests\test_dessin.py                # Mots : caractère dessiné (reconnaissance sans ordre des traits ; vérification d'un dessin), au doigt et à la souris
-py tests\test_tons.py                  # Tes tons : jugement des tons d'un mot de deux à quatre syllabes sur des voix de synthèse (aussi comme au téléphone), « Dire » et le panneau avec un micro simulé, la série de dix mots (onglet HSK)
-py tests\test_hsk.py                   # HSK : carnet d'erreurs, caractères à la main, dictée, grammaire, mots qui se confondent et classificateurs, écoute et lecture, examen sur papier, lecture avec le dictionnaire, écriture, oral et conversations (HSK 4), prononciation vérifiée en ligne (serveur local, Whisper factice), chaque partie, fiches d'ordre des mots, examen blanc (pause, reprise, temps), synchronisation des résultats, hors ligne
+py tests\test_tons.py                  # Tes tons : jugement des tons d'un mot de deux à quatre syllabes sur des voix de synthèse (aussi comme au téléphone), « Dire » et le panneau avec un micro simulé, la série de dix mots (Pratique › Tes tons)
+py tests\test_hsk.py                   # HSK et Pratique : sommaires, carnet d'erreurs, caractères à la main, dictée, grammaire, mots qui se confondent et classificateurs, écoute et lecture, examen sur papier, lecture avec le dictionnaire, écriture, oral et conversations (HSK 4), prononciation vérifiée en ligne (serveur local, Whisper factice), chaque partie, fiches d'ordre des mots, examen blanc (pause, reprise, temps), synchronisation des résultats, hors ligne
 py tests\test_sync.py                  # deux appareils synchronisés par le serveur local (demande Node 22.13 ou plus), rappel chaque jour
 node tests\test_serveur_sync.mjs       # le serveur de synchronisation seul
 node outils\sync\serveur_local.mjs     # le serveur de synchronisation sur http://localhost:8787
@@ -73,7 +73,7 @@ dans la console ; captures d'écran dans `tests/sortie/captures` (ignoré par gi
 Sans lui, les téléphones gardent l'ancienne version en cache sans afficher « Nouvelle version prête ».
 Il réécrit aussi `EXTRA` de `sw.js` (polices, fichiers de `decks.json`, `exos/*.json` : gardés hors ligne dès l'installation).
 Une simple modification de `decks/` ou de `exos/` n'en a pas besoin : l'appli relit les listes à l'ouverture, et
-les exercices à la première ouverture de l'onglet HSK (réseau d'abord).
+les exercices à la première ouverture de l'onglet HSK ou Pratique (réseau d'abord).
 
 Publier : `git add -A`, `git commit -m "…"`, `git push` ; GitHub Pages met une à deux minutes. Sur
 l'iPhone : Réglages › Appli › Vérifier. Le téléphone peut lui aussi écrire dans le dépôt : fais
@@ -110,7 +110,9 @@ l'iPhone : Réglages › Appli › Vérifier. Le téléphone peut lui aussi écr
   `docHash` des derniers envois : un envoi reçu par le serveur dont la réponse s'est perdue devient la base, `ours`), `xingyinyi.avant-seaux` (`KEY_OLD` : copie brute de l'état d'avant les seaux, écrite une seule fois par
   `loadState` lors de la migration, lue par aucun code ; à garder pour pouvoir récupérer l'ancienne progression),
   `xingyinyi.rappel` (`RKEY` : le rappel chaque jour de cet appareil, `{on, at minutes après minuit, ep adresse de
-  l'abonnement, key code auquel il est lié, tz, err}`, jamais dans les sauvegardes ni dans le document partagé).
+  l'abonnement, key code auquel il est lié, tz, err}`, jamais dans les sauvegardes ni dans le document partagé),
+  `xingyinyi.onglets` (`NAV_KEY` : l'item ouvert en dernier dans chacun des onglets HSK et Pratique, `hskAt` = `{hsk, prac}`,
+  `null` : le sommaire ; propre à l'appareil, écrit par `navKeep`).
 - **État** : `{v:2, sched:1, settings, cards, edits, custom, lists, tel, listEdits, sent, decks, log, moved, test, learn, learnLog, ended, hskLog, hskRun, errs, toneLog, lus}`
   (`hskLog`, `hskRun`, `errs` : onglet HSK, `cleanHskLog`, `cleanHskRun`, voir Exercices HSK ; `cleanErrs`, voir Carnet d'erreurs ; `toneLog` : séries de Tes tons,
   `cleanToneLog`, voir Tes tons ; `lus` : textes lus, voir Lecture avec le dictionnaire). `custom` :
@@ -271,7 +273,7 @@ l'iPhone : Réglages › Appli › Vérifier. Le téléphone peut lui aussi écr
   chaque caractère : `alignHan`, un 儿 collé en …r partage celle d'avant),
   boutons `[data-say]` « Mot » et `[data-say-ex]` « Phrase », ou « Écouter » seul sans exemple), bandeau 例
   (`slipHTML`, `renderSlip`, `revealSlip` ; en révision il montre la phrase en caractères et, sous
-  « Traduction », sa traduction seulement ; la fiche du mot, mode `full`, y ajoute le pinyin), vues `study`/`words`/`progress`/`hsk`/`display`/`settings`,
+  « Traduction », sa traduction seulement ; la fiche du mot, mode `full`, y ajoute le pinyin), vues `study`/`words`/`progress`/`hsk`/`display`/`settings` (les onglets HSK et Pratique se partagent `#view-hsk` : voir Exercices HSK),
   bouton ＋ de l'en-tête (`#btn-new`) et recherche sans résultat → `addSheet` (`prefillFrom`),
   feuilles (`openSheet`, `wordSheet` qui indique le seau), `toast(msg, ms, hold)` (applique `frTypo` ; `hold` garde un message important
   à l'écran, le dernier message arrivé entre-temps s'affiche ensuite).
@@ -340,7 +342,7 @@ l'iPhone : Réglages › Appli › Vérifier. Le téléphone peut lui aussi écr
   (`sheetWord`, `.sheet.dock`, `.app.docked` qui réduit `.app` de `--dock` : la barre de défilement de `main` reste visible ;
   sans voile ni `aria-modal`, ligne du mot marquée `aria-current`, le focus reste dans la liste, sur cette ligne si un clic
   ne l'y a pas mis, Safari) ; `showView` la ferme, `DOCK` qui ne tient plus la remet sous un voile (`setDock(null)`, le
-  focus va dans la feuille). Progrès et Réglages en colonnes de 460 px
+  focus va dans la feuille). Progrès, Réglages et les sommaires de HSK et Pratique (`#hsk-home.menu` ; une page d'item, `.item`, 760 px au plus) en colonnes de 460 px
   (`column-width` ; groupes de Réglages en `<section class="sgroup">`), Mots en colonnes à partir de 1500 px. Un clic de
   souris sur un bouton de la révision (`#view-study`, écouteur à la capture : certains boutons arrêtent le clic) lui retire
   le focus (Espace tourne de nouveau la carte) ; Espace ou Entrée sur l'entrée courante du menu tourne la carte, sur une
@@ -398,8 +400,8 @@ l'iPhone : Réglages › Appli › Vérifier. Le téléphone peut lui aussi écr
   `rec` (« Dire le mot », « Arrêter », « Recommencer »), `model` (voix de l'appareil), `mine` (l'enregistrement). `tonesRec`
   (`mic.start(…, { quiet: 8, pcm: true })` : fin 0,8 s après la voix, plus que la pause de 0,7 s de `toneSylls`, `TONE_MAX` au plus), `tonesEnd`, `tonesQuiet` (arrêt :
   `openSheet`, `closeSheet`, appli en arrière-plan), `tonesForget` (l'enregistrement oublié). État en mémoire `tones`
-  (`onJudge` : la série qui attend le verdict). Série de dix mots (onglet HSK, `toneHomeHTML` sous les conversations, dans
-  `oralHomeHTML` ; `[data-drill]` = `say` au micro, désactivé sans `mic.ok()`, ou `ear` à l'oreille, sans `tts.ok`) : `drillOpen(k,
+  (`onJudge` : la série qui attend le verdict). Série de dix mots (Pratique › Tes tons,
+  `toneHomeHTML` ; `[data-drill]` = `say` au micro, désactivé sans `mic.ok()`, ou `ear` à l'oreille, sans `tts.ok`) : `drillOpen(k,
   ids)` (une feuille ; `ids` pour les tests, sinon `tonePick(k)` : `TONE_SET` mots des listes actives, sinon du dictionnaire, six
   au plus avec l'une des trois paires les moins justes, sous 80 % sur trois fois au moins), état en mémoire `drill` (`k`, `ids`,
   `i`, `start`, `w` résultats, `pick` tons choisis), `drillShow`, `drillClick` (`data-dr` = `hear`, `check`, `next`, `again`,
@@ -430,7 +432,7 @@ l'iPhone : Réglages › Appli › Vérifier. Le téléphone peut lui aussi écr
   fautes, deux à quatre syllabes ; comme au téléphone, `phoneWord` : voyelles, graves coupés, pièce, pauses entre les syllabes,
   hauteur poussée après une consonne) : y toucher demande de relancer ce test, qui mesure la part des mots justes acceptés et
   des fautes trouvées.
-- **Caractères à la main** (HSK 4, 3.0 ; en haut de l'onglet HSK, `handHomeHTML`) : partie `hand` (dans `HSK_ALL`, pas dans
+- **Caractères à la main** (HSK 4, 3.0 ; HSK › Caractères à la main, `handHomeHTML`) : partie `hand` (dans `HSK_ALL`, pas dans
   `HSK_KEYS` : ni examen blanc ni « Par partie »), `HANDS` (les 400 书写字 du programme de novembre 2025, vérifiés dans le PDF
   officiel : `h2` niveaux 1 et 2, `h3`, `h4`), `handPool(g)` (une question par caractère, id `"hand:" + caractère`, `at` : les
   mots des listes `hsk30-1`…`hsk30-4` de son niveau ou d'avant dont la phrase peut le cacher, `handAt` ; ces mots une fois chacun, au plus bas niveau : `hsk30Words`, aussi pour la dictée ; `g` l'id d'un texte
@@ -443,7 +445,7 @@ l'iPhone : Réglages › Appli › Vérifier. Le téléphone peut lui aussi écr
   `handBack` : un résultat des exercices du HSK 4 (`HSK_NEW`) qu'une version d'avant a retiré revient d'une autre copie
   (`mergeDocs`, `reloadState`), genre par genre, sauf après « Tout effacer » (`keptCards`). Feuilles : `handSheets` (choix), `handPrint` (`#print`, montré par `@media print`
   seulement, `HAND_PAGE` caractères par page A4, `HAND_CELLS` cases par ligne ; `window.print`).
-- **Dictée** (HSK 4, 3.0 ; `dicHomeHTML`, sous les caractères à la main) : partie `dic` (dans `HSK_NEW`), `g` = un niveau de
+- **Dictée** (HSK 4, 3.0 ; Pratique › Dictée, `dicHomeHTML`) : partie `dic` (dans `HSK_NEW`), `g` = un niveau de
   `DICS` (`dic1`…`dic4`) ou rien (tous). `dicList()` : les phrases d'exemple (`e`, `ep`, `ef`) des mots de `hsk30-1`…`hsk30-4`,
   de `DIC_MIN` à `DIC_MAX` caractères, chacune une fois, au niveau de son mot (le plus bas), id `"dic:" + la phrase`, `lo` le plus bas niveau de ses caractères de `HANDS`
   (`perDeck` ; `dicFit` garde d'une fois sur l'autre si une phrase et son pinyin s'alignent ; `dicById`) ;
@@ -451,7 +453,7 @@ l'iPhone : Réglages › Appli › Vérifier. Le téléphone peut lui aussi écr
   jusqu'au niveau `c`, au moins 2 ; les autres et la ponctuation donnés), `dicItem(p)` (page `{k, id, w l'id du mot, c}`).
   Voix : `dicPlay` (dite à l'ouverture de la page, `dicLive` ; « Réécouter » `DIC_PLAYS` fois, en mémoire `dic.plays` ; « Plus lent »
   `settings.hskDicLent`, débit × 0,6) ; sans voix (`tts.ok` faux) : `dicMute`, rien à écrire. `settings.hskDic` (propre à l'appareil,
-  choisi sur l'accueil, `hskSeg("dic", …)`, comme les autres choix de l'accueil : `HSK_SEG`) : `main`, chaque case dessinée sur `hsk.pad` (`dicPad` par `hskPadBind`, `dicStroke` : `handInk` dans
+  choisi sur sa page, `hskSeg("dic", …)`, comme les autres choix des pages d'items : `HSK_SEG`) : `main`, chaque case dessinée sur `hsk.pad` (`dicPad` par `hskPadBind`, `dicStroke` : `handInk` dans
   `run.ink[id + "#" + n]`, n-ième case à écrire, `dic.n` la case en cours), jugée par `judgeInk` à « Vérifier » (`dicCheck`) :
   `run.ans[id]` = les caractères lus, un par case (`""` vide, `×` pas lu), « Compter juste » `d-count` ; `py`, le texte tapé
   (`run.txt`, `DIC_TXT`) devient `run.ans[id]` : `dicRead` (chiffres, 0 ou 5 et syllabe sans chiffre : neutre ; accents ; v et u: pour
@@ -460,19 +462,19 @@ l'iPhone : Réglages › Appli › Vérifier. Le téléphone peut lui aussi écr
   一, 不, ton neutre, syllabe sans ton, deux 3e tons, aucun ton), `dicRight`, `dicScore`. Correction : `dicCorrHTML` (phrase,
   pinyin, traduction, fautes marquées `.dic-tn`/`.dic-ko` ; à la main, chaque caractère raté à côté de son modèle, `handFill`).
   Actions `data-hsk="d-…"` : `dicAct`. Résultat dans `hskLog` comme les autres parties (`k` `"dic"`, `g` gardé par `hskG`).
-- **Grammaire** (HSK 4, 3.0 ; `gramHomeHTML`) : `HSK_FICHES` contient les fiches d'ordre des mots (`k` `"w1"`) et celles de
+- **Grammaire** (HSK 4, 3.0 ; HSK › Grammaire, `gramHomeHTML`) : `HSK_FICHES` contient les fiches d'ordre des mots (`k` `"w1"`) et celles de
   `exos/gram4.json` (`k` `"gram"`, rangées par `GRAM_GROUPS`), `ficheRow`, `hskFiche` (la même feuille). Parties `gq` (choisir
   le mot, `opts[0]` juste), `gs` (construire la phrase) et `gram` (`mix` : cinq de chaque, d'une fiche `run.g` ou de toutes ;
   `hskPool("gram", g)` les deux). `gs` : `BLOCS(p)` (blocs à remettre dans l'ordre, comme `w1`) ou, si la page a `m` `"trad"`
   (`settings.hskGram` quand elle est tirée), à traduire : `run.shown`, `hsk.hint`, `gramAct` (`g-show`, `g-hint`, `g-rate`),
   jugée par l'élève (1 ou 0). Le français est montré avant la réponse (il guide le choix), une fois seulement.
-- **Mots qui se confondent, classificateurs** (HSK 4, 3.0 ; `motsHomeHTML`, après la grammaire) : parties `conf` et `clf`
+- **Mots qui se confondent, classificateurs** (HSK 4, 3.0 ; HSK › Mots qui se confondent, `motsHomeHTML`) : parties `conf` et `clf`
   (`MOTS`), `exos/mots4.json` ; ses fiches dans `HSK_FICHES` (`k` : leur partie ; `gr` : leur rangée, `MOTS_GROUPS`), `ficheRow`,
   `hskFiche` (la même feuille, « phrases à compléter »). Une question comme `gq` (`CHOOSE` : `opts[0]` juste, `hskRight`, `hskQHTML`, `hskCorrHTML`) : le
   français avant la réponse, les mots sur deux colonnes (`.mots-opts`), « Pourquoi » (`x`) et « La fiche » à la correction.
   `hskPick` : dix questions au plus, d'un groupe (`run.g`, gardé par `hskG`) ou de toute la partie, dans
   l'ordre de `handOrder` (ratées la dernière fois, cinq au plus, puis jamais faites, autres ratées, réussies), puis mélangées.
-- **Écriture** (HSK 4, 3.0 ; `wriHomeHTML`) : `WRIT` = `phr`, `txt` (`exos/ecrit4.json`), `ecr` (l'écriture blanche, `wriMock` :
+- **Écriture** (HSK 4, 3.0 ; HSK › Écriture, `wriHomeHTML`) : `WRIT` = `phr`, `txt` (`exos/ecrit4.json`), `ecr` (l'écriture blanche, `wriMock` :
   cinq `phr` et un `txt`, questions 65 à 70, `run.ends` 25 min qui courent aussi en arrière-plan). État dans `hskRun` :
   `txt` (question → texte tapé, `WRI_MAX` ; enregistré 800 ms après la frappe, `hskKeepSoon`, ou tout de suite, `hskKeep`, comme la dictée), `crit` (points cochés), `shown`
   (le modèle de la page est montré ; écriture blanche : la copie est rendue, `wriEnd`), `ans` 1 ou 0 (jugement de l'élève).
@@ -484,7 +486,7 @@ l'iPhone : Réglages › Appli › Vérifier. Le téléphone peut lui aussi écr
   `wriCut` : « Arrêter » demande avant de rendre une copie ou de perdre un texte pas jugé. `wriSend` (« Faire corriger ») :
   menu de partage au toucher (photo et `wriPrompt`), sinon copie ; un partage refusé le dit. `wriGuide` (la méthode),
   `wriPrint` (feuille-réponse, `printHTML`).
-- **Écoute et lecture** (HSK 4, 3.0 ; `examHomeHTML`) : parties `t1` à `t4` (section 0) et `r1` à `r5` (section 1),
+- **Écoute et lecture** (HSK 4, 3.0 ; HSK › Écoute et lecture, `examHomeHTML`) : parties `t1` à `t4` (section 0) et `r1` à `r5` (section 1),
   `exos/exam4.json`. Le moteur regarde la forme de la question plutôt que sa partie : `opts` et `q` (une question, corrigée
   tout de suite), `qs` (plusieurs sur une page : `hskAsk(it, j)`, `hskPerm(p, it, j)` sa part de `perm`, quatre par question),
   `items` (mots à placer), `parts` (phrases à replacer : `hskHoles`, réponse = l'indice de la phrase), `pairs` (`l1`) ;
@@ -497,7 +499,7 @@ l'iPhone : Réglages › Appli › Vérifier. Le téléphone peut lui aussi écr
   phrase par phrase. `run.step` (`[page, question de la page, étape de hskSpeak]`, gardé par `cleanHskRun`) : un examen blanc
   (HSK 3 et 4) reprend là, sans redire ce qui a été entendu. `hskGone` (fichier pas arrivé) : l'examen attend, « Reprendre »
   désactivé, `renderHsk` le remet en pause.
-- **Examen sur papier** (HSK 4, 3.0 ; `papHomeHTML`, partie `pap` : `run.kind` `"exam"`, `run.k` `"pap"`, `run.g` le sujet) :
+- **Examen sur papier** (HSK 4, 3.0 ; HSK › Examen sur papier, `papHomeHTML`, partie `pap` : `run.kind` `"exam"`, `run.k` `"pap"`, `run.g` le sujet) :
   `papers()` (`HSK.sujet`), `papOf(g)`, `papPages(S)` (les 64 questions, l'ordre des réponses tiré de l'id par `papMix` : le même
   sur chaque appareil), `papHeld()` (exercices des sujets gardés pas encore passés : `hskPool` les écarte), `papCode` (quatre
   chiffres tirés de ce qui est imprimé), `papBook(S, sec)` (le cahier, imprimé par `papPrint` ou à l'écran), `papPrint(S,
@@ -512,10 +514,11 @@ l'iPhone : Réglages › Appli › Vérifier. Le téléphone peut lui aussi écr
   texte, 20 par question d'oral ; modifiables, `papMark`) ; arrêté sans rien de jugé, `hskFinish` y revient aussi. Résultat :
   `hskPoints` (écoute et lecture sur 100, `marks`), `papEndHTML` ; `hskLog` `k` `"pap"`, `g`, `pts` de quatre notes (`null` :
   pas passé), `papWritten`.
-- **Lecture avec le dictionnaire** (onglet HSK, `readHomeHTML` sous l'écoute et la lecture ; bloc « reading with the dictionary »
+- **Lecture avec le dictionnaire** (Pratique › Lectures, `readHomeHTML` ; bloc « reading with the dictionary »
   avant `hskAnswer`, CSS `.rd-…`) : `READS` (genres : `r3`, `r4`, `r5`, `t3`, `t4` d'`exam4.json`, `l3` de `hsk3.json`), `rdPool(k)`
   (sans les textes de `papHeld()`), `rdText(k, it)` (`{zh, py, fr, s, qs}`, un texte de chaque forme). `#hsk-read` prend la place
-  de l'accueil : `readOn(home, fresh)` dans `renderHsk` (un exercice commencé le ferme), état en mémoire `rd` (`g` le genre,
+  de la page : `readOn(home, fresh)` dans `renderHsk` (un exercice à l'écran le cache ; l'onglet HSK aussi, sans oublier le texte, que
+  Pratique retrouve ; « ‹ Pratique » le ferme, `rdShut`), état en mémoire `rd` (`g` le genre,
   `id` le texte, `null` : la liste). `rdGo(g, id)` note `state.lus[id]` (ms ; `cleanLus`, `LUS_MAX` défini avant `loadState` ;
   partagé, `mergeDocs` garde le plus récent). Découpage : `rdCut` (à chaque caractère, le mot le plus long de `DECK`, `RD_LONG`,
   par `deckIndex()`, le `wordIndex()` gardé tant que `DECK` ne change pas, `perDeck` ; refait quand `DECK` change : `rdSig`), `rdLoad` (phrases `RD_SENT`, pinyin aligné caractère par
@@ -528,14 +531,15 @@ l'iPhone : Réglages › Appli › Vérifier. Le téléphone peut lui aussi écr
   `hskSpeak` phrase par phrase, `rdMark` surligne `.rs.on`, `rdHush`), `rdQsHTML` (questions corrigées tout de suite, `rd.ans`,
   pas dans `hskLog`), `rdAct`, `bindRead`.
   Lectures graduées (`exos/lecture.json`, `HSK.lec`, dans `HSK_BY`) : `LECS` (`lec3`, `lec4` : genre, nom, niveau, ce qu'il
-  est, son chinois ; avant `READS` sur l'accueil, `rdLec`, `rdGenre`, `rdZh`), `LEC_GENRES`, `rdLecWhat` (série et épisode, sinon
+  est, son chinois ; avant `READS` sur la page Lectures, `rdLec`, `rdGenre`, `rdZh`), `LEC_GENRES`, `rdLecWhat` (série et épisode, sinon
   le genre : liste et titre `.rd-title`, `.rd-title-fr`). `rdText` rend `lec` (le texte lui-même) ; `rdLoad` passe alors à
   `rdLoadLec` (mots tels que le fichier les coupe, jamais `rdCut` ni « Mot plus long » ; pinyin de chaque mot aligné sur ses
   caractères, `rd.syl`), `rdHere()` (le mot du texte sous la bulle : `.rd-here` « Ici : » son sens dans la phrase, son
   niveau, puis le dictionnaire), `.rw.nw` (mot au-dessus du niveau, pointillés), `.rd-par` (paragraphe), `.rd-frl` (traduction
   de chaque phrase sous elle, `show-fr` ; pas de `#rd-fr`), « La phrase en français » (`data-rd="tr"`, `rd.tr`, `.rd-sent`),
   `rdAdd` y ajoute le pinyin du mot, son sens et la traduction de la phrase (`ef`).
-- **Oral et conversations** (HSK 4, 3.0 ; `oralHomeHTML`) : `ORAL` = `rep`, `img`, `ask`, `dia` (`exos/oral4.json`, chargé
+- **Oral et conversations** (HSK 4, 3.0 ; HSK › Oral, `oralHomeHTML` : `rep`, `img`, `ask`, l'oral blanc ; Pratique ›
+  Conversations, `diaHomeHTML`) : `ORAL` = `rep`, `img`, `ask`, `dia` (`exos/oral4.json`, chargé
   par `hskLoad` avec les autres ; `HSK_PARTS[k].set` : questions d'un exercice), `oral` (une suite `rep rep img ask ask`,
   `oralMock`). Page en mémoire `oral` : `phase` (`listen`, `ready`, `prep`, `rec`, `saving`, `model`, `bilan`, `wait` après une
   mise en veille ; conversation : `intro`, `them`, `you`), `takes` (question → `{url, sec}`, enregistrements en mémoire seulement,
@@ -579,7 +583,22 @@ l'iPhone : Réglages › Appli › Vérifier. Le téléphone peut lui aussi écr
   ce n'est jamais un changement à fusionner, `docOf` et `mergeDocs` l'ignorent ; aussi envoyé avec l'abonnement et l'essai (le
   serveur le garde s'il est plus récent). Le serveur lit aussi `log[jour]` et `errs` (carnet d'erreurs, jour dû `d`). Message
   `{rappel: true}` de sw.js (notification touchée) : `showView("study")`.
-- **Exercices HSK** (onglet `hsk`, `#view-hsk` : `#hsk-home`, `#hsk-run` avec `#hsk-where`, `#hsk-clock`, `#hsk-stop`,
+- **Onglets HSK et Pratique** (un seul `#view-hsk` : `current` vaut `"hsk"` pour les deux, `hskSide` = `"hsk"` ou `"prac"` dit
+  lequel est montré ; bouton `data-view="prac"`, `showView("prac")`, `aria-label` de la vue) : HSK n'a que ce qui prépare l'examen,
+  Pratique les lectures, les conversations, Tes tons et la dictée. `HSK_ITEMS[côté]` : les items, `{id, g (4 ou 3 : leur titre
+  dans le sommaire), zh, nom, d, page(seen) (le HTML de la page), st(seen) → [grand, petit] (où il en est), hot}` ; HSK : `err`,
+  `ex4`, `wri`, `oral`, `gram`, `mots`, `hand`, `pap`, `hsk3` (par partie), `fiches` (ordre des mots), `exam3`, `log` ; Pratique :
+  `lec`, `dia`, `tons`, `dic`, `log` (`logHTML(côté)` : les résultats de ses parties, `hskLogOf`). `hskMenuHTML(côté, seen)` (le
+  sommaire, `button.hsk-part[data-item]`), `renderHskHome` (le sommaire ou la page de `hskAt[hskSide]`, sous « ‹ HSK » /
+  « ‹ Pratique » `[data-menu]` ; un `#hsk-confirm` ajouté si la page n'en a pas), `hskOpen(id)` (null : le sommaire ; le focus sur
+  « ‹ … », ou de retour sur la ligne de l'item), `tabTouched(v)` (l'onglet déjà montré, touché : son sommaire, sauf un exercice
+  à l'écran). Un seul `state.hskRun` : son côté vient de sa partie, `PRAC_PARTS` (`dic`, `dia`), `sideOf(run)`, `hskMine(run)`
+  (l'exercice est de l'onglet montré : sinon il ne s'affiche pas, ses touches, sa voix, son chronomètre ne font rien : `hskLive`,
+  `papLive`, `hskClock`, `hskKey`), `hskShown()`. `hskBegin` demande d'abord si un examen est en pause (il serait perdu) ou si un
+  exercice de l'autre onglet est en cours (`data-end` : `hskFinish(true)` l'enregistre sans rien dessiner, puis le nouveau
+  commence) ; `hskStart` d'un exercice de l'autre onglet (la dictée sans voix propose les caractères à la main) y passe, sur son
+  item (`HSK_ITEM_OF`).
+- **Exercices HSK** (`#view-hsk` : `#hsk-home`, `#hsk-run` avec `#hsk-where`, `#hsk-clock`, `#hsk-stop`,
   `#hsk-page`) : le HSK 3 (2.0) sans les images (écoute, partie 1). `HSK_PARTS` (par partie : section `sec` 0 écoute, 1
   lecture, 2 écriture, nom chinois et français, `n` questions à l'examen, `first` son premier numéro au HSK, `group` : plusieurs
   questions par page ; `self` : jugé par l'élève, `mock` : les parties qu'un examen blanc du HSK 4 enchaîne, `min`
@@ -613,8 +632,8 @@ l'iPhone : Réglages › Appli › Vérifier. Le téléphone peut lui aussi écr
   `renderHskPage`, `hskQHTML`, `hskNavHTML`, `hskCorrHTML` (texte entendu ou lu avec `hskT` : pinyin et traduction ligne à
   ligne ; mots de `l2` par `hskWordsHTML`/`hskWord`), `hskAnswer` (`l1`/`l2` : une lettre ne va qu'à une phrase), `hskAct`
   (`data-hsk`), `hskKey` (A, B, C ou 1, 2, 3 ; Entrée), `bindHsk`. `hskLog` (`cleanHskLog`, `HSK_LOG_MAX` = 200) :
-  `{start, at, k (partie ou "exam"), g, ok, ko, pts}`. Les exercices ne touchent pas aux seaux. Ordre des mots : section
-  « Ordre des mots » de l'accueil (`.hsk-part[data-fiche]` ; `hskStats(k, g)` : questions d'une partie ou phrases d'une
+  `{start, at, k (partie ou "exam"), g, ok, ko, pts}`. Les exercices ne touchent pas aux seaux. Ordre des mots : item
+  `fiches` (`fichesHTML`, `.hsk-part[data-fiche]` ; `hskStats(k, g)` : questions d'une partie ou phrases d'une
   fiche, faites, dernier résultat, `hskScore` ; « Toutes les règles mélangées » = `w1`), `hskFiche(id)` (feuille : `tag`,
   schémas en cases `.slot` (`.on` : la règle), `txt` par `hskFr` (`zhWrap` et `**gras**`), exemples écoutés (`data-fsay`),
   fautes `.fiche-trap`, « S'entraîner » `data-fgo` → `hskBegin("part", "w1", g)`, ou « Retour à l'exercice » pendant un
@@ -624,8 +643,8 @@ l'iPhone : Réglages › Appli › Vérifier. Le téléphone peut lui aussi écr
   `mergeDocs`, `stateFromDoc` et `reloadState`), `hskWhere(run)` (en-tête de tout exercice : la fiche, sinon la partie),
   bouton « La fiche » (`data-fiche`) pendant l'exercice et à la fin (« Encore 10 questions » si la fiche a disparu : la
   partie entière), « La règle » dans la correction de toute phrase `w1` qui a un `g`.
-- **Carnet d'erreurs** (onglet HSK, en haut : `errHomeHTML`, `#err-box`, classe `quiet` sans rien à revoir ; Progrès :
-  `#errs-glance`, `renderErrGlance`) : `state.errs[question] = {b étape (0 à ERR_OUT), d jour où elle revient, n erreurs, at
+- **Carnet d'erreurs** (HSK › Carnet d'erreurs, premier item du sommaire : `errHomeHTML`, `#err-box`, classe `quiet` sans rien à revoir ; Progrès :
+  `#errs-glance`, `renderErrGlance`, qui ouvre cet item) : `state.errs[question] = {b étape (0 à ERR_OUT), d jour où elle revient, n erreurs, at
   dernier changement}` (`ERR_DAYS` = 1, 3, 7, 14 jours ; `b` = `ERR_OUT` sans `d` : sortie, gardée pour que la fusion ne la
   fasse pas revenir), ids des questions de `hskQids` (`id.j` sur une page de groupe, `w2:` et `hand:` + caractère, `dic:` + phrase). Constantes
   et `cleanErrs`, `errsFrom` (premier remplissage, d'après le dernier résultat de chaque question de `hskLog`, dans

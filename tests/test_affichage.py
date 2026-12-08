@@ -55,9 +55,9 @@ def main():
         page.goto(url)
         wait_ready(page)
         tabs = page.evaluate("() => [...document.querySelectorAll('.tab')].map(t => t.dataset.view)")
-        check(tabs == ["study", "words", "progress", "hsk", "display", "settings"], "Affichage before Réglages, after HSK", tabs)
+        check(tabs == ["study", "words", "progress", "hsk", "prac", "display", "settings"], "Affichage before Réglages, after HSK and Pratique", tabs)
         bar = page.evaluate("() => [...document.querySelectorAll('.tab')].map(t => { const b = t.getBoundingClientRect(); return [b.left, b.right, t.scrollWidth <= t.clientWidth]; })")
-        check(all(b[2] for b in bar) and bar[-1][1] <= 390, "the five tabs fit the phone's width", bar)
+        check(all(b[2] for b in bar) and bar[-1][1] <= 390, "the seven tabs fit the phone's width", bar)
         look = page.evaluate(LOOK_JS)
         check(look["theme"] is None and look["mode"] == "light" and look["bg"] == BG["light"] and look["metas"] == ["#e6ece4", "#131c17"],
               "by default: Automatique, the device's light (Cahier)", look)
